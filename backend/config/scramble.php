@@ -59,8 +59,12 @@ return [
         'description' => 'Salon Operations and Accountability Platform API. Money is always integer kobo.',
     ],
 
+    /*
+     * Fixed rather than taken from APP_NAME, so docs/api/openapi.json comes
+     * out the same on every machine and CI can compare it.
+     */
     'ui' => [
-        'title' => null,
+        'title' => 'Salon Operations',
     ],
 
     /*
@@ -119,7 +123,13 @@ return [
      * ],
      * ```
      */
-    'servers' => null,
+    /*
+     * Fixed rather than built from APP_URL, for the same reason. It matches
+     * the local setup in the README (php artisan serve on port 8000).
+     */
+    'servers' => [
+        '' => 'http://localhost:8000/api/v1',
+    ],
 
     /**
      * Determines how Scramble stores the descriptions of enum cases.

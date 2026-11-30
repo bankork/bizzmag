@@ -1,13 +1,13 @@
 {
     "openapi": "3.1.2",
     "info": {
-        "title": "Bizz Mgmt",
+        "title": "Salon Operations",
         "version": "dev",
         "description": "Salon Operations and Accountability Platform API. Money is always integer kobo."
     },
     "servers": [
         {
-            "url": "http://bizzmag-api.test/api/v1"
+            "url": "http://localhost:8000/api/v1"
         }
     ],
     "paths": {
