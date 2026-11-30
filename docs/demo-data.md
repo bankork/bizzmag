@@ -8,6 +8,7 @@ A fictional Lagos salon you can load on a development or staging copy to try eve
 cd backend
 php artisan app:demo            # add or refresh demo data
 php artisan app:demo --fresh    # WIPE the database first, then load (asks to confirm)
+php artisan app:demo --fresh --vat   # the same, with VAT at 7.5% switched on before the history is billed
 php artisan app:demo:calc       # print worked invoices and staff credit, no database needed
 ```
 
@@ -67,6 +68,20 @@ Use a laptop for the desk and phones (or narrow browser windows, one per person)
 
 The script for a live rehearsal with real staff is in [staff-walkthrough.md](staff-walkthrough.md).
 
+### Things to try in Phase 4
+
+The demo now has about 90 days of billed visits behind today's open ones (around 1,500 bills; building them takes about 2 minutes). The desk's step-by-step guide is in [desk-billing-guide.md](desk-billing-guide.md).
+
+1. Sign in as **Kemi** and open Funke's knotless braids from the board. Under the items, the **Bill** shows each line, the total and "Paid so far" (₦0 until payments arrive in Phase 5).
+2. Open the nails visit: the pedicure nobody recorded is marked **Stops the bill**, and **Finalise bill** is greyed out. Kemi cannot get past it.
+3. Sign in as **Ngozi** and open the same visit: **Finalise with exception** asks for a reason. The invoice is issued and the exception is listed for the owner.
+4. As **Kemi**, on Funke's visit, use **Discount on the bill**: 5% applies at once. Try 20%: it is above her limit (10%, and at most ₦5,000 per bill), so it shows **Waiting for approval** and the total does not change. As **Ngozi**, open **Approvals** and approve it; the total drops.
+5. Finalise a bill and open the invoice: number (for example INV-2026-01496), lines, discounts and total. **PDF to print** opens the A4 invoice.
+6. As **Adunni**, switch VAT on in **Settings > Tax** at 7.5%, open a visit and see the VAT line on the draft bill. Invoices already issued keep the tax they were billed with. Switch it off again afterwards.
+7. As **Adunni**, open **Exceptions**: bills finalised with an exception, changed prices, and late work on services not on the bill, each with **Mark as reviewed**.
+8. On a phone as **Chiamaka**, **Today** has a **Recently billed** list: a stylist who forgot to record work can still do it for 48 hours after the bill. It never changes the invoice.
+9. Open **Invoices** in the desk menu and search by number, visit reference or name.
+
 ## What is in it, phase by phase
 
 | Phase | Adds |
@@ -74,8 +89,9 @@ The script for a live rehearsal with real staff is in [staff-walkthrough.md](sta
 | P0 | Staff login accounts. The full price list and calculation scenarios (`app:demo:calc`). |
 | P1 | Roles for every account, phone sign-in, the salon's profile and default settings, tax switched off (turn on VAT 7.5% to try it) |
 | P2 | The price list in the database (5 service and 2 product categories, variants, products, credit splits) and 150 customers. A few share a phone number, as family members booked on one phone do, and some have no phone |
-| P3 (now) | Today's visits in every state: waiting, done by one, done by three, disputed, and an extra service waiting for approval. Added once per day, so running `app:demo` again tomorrow adds a new morning |
-| P4 to P5 | About 90 days of visits: Saturday rushes, shared braids, extra services, part payments, cash, POS and transfers |
+| P3 | Today's visits in every state: waiting, done by one, done by three, disputed, and an extra service waiting for approval. Added once per day, so running `app:demo` again tomorrow adds a new morning |
+| P4 (now) | About 90 days of billed visits (around 1,500): about 15 a weekday, about 31 on Saturdays, a few on Sundays; three-person braids; extra services approved and rejected; discounts within and above caps; changed prices; a few cancelled visits; a bill finalised with an exception every 12 days. Added once; `--vat` bills them with VAT at 7.5% |
+| P5 | Payments on that history: part payments, cash, POS and transfers |
 | P6 | Cashier closings, including a cash shortage, plus unverified and rejected transfers |
 | P7 | A month of staff performance and bonus calculations |
 

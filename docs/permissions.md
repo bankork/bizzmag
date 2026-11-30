@@ -99,13 +99,31 @@ Some visit actions also depend on who you are in relation to the work. The serve
 | Remove a service from a visit | `order.item.cancel_unexecuted` | If someone has recorded it, `execution.correct` is needed instead, and the record is cancelled too. |
 | Cancel a whole visit | `order.cancel` | If any service has been recorded, `execution.correct` as well. |
 | Approve or reject an extra service; correct, cancel or resolve a record; change a split | `additional.decide`, `execution.correct`, `allocation.override` | Not on your own request or your own recorded work (segregation of duties, BR-040). The owner may, and the change log flags it. |
-| Record work after the bill's late window | `execution.submit_late` | Takes effect when bills arrive in Phase 4. |
+| Record work after the bill's late window | `execution.submit_late` | Within the window (48 hours by default) anyone with `execution.submit` may record forgotten work on a billed visit. It never changes the invoice. |
 
 Someone who records work but does not do salon work (for example the owner recording for a stylist) chooses the main person and is not credited.
+
+## Rules on top of a permission (Phase 4)
+
+| Action | Permission | Also |
+|---|---|---|
+| Give a discount | `discount.apply` | Within your role's cap it counts at once. Above it, it becomes a request for approval and the bill does not change. The percentage cap is measured against the line, or the bill after line discounts; the naira cap counts the discounts you gave on that bill. With several roles, the highest cap applies. |
+| Approve an over-limit discount | `discount.approve` | Not your own request (the owner may, flagged). Your own cap must cover the discount, so a supervisor (30%) cannot approve 40%. |
+| Withdraw a discount request | `discount.apply` | Only the person who asked, before a decision. Requests lapse when the visit is billed or cancelled. |
+| Finalise a bill | `invoice.finalise` | Refused while anything marked "Stops the bill" remains (R1 to R4), when the total changed since the screen was loaded, or when nothing can be billed. |
+| Finalise with an exception | `invoice.finalise_with_exception` | A reason is required. Unrecorded and disputed services are still charged; extra services waiting for approval are left off. Recorded and shown to the owner (R9). |
+| Decide about work on a removed service (R4) | `execution.correct` | Put it back on the bill, or keep it removed. Not on work you recorded yourself. |
+| Add or remove people on recorded work after the bill | `execution.submit_late` or `execution.correct` | Staff cannot join or change people once a visit is billed; a supervisor corrects the record, and the staff credit is rewritten. |
+| Approve an extra service on a billed visit | `additional.decide` | Needs an invoice amendment, which arrives in Phase 5. It can be rejected now. |
+| Print an invoice | `document.share` | Reading invoices needs `invoice.view`. |
+| See and review exceptions | `dashboard.view` | Reviewing is a flag only; nothing on the visit or the bill changes. |
+
+No route changes an issued invoice or adds or removes one of its lines (FR-INV-012).
 
 ## Prices and contact details
 
 - Prices in the catalogue are sent only to people with `order.view_all` or `catalogue.manage`. Everyone else, including employees, gets the services without any price field (BR-041).
 - Customer phone numbers and emails are sent only to people with `customer.view_contact`, and only they can search by phone number (SEC-021).
-- Visits: people without `order.view_all` (employees) see open visits only, with the customer's name and the work, but no prices, phone numbers or bill (BR-041, §14.23). The fields are left out of the response entirely. The staff list used to choose colleagues has names and job titles only.
+- Visits: people without `order.view_all` (employees) see open visits, and visits billed within the late window, with the customer's name and the work, but no prices, phone numbers, invoice or bill (BR-041, §14.23). The fields are left out of the response entirely. The staff list used to choose colleagues has names and job titles only.
 - Notifications never contain amounts or contact details (FR-NOT-004).
+- Bills, invoices and staff credit amounts need `invoice.view`, which employees do not have.

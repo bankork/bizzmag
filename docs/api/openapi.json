@@ -28,6 +28,7 @@
                             ],
                             "enum": [
                                 "additional_service",
+                                "discount",
                                 null
                             ]
                         }
@@ -47,8 +48,112 @@
                                         "data": {
                                             "type": "array",
                                             "items": {
-                                                "type": "array",
-                                                "items": {}
+                                                "anyOf": [
+                                                    {
+                                                        "type": "array"
+                                                    },
+                                                    {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "type": {
+                                                                "type": "string",
+                                                                "const": "discount"
+                                                            },
+                                                            "approval_request_id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "name": {
+                                                                "anyOf": [
+                                                                    {
+                                                                        "type": "string"
+                                                                    },
+                                                                    {
+                                                                        "type": "string",
+                                                                        "enum": [
+                                                                            "Discount on the whole bill"
+                                                                        ]
+                                                                    }
+                                                                ]
+                                                            },
+                                                            "kind": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "fixed",
+                                                                    "percent"
+                                                                ]
+                                                            },
+                                                            "value": {
+                                                                "type": "integer"
+                                                            },
+                                                            "amount_kobo": {
+                                                                "type": "integer"
+                                                            },
+                                                            "total_now_kobo": {
+                                                                "type": "integer"
+                                                            },
+                                                            "total_after_kobo": {
+                                                                "type": "integer"
+                                                            },
+                                                            "note": {
+                                                                "type": "string"
+                                                            },
+                                                            "requested_by": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "id": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "name": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "id",
+                                                                    "name"
+                                                                ]
+                                                            },
+                                                            "requested_at": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "order": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "id": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "reference": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "customer_name": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "id",
+                                                                    "reference",
+                                                                    "customer_name"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "type",
+                                                            "approval_request_id",
+                                                            "name",
+                                                            "kind",
+                                                            "value",
+                                                            "amount_kobo",
+                                                            "total_now_kobo",
+                                                            "total_after_kobo",
+                                                            "note",
+                                                            "requested_by",
+                                                            "requested_at",
+                                                            "order"
+                                                        ]
+                                                    }
+                                                ]
                                             }
                                         },
                                         "meta": {
@@ -60,6 +165,958 @@
                                         "data",
                                         "meta"
                                     ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/orders/{order}/reconciliation": {
+            "get": {
+                "operationId": "v1.orders.reconciliation",
+                "tags": [
+                    "Bill"
+                ],
+                "parameters": [
+                    {
+                        "name": "order",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean"
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {}
+                                        },
+                                        "meta": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "success",
+                                        "data",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/orders/{order}/invoice-preview": {
+            "get": {
+                "operationId": "v1.orders.invoice-preview",
+                "tags": [
+                    "Bill"
+                ],
+                "parameters": [
+                    {
+                        "name": "order",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean"
+                                        },
+                                        "data": {
+                                            "anyOf": [
+                                                {
+                                                    "type": "array"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "order_id": {
+                                                            "type": "integer"
+                                                        },
+                                                        "status": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "open",
+                                                                "finalised",
+                                                                "cancelled"
+                                                            ]
+                                                        },
+                                                        "findings": {
+                                                            "type": "array",
+                                                            "items": {}
+                                                        },
+                                                        "invoice": {
+                                                            "type": [
+                                                                "object",
+                                                                "null"
+                                                            ],
+                                                            "properties": {
+                                                                "id": {
+                                                                    "type": "integer"
+                                                                },
+                                                                "number": {
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "id",
+                                                                "number"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "order_id",
+                                                        "status",
+                                                        "findings",
+                                                        "invoice"
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "success",
+                                        "data",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/orders/{order}/discounts": {
+            "post": {
+                "operationId": "v1.orders.discounts.store",
+                "tags": [
+                    "Bill"
+                ],
+                "parameters": [
+                    {
+                        "name": "order",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/DiscountRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean"
+                                        },
+                                        "data": {
+                                            "anyOf": [
+                                                {
+                                                    "type": "array"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "order_id": {
+                                                            "type": "integer"
+                                                        },
+                                                        "status": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "open",
+                                                                "finalised",
+                                                                "cancelled"
+                                                            ]
+                                                        },
+                                                        "findings": {
+                                                            "type": "array",
+                                                            "items": {}
+                                                        },
+                                                        "invoice": {
+                                                            "type": [
+                                                                "object",
+                                                                "null"
+                                                            ],
+                                                            "properties": {
+                                                                "id": {
+                                                                    "type": "integer"
+                                                                },
+                                                                "number": {
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "id",
+                                                                "number"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "order_id",
+                                                        "status",
+                                                        "findings",
+                                                        "invoice"
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "success",
+                                        "data",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/discounts/{discount}/remove": {
+            "post": {
+                "operationId": "v1.discounts.remove",
+                "tags": [
+                    "Bill"
+                ],
+                "parameters": [
+                    {
+                        "name": "discount",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ReasonRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean"
+                                        },
+                                        "data": {
+                                            "anyOf": [
+                                                {
+                                                    "type": "array"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "order_id": {
+                                                            "type": "integer"
+                                                        },
+                                                        "status": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "open",
+                                                                "finalised",
+                                                                "cancelled"
+                                                            ]
+                                                        },
+                                                        "findings": {
+                                                            "type": "array",
+                                                            "items": {}
+                                                        },
+                                                        "invoice": {
+                                                            "type": [
+                                                                "object",
+                                                                "null"
+                                                            ],
+                                                            "properties": {
+                                                                "id": {
+                                                                    "type": "integer"
+                                                                },
+                                                                "number": {
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "id",
+                                                                "number"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "order_id",
+                                                        "status",
+                                                        "findings",
+                                                        "invoice"
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "success",
+                                        "data",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/order-items/{orderItem}/reconciliation-decision": {
+            "post": {
+                "operationId": "v1.order-items.reconciliation-decision",
+                "tags": [
+                    "Bill"
+                ],
+                "parameters": [
+                    {
+                        "name": "orderItem",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ReconciliationDecisionRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean"
+                                        },
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer"
+                                                },
+                                                "reference": {
+                                                    "type": "string"
+                                                },
+                                                "status": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "open",
+                                                        "finalised",
+                                                        "cancelled"
+                                                    ]
+                                                },
+                                                "customer_name": {
+                                                    "type": "string"
+                                                },
+                                                "is_guest": {
+                                                    "type": "boolean"
+                                                },
+                                                "opened_at": {
+                                                    "type": "string"
+                                                },
+                                                "opened_business_day": {
+                                                    "type": "string"
+                                                },
+                                                "opened_by": {
+                                                    "type": "string"
+                                                },
+                                                "cancelled_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "cancel_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "finalised_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "late_window_ends_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "progress": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "services": {
+                                                            "type": "integer"
+                                                        },
+                                                        "recorded": {
+                                                            "type": "integer"
+                                                        },
+                                                        "disputed": {
+                                                            "type": "integer"
+                                                        },
+                                                        "waiting": {
+                                                            "type": "integer"
+                                                        },
+                                                        "pending_approval": {
+                                                            "type": "integer"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "services",
+                                                        "recorded",
+                                                        "disputed",
+                                                        "waiting",
+                                                        "pending_approval"
+                                                    ]
+                                                },
+                                                "items": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "type": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "service",
+                                                                    "product"
+                                                                ]
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            },
+                                                            "quantity": {
+                                                                "type": "integer"
+                                                            },
+                                                            "status": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "requested",
+                                                                    "pending_approval",
+                                                                    "approved",
+                                                                    "rejected",
+                                                                    "cancelled"
+                                                                ]
+                                                            },
+                                                            "origin": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "order",
+                                                                    "desk_add",
+                                                                    "additional_request"
+                                                                ]
+                                                            },
+                                                            "request_note": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "decision_reason": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "cancel_reason": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "requested_by": {
+                                                                "type": "integer"
+                                                            },
+                                                            "assigned": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "employee_id": {
+                                                                            "type": "integer"
+                                                                        },
+                                                                        "name": {
+                                                                            "type": "string"
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "employee_id",
+                                                                        "name"
+                                                                    ]
+                                                                }
+                                                            },
+                                                            "assigned_to_me": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "work": {
+                                                                "type": [
+                                                                    "object",
+                                                                    "null"
+                                                                ],
+                                                                "properties": {
+                                                                    "id": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "order_item_id": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "status": {
+                                                                        "type": "string",
+                                                                        "enum": [
+                                                                            "confirmed",
+                                                                            "disputed",
+                                                                            "superseded",
+                                                                            "cancelled"
+                                                                        ]
+                                                                    },
+                                                                    "late": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "submitted_by": {
+                                                                        "type": "object",
+                                                                        "properties": {
+                                                                            "id": {
+                                                                                "type": "string"
+                                                                            },
+                                                                            "name": {
+                                                                                "type": "string"
+                                                                            }
+                                                                        },
+                                                                        "required": [
+                                                                            "id",
+                                                                            "name"
+                                                                        ]
+                                                                    },
+                                                                    "submitted_at": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "allocation_method": {
+                                                                        "type": "string",
+                                                                        "enum": [
+                                                                            "equal",
+                                                                            "primary_assistant",
+                                                                            "custom"
+                                                                        ]
+                                                                    },
+                                                                    "primary_share_bp": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "supersedes_id": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "override_reason": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "dispute_reason": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "disputed_by": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "resolution_reason": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "includes_me": {
+                                                                        "type": "boolean"
+                                                                    },
+                                                                    "contributors": {
+                                                                        "type": "array",
+                                                                        "items": {
+                                                                            "type": "object",
+                                                                            "properties": {
+                                                                                "employee_id": {
+                                                                                    "type": "integer"
+                                                                                },
+                                                                                "name": {
+                                                                                    "type": "string"
+                                                                                },
+                                                                                "is_primary": {
+                                                                                    "type": "boolean"
+                                                                                },
+                                                                                "share_bp": {
+                                                                                    "type": "integer"
+                                                                                }
+                                                                            },
+                                                                            "required": [
+                                                                                "employee_id",
+                                                                                "name",
+                                                                                "is_primary",
+                                                                                "share_bp"
+                                                                            ]
+                                                                        }
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "id",
+                                                                    "order_item_id",
+                                                                    "status",
+                                                                    "late",
+                                                                    "submitted_by",
+                                                                    "submitted_at",
+                                                                    "allocation_method",
+                                                                    "primary_share_bp",
+                                                                    "supersedes_id",
+                                                                    "override_reason",
+                                                                    "dispute_reason",
+                                                                    "disputed_by",
+                                                                    "resolution_reason",
+                                                                    "includes_me",
+                                                                    "contributors"
+                                                                ]
+                                                            },
+                                                            "history": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "id": {
+                                                                            "type": "integer"
+                                                                        },
+                                                                        "order_item_id": {
+                                                                            "type": "integer"
+                                                                        },
+                                                                        "status": {
+                                                                            "type": "string",
+                                                                            "enum": [
+                                                                                "confirmed",
+                                                                                "disputed",
+                                                                                "superseded",
+                                                                                "cancelled"
+                                                                            ]
+                                                                        },
+                                                                        "late": {
+                                                                            "type": "boolean"
+                                                                        },
+                                                                        "submitted_by": {
+                                                                            "type": "object",
+                                                                            "properties": {
+                                                                                "id": {
+                                                                                    "type": "integer"
+                                                                                },
+                                                                                "name": {
+                                                                                    "type": "string"
+                                                                                }
+                                                                            },
+                                                                            "required": [
+                                                                                "id",
+                                                                                "name"
+                                                                            ]
+                                                                        },
+                                                                        "submitted_at": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "allocation_method": {
+                                                                            "type": "string",
+                                                                            "enum": [
+                                                                                "equal",
+                                                                                "primary_assistant",
+                                                                                "custom"
+                                                                            ]
+                                                                        },
+                                                                        "primary_share_bp": {
+                                                                            "type": [
+                                                                                "integer",
+                                                                                "null"
+                                                                            ]
+                                                                        },
+                                                                        "supersedes_id": {
+                                                                            "type": [
+                                                                                "integer",
+                                                                                "null"
+                                                                            ]
+                                                                        },
+                                                                        "override_reason": {
+                                                                            "type": [
+                                                                                "string",
+                                                                                "null"
+                                                                            ]
+                                                                        },
+                                                                        "dispute_reason": {
+                                                                            "type": [
+                                                                                "string",
+                                                                                "null"
+                                                                            ]
+                                                                        },
+                                                                        "disputed_by": {
+                                                                            "type": [
+                                                                                "string",
+                                                                                "null"
+                                                                            ]
+                                                                        },
+                                                                        "resolution_reason": {
+                                                                            "type": [
+                                                                                "string",
+                                                                                "null"
+                                                                            ]
+                                                                        },
+                                                                        "includes_me": {
+                                                                            "type": "boolean"
+                                                                        },
+                                                                        "contributors": {
+                                                                            "type": "array",
+                                                                            "items": {
+                                                                                "type": "object",
+                                                                                "properties": {
+                                                                                    "employee_id": {
+                                                                                        "type": "integer"
+                                                                                    },
+                                                                                    "name": {
+                                                                                        "type": "string"
+                                                                                    },
+                                                                                    "is_primary": {
+                                                                                        "type": "boolean"
+                                                                                    },
+                                                                                    "share_bp": {
+                                                                                        "type": "integer"
+                                                                                    }
+                                                                                },
+                                                                                "required": [
+                                                                                    "employee_id",
+                                                                                    "name",
+                                                                                    "is_primary",
+                                                                                    "share_bp"
+                                                                                ]
+                                                                            }
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "id",
+                                                                        "order_item_id",
+                                                                        "status",
+                                                                        "late",
+                                                                        "submitted_by",
+                                                                        "submitted_at",
+                                                                        "allocation_method",
+                                                                        "primary_share_bp",
+                                                                        "supersedes_id",
+                                                                        "override_reason",
+                                                                        "dispute_reason",
+                                                                        "disputed_by",
+                                                                        "resolution_reason",
+                                                                        "includes_me",
+                                                                        "contributors"
+                                                                    ]
+                                                                }
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "type",
+                                                            "name",
+                                                            "quantity",
+                                                            "status",
+                                                            "origin",
+                                                            "request_note",
+                                                            "decision_reason",
+                                                            "cancel_reason",
+                                                            "requested_by",
+                                                            "assigned",
+                                                            "assigned_to_me",
+                                                            "work",
+                                                            "history"
+                                                        ]
+                                                    }
+                                                },
+                                                "customer_id": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "subtotal_kobo": {
+                                                    "type": "string"
+                                                },
+                                                "invoice": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "integer"
+                                                        },
+                                                        "number": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "number"
+                                                    ]
+                                                },
+                                                "phone": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "phone_display": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "reference",
+                                                "status",
+                                                "customer_name",
+                                                "is_guest",
+                                                "opened_at",
+                                                "opened_business_day",
+                                                "opened_by",
+                                                "cancelled_at",
+                                                "cancel_reason",
+                                                "finalised_at",
+                                                "late_window_ends_at",
+                                                "progress",
+                                                "items",
+                                                "customer_id",
+                                                "subtotal_kobo",
+                                                "invoice",
+                                                "phone",
+                                                "phone_display"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "success",
+                                        "data",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/orders/{order}/finalise": {
+            "post": {
+                "operationId": "v1.orders.finalise",
+                "tags": [
+                    "Bill"
+                ],
+                "parameters": [
+                    {
+                        "name": "order",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/FinaliseRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "string"
                                 }
                             }
                         }
@@ -1007,6 +2064,420 @@
                 }
             }
         },
+        "/approvals/{approvalRequest}/approve": {
+            "post": {
+                "operationId": "v1.approvals.approve",
+                "tags": [
+                    "DiscountApproval"
+                ],
+                "parameters": [
+                    {
+                        "name": "approvalRequest",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/OptionalReasonRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean"
+                                        },
+                                        "data": {
+                                            "anyOf": [
+                                                {
+                                                    "type": "array"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "order_id": {
+                                                            "type": "integer"
+                                                        },
+                                                        "status": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "open",
+                                                                "finalised",
+                                                                "cancelled"
+                                                            ]
+                                                        },
+                                                        "findings": {
+                                                            "type": "array",
+                                                            "items": {}
+                                                        },
+                                                        "invoice": {
+                                                            "type": [
+                                                                "object",
+                                                                "null"
+                                                            ],
+                                                            "properties": {
+                                                                "id": {
+                                                                    "type": "integer"
+                                                                },
+                                                                "number": {
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "id",
+                                                                "number"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "order_id",
+                                                        "status",
+                                                        "findings",
+                                                        "invoice"
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "success",
+                                        "data",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/approvals/{approvalRequest}/reject": {
+            "post": {
+                "operationId": "v1.approvals.reject",
+                "tags": [
+                    "DiscountApproval"
+                ],
+                "parameters": [
+                    {
+                        "name": "approvalRequest",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ReasonRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean"
+                                        },
+                                        "data": {
+                                            "anyOf": [
+                                                {
+                                                    "type": "array"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "order_id": {
+                                                            "type": "integer"
+                                                        },
+                                                        "status": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "open",
+                                                                "finalised",
+                                                                "cancelled"
+                                                            ]
+                                                        },
+                                                        "findings": {
+                                                            "type": "array",
+                                                            "items": {}
+                                                        },
+                                                        "invoice": {
+                                                            "type": [
+                                                                "object",
+                                                                "null"
+                                                            ],
+                                                            "properties": {
+                                                                "id": {
+                                                                    "type": "integer"
+                                                                },
+                                                                "number": {
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "id",
+                                                                "number"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "order_id",
+                                                        "status",
+                                                        "findings",
+                                                        "invoice"
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "success",
+                                        "data",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/approvals/{approvalRequest}/withdraw": {
+            "post": {
+                "operationId": "v1.approvals.withdraw",
+                "tags": [
+                    "DiscountApproval"
+                ],
+                "parameters": [
+                    {
+                        "name": "approvalRequest",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean"
+                                        },
+                                        "data": {
+                                            "anyOf": [
+                                                {
+                                                    "type": "array"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "order_id": {
+                                                            "type": "integer"
+                                                        },
+                                                        "status": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "open",
+                                                                "finalised",
+                                                                "cancelled"
+                                                            ]
+                                                        },
+                                                        "findings": {
+                                                            "type": "array",
+                                                            "items": {}
+                                                        },
+                                                        "invoice": {
+                                                            "type": [
+                                                                "object",
+                                                                "null"
+                                                            ],
+                                                            "properties": {
+                                                                "id": {
+                                                                    "type": "integer"
+                                                                },
+                                                                "number": {
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "id",
+                                                                "number"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "order_id",
+                                                        "status",
+                                                        "findings",
+                                                        "invoice"
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "success",
+                                        "data",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/exceptions": {
+            "get": {
+                "operationId": "v1.exceptions.index",
+                "tags": [
+                    "Exception"
+                ],
+                "parameters": [
+                    {
+                        "name": "filter[reviewed]",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "enum": [
+                                "yes",
+                                "no",
+                                null
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean"
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {}
+                                        },
+                                        "meta": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "success",
+                                        "data",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/exceptions/review": {
+            "post": {
+                "operationId": "v1.exceptions.review",
+                "tags": [
+                    "Exception"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ReviewExceptionRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean"
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {}
+                                        },
+                                        "meta": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "success",
+                                        "data",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
         "/order-items/{orderItem}/executions": {
             "post": {
                 "operationId": "v1.executions.store",
@@ -1265,6 +2736,18 @@
                                                         "null"
                                                     ]
                                                 },
+                                                "finalised_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "late_window_ends_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "progress": {
                                                     "type": "object",
                                                     "properties": {
@@ -1654,6 +3137,24 @@
                                                 "subtotal_kobo": {
                                                     "type": "string"
                                                 },
+                                                "invoice": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "integer"
+                                                        },
+                                                        "number": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "number"
+                                                    ]
+                                                },
                                                 "phone": {
                                                     "type": [
                                                         "string",
@@ -1678,10 +3179,13 @@
                                                 "opened_by",
                                                 "cancelled_at",
                                                 "cancel_reason",
+                                                "finalised_at",
+                                                "late_window_ends_at",
                                                 "progress",
                                                 "items",
                                                 "customer_id",
                                                 "subtotal_kobo",
+                                                "invoice",
                                                 "phone",
                                                 "phone_display"
                                             ]
@@ -1783,6 +3287,18 @@
                                                         "null"
                                                     ]
                                                 },
+                                                "finalised_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "late_window_ends_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "progress": {
                                                     "type": "object",
                                                     "properties": {
@@ -2172,6 +3688,24 @@
                                                 "subtotal_kobo": {
                                                     "type": "string"
                                                 },
+                                                "invoice": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "integer"
+                                                        },
+                                                        "number": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "number"
+                                                    ]
+                                                },
                                                 "phone": {
                                                     "type": [
                                                         "string",
@@ -2196,10 +3730,13 @@
                                                 "opened_by",
                                                 "cancelled_at",
                                                 "cancel_reason",
+                                                "finalised_at",
+                                                "late_window_ends_at",
                                                 "progress",
                                                 "items",
                                                 "customer_id",
                                                 "subtotal_kobo",
+                                                "invoice",
                                                 "phone",
                                                 "phone_display"
                                             ]
@@ -2304,6 +3841,18 @@
                                                         "null"
                                                     ]
                                                 },
+                                                "finalised_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "late_window_ends_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "progress": {
                                                     "type": "object",
                                                     "properties": {
@@ -2693,6 +4242,24 @@
                                                 "subtotal_kobo": {
                                                     "type": "string"
                                                 },
+                                                "invoice": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "integer"
+                                                        },
+                                                        "number": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "number"
+                                                    ]
+                                                },
                                                 "phone": {
                                                     "type": [
                                                         "string",
@@ -2717,10 +4284,13 @@
                                                 "opened_by",
                                                 "cancelled_at",
                                                 "cancel_reason",
+                                                "finalised_at",
+                                                "late_window_ends_at",
                                                 "progress",
                                                 "items",
                                                 "customer_id",
                                                 "subtotal_kobo",
+                                                "invoice",
                                                 "phone",
                                                 "phone_display"
                                             ]
@@ -2825,6 +4395,18 @@
                                                         "null"
                                                     ]
                                                 },
+                                                "finalised_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "late_window_ends_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "progress": {
                                                     "type": "object",
                                                     "properties": {
@@ -3214,6 +4796,24 @@
                                                 "subtotal_kobo": {
                                                     "type": "string"
                                                 },
+                                                "invoice": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "integer"
+                                                        },
+                                                        "number": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "number"
+                                                    ]
+                                                },
                                                 "phone": {
                                                     "type": [
                                                         "string",
@@ -3238,10 +4838,13 @@
                                                 "opened_by",
                                                 "cancelled_at",
                                                 "cancel_reason",
+                                                "finalised_at",
+                                                "late_window_ends_at",
                                                 "progress",
                                                 "items",
                                                 "customer_id",
                                                 "subtotal_kobo",
+                                                "invoice",
                                                 "phone",
                                                 "phone_display"
                                             ]
@@ -3346,6 +4949,18 @@
                                                         "null"
                                                     ]
                                                 },
+                                                "finalised_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "late_window_ends_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "progress": {
                                                     "type": "object",
                                                     "properties": {
@@ -3735,6 +5350,24 @@
                                                 "subtotal_kobo": {
                                                     "type": "string"
                                                 },
+                                                "invoice": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "integer"
+                                                        },
+                                                        "number": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "number"
+                                                    ]
+                                                },
                                                 "phone": {
                                                     "type": [
                                                         "string",
@@ -3759,10 +5392,13 @@
                                                 "opened_by",
                                                 "cancelled_at",
                                                 "cancel_reason",
+                                                "finalised_at",
+                                                "late_window_ends_at",
                                                 "progress",
                                                 "items",
                                                 "customer_id",
                                                 "subtotal_kobo",
+                                                "invoice",
                                                 "phone",
                                                 "phone_display"
                                             ]
@@ -3867,6 +5503,18 @@
                                                         "null"
                                                     ]
                                                 },
+                                                "finalised_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "late_window_ends_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "progress": {
                                                     "type": "object",
                                                     "properties": {
@@ -4256,6 +5904,24 @@
                                                 "subtotal_kobo": {
                                                     "type": "string"
                                                 },
+                                                "invoice": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "integer"
+                                                        },
+                                                        "number": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "number"
+                                                    ]
+                                                },
                                                 "phone": {
                                                     "type": [
                                                         "string",
@@ -4280,10 +5946,13 @@
                                                 "opened_by",
                                                 "cancelled_at",
                                                 "cancel_reason",
+                                                "finalised_at",
+                                                "late_window_ends_at",
                                                 "progress",
                                                 "items",
                                                 "customer_id",
                                                 "subtotal_kobo",
+                                                "invoice",
                                                 "phone",
                                                 "phone_display"
                                             ]
@@ -4388,6 +6057,18 @@
                                                         "null"
                                                     ]
                                                 },
+                                                "finalised_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "late_window_ends_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "progress": {
                                                     "type": "object",
                                                     "properties": {
@@ -4777,6 +6458,24 @@
                                                 "subtotal_kobo": {
                                                     "type": "string"
                                                 },
+                                                "invoice": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "integer"
+                                                        },
+                                                        "number": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "number"
+                                                    ]
+                                                },
                                                 "phone": {
                                                     "type": [
                                                         "string",
@@ -4801,10 +6500,13 @@
                                                 "opened_by",
                                                 "cancelled_at",
                                                 "cancel_reason",
+                                                "finalised_at",
+                                                "late_window_ends_at",
                                                 "progress",
                                                 "items",
                                                 "customer_id",
                                                 "subtotal_kobo",
+                                                "invoice",
                                                 "phone",
                                                 "phone_display"
                                             ]
@@ -4824,6 +6526,262 @@
                     },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/invoices": {
+            "get": {
+                "operationId": "v1.invoices.index",
+                "tags": [
+                    "Invoice"
+                ],
+                "parameters": [
+                    {
+                        "name": "filter[q]",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 100
+                        }
+                    },
+                    {
+                        "name": "filter[from]",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "filter[to]",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "integer",
+                                "null"
+                            ],
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean"
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer"
+                                                    },
+                                                    "number": {
+                                                        "type": "string"
+                                                    },
+                                                    "order": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "reference": {
+                                                                "type": "string"
+                                                            },
+                                                            "customer_name": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "reference",
+                                                            "customer_name"
+                                                        ]
+                                                    },
+                                                    "business_day": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "finalised_at": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "total_kobo": {
+                                                        "type": "integer"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "number",
+                                                    "order",
+                                                    "business_day",
+                                                    "finalised_at",
+                                                    "total_kobo"
+                                                ]
+                                            }
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "pagination": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "page": {
+                                                            "type": "integer"
+                                                        },
+                                                        "per_page": {
+                                                            "type": "integer"
+                                                        },
+                                                        "total": {
+                                                            "type": "integer"
+                                                        },
+                                                        "last_page": {
+                                                            "type": "integer"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "page",
+                                                        "per_page",
+                                                        "total",
+                                                        "last_page"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "pagination"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "success",
+                                        "data",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/invoices/{invoice}": {
+            "get": {
+                "operationId": "v1.invoices.show",
+                "tags": [
+                    "Invoice"
+                ],
+                "parameters": [
+                    {
+                        "name": "invoice",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean"
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {}
+                                        },
+                                        "meta": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "success",
+                                        "data",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/invoices/{invoice}/pdf": {
+            "get": {
+                "operationId": "v1.invoices.pdf",
+                "tags": [
+                    "Invoice"
+                ],
+                "parameters": [
+                    {
+                        "name": "invoice",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/pdf": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "Content-Disposition": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "Cache-Control": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "private, no-store"
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -6136,13 +8094,6 @@
                             "type": [
                                 "string",
                                 "null"
-                            ],
-                            "enum": [
-                                "open",
-                                "finalised",
-                                "cancelled",
-                                "all",
-                                null
                             ]
                         }
                     },
@@ -6221,6 +8172,18 @@
                                                         ]
                                                     },
                                                     "cancel_reason": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "finalised_at": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "late_window_ends_at": {
                                                         "type": [
                                                             "string",
                                                             "null"
@@ -6615,6 +8578,24 @@
                                                     "subtotal_kobo": {
                                                         "type": "string"
                                                     },
+                                                    "invoice": {
+                                                        "type": [
+                                                            "object",
+                                                            "null"
+                                                        ],
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "number": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "number"
+                                                        ]
+                                                    },
                                                     "phone": {
                                                         "type": [
                                                             "string",
@@ -6639,10 +8620,13 @@
                                                     "opened_by",
                                                     "cancelled_at",
                                                     "cancel_reason",
+                                                    "finalised_at",
+                                                    "late_window_ends_at",
                                                     "progress",
                                                     "items",
                                                     "customer_id",
                                                     "subtotal_kobo",
+                                                    "invoice",
                                                     "phone",
                                                     "phone_display"
                                                 ]
@@ -6764,6 +8748,18 @@
                                                         "null"
                                                     ]
                                                 },
+                                                "finalised_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "late_window_ends_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "progress": {
                                                     "type": "object",
                                                     "properties": {
@@ -7153,6 +9149,24 @@
                                                 "subtotal_kobo": {
                                                     "type": "string"
                                                 },
+                                                "invoice": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "integer"
+                                                        },
+                                                        "number": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "number"
+                                                    ]
+                                                },
                                                 "phone": {
                                                     "type": [
                                                         "string",
@@ -7177,10 +9191,13 @@
                                                 "opened_by",
                                                 "cancelled_at",
                                                 "cancel_reason",
+                                                "finalised_at",
+                                                "late_window_ends_at",
                                                 "progress",
                                                 "items",
                                                 "customer_id",
                                                 "subtotal_kobo",
+                                                "invoice",
                                                 "phone",
                                                 "phone_display"
                                             ]
@@ -7275,6 +9292,18 @@
                                                         "null"
                                                     ]
                                                 },
+                                                "finalised_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "late_window_ends_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "progress": {
                                                     "type": "object",
                                                     "properties": {
@@ -7664,6 +9693,24 @@
                                                 "subtotal_kobo": {
                                                     "type": "string"
                                                 },
+                                                "invoice": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "integer"
+                                                        },
+                                                        "number": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "number"
+                                                    ]
+                                                },
                                                 "phone": {
                                                     "type": [
                                                         "string",
@@ -7688,10 +9735,13 @@
                                                 "opened_by",
                                                 "cancelled_at",
                                                 "cancel_reason",
+                                                "finalised_at",
+                                                "late_window_ends_at",
                                                 "progress",
                                                 "items",
                                                 "customer_id",
                                                 "subtotal_kobo",
+                                                "invoice",
                                                 "phone",
                                                 "phone_display"
                                             ]
@@ -7793,6 +9843,18 @@
                                                         "null"
                                                     ]
                                                 },
+                                                "finalised_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "late_window_ends_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "progress": {
                                                     "type": "object",
                                                     "properties": {
@@ -8182,6 +10244,24 @@
                                                 "subtotal_kobo": {
                                                     "type": "string"
                                                 },
+                                                "invoice": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "integer"
+                                                        },
+                                                        "number": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "number"
+                                                    ]
+                                                },
                                                 "phone": {
                                                     "type": [
                                                         "string",
@@ -8206,10 +10286,13 @@
                                                 "opened_by",
                                                 "cancelled_at",
                                                 "cancel_reason",
+                                                "finalised_at",
+                                                "late_window_ends_at",
                                                 "progress",
                                                 "items",
                                                 "customer_id",
                                                 "subtotal_kobo",
+                                                "invoice",
                                                 "phone",
                                                 "phone_display"
                                             ]
@@ -8314,6 +10397,18 @@
                                                         "null"
                                                     ]
                                                 },
+                                                "finalised_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "late_window_ends_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "progress": {
                                                     "type": "object",
                                                     "properties": {
@@ -8703,6 +10798,24 @@
                                                 "subtotal_kobo": {
                                                     "type": "string"
                                                 },
+                                                "invoice": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "integer"
+                                                        },
+                                                        "number": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "number"
+                                                    ]
+                                                },
                                                 "phone": {
                                                     "type": [
                                                         "string",
@@ -8727,10 +10840,13 @@
                                                 "opened_by",
                                                 "cancelled_at",
                                                 "cancel_reason",
+                                                "finalised_at",
+                                                "late_window_ends_at",
                                                 "progress",
                                                 "items",
                                                 "customer_id",
                                                 "subtotal_kobo",
+                                                "invoice",
                                                 "phone",
                                                 "phone_display"
                                             ]
@@ -8835,6 +10951,18 @@
                                                         "null"
                                                     ]
                                                 },
+                                                "finalised_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "late_window_ends_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "progress": {
                                                     "type": "object",
                                                     "properties": {
@@ -9224,6 +11352,24 @@
                                                 "subtotal_kobo": {
                                                     "type": "string"
                                                 },
+                                                "invoice": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "integer"
+                                                        },
+                                                        "number": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "number"
+                                                    ]
+                                                },
                                                 "phone": {
                                                     "type": [
                                                         "string",
@@ -9248,10 +11394,13 @@
                                                 "opened_by",
                                                 "cancelled_at",
                                                 "cancel_reason",
+                                                "finalised_at",
+                                                "late_window_ends_at",
                                                 "progress",
                                                 "items",
                                                 "customer_id",
                                                 "subtotal_kobo",
+                                                "invoice",
                                                 "phone",
                                                 "phone_display"
                                             ]
@@ -9356,6 +11505,18 @@
                                                         "null"
                                                     ]
                                                 },
+                                                "finalised_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "late_window_ends_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "progress": {
                                                     "type": "object",
                                                     "properties": {
@@ -9745,6 +11906,24 @@
                                                 "subtotal_kobo": {
                                                     "type": "string"
                                                 },
+                                                "invoice": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "integer"
+                                                        },
+                                                        "number": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "number"
+                                                    ]
+                                                },
                                                 "phone": {
                                                     "type": [
                                                         "string",
@@ -9769,10 +11948,13 @@
                                                 "opened_by",
                                                 "cancelled_at",
                                                 "cancel_reason",
+                                                "finalised_at",
+                                                "late_window_ends_at",
                                                 "progress",
                                                 "items",
                                                 "customer_id",
                                                 "subtotal_kobo",
+                                                "invoice",
                                                 "phone",
                                                 "phone_display"
                                             ]
@@ -9877,6 +12059,18 @@
                                                         "null"
                                                     ]
                                                 },
+                                                "finalised_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "late_window_ends_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "progress": {
                                                     "type": "object",
                                                     "properties": {
@@ -10266,6 +12460,24 @@
                                                 "subtotal_kobo": {
                                                     "type": "string"
                                                 },
+                                                "invoice": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "integer"
+                                                        },
+                                                        "number": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "number"
+                                                    ]
+                                                },
                                                 "phone": {
                                                     "type": [
                                                         "string",
@@ -10290,10 +12502,13 @@
                                                 "opened_by",
                                                 "cancelled_at",
                                                 "cancel_reason",
+                                                "finalised_at",
+                                                "late_window_ends_at",
                                                 "progress",
                                                 "items",
                                                 "customer_id",
                                                 "subtotal_kobo",
+                                                "invoice",
                                                 "phone",
                                                 "phone_display"
                                             ]
@@ -10398,6 +12613,18 @@
                                                         "null"
                                                     ]
                                                 },
+                                                "finalised_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "late_window_ends_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "progress": {
                                                     "type": "object",
                                                     "properties": {
@@ -10787,6 +13014,24 @@
                                                 "subtotal_kobo": {
                                                     "type": "string"
                                                 },
+                                                "invoice": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "integer"
+                                                        },
+                                                        "number": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "number"
+                                                    ]
+                                                },
                                                 "phone": {
                                                     "type": [
                                                         "string",
@@ -10811,10 +13056,13 @@
                                                 "opened_by",
                                                 "cancelled_at",
                                                 "cancel_reason",
+                                                "finalised_at",
+                                                "late_window_ends_at",
                                                 "progress",
                                                 "items",
                                                 "customer_id",
                                                 "subtotal_kobo",
+                                                "invoice",
                                                 "phone",
                                                 "phone_display"
                                             ]
@@ -10919,6 +13167,18 @@
                                                         "null"
                                                     ]
                                                 },
+                                                "finalised_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "late_window_ends_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "progress": {
                                                     "type": "object",
                                                     "properties": {
@@ -11308,6 +13568,24 @@
                                                 "subtotal_kobo": {
                                                     "type": "string"
                                                 },
+                                                "invoice": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "integer"
+                                                        },
+                                                        "number": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "number"
+                                                    ]
+                                                },
                                                 "phone": {
                                                     "type": [
                                                         "string",
@@ -11332,10 +13610,13 @@
                                                 "opened_by",
                                                 "cancelled_at",
                                                 "cancel_reason",
+                                                "finalised_at",
+                                                "late_window_ends_at",
                                                 "progress",
                                                 "items",
                                                 "customer_id",
                                                 "subtotal_kobo",
+                                                "invoice",
                                                 "phone",
                                                 "phone_display"
                                             ]
@@ -11439,6 +13720,18 @@
                                                         "null"
                                                     ]
                                                 },
+                                                "finalised_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "late_window_ends_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "progress": {
                                                     "type": "object",
                                                     "properties": {
@@ -11828,6 +14121,24 @@
                                                 "subtotal_kobo": {
                                                     "type": "string"
                                                 },
+                                                "invoice": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "integer"
+                                                        },
+                                                        "number": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "number"
+                                                    ]
+                                                },
                                                 "phone": {
                                                     "type": [
                                                         "string",
@@ -11852,10 +14163,13 @@
                                                 "opened_by",
                                                 "cancelled_at",
                                                 "cancel_reason",
+                                                "finalised_at",
+                                                "late_window_ends_at",
                                                 "progress",
                                                 "items",
                                                 "customer_id",
                                                 "subtotal_kobo",
+                                                "invoice",
                                                 "phone",
                                                 "phone_display"
                                             ]
@@ -11960,6 +14274,18 @@
                                                         "null"
                                                     ]
                                                 },
+                                                "finalised_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "late_window_ends_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "progress": {
                                                     "type": "object",
                                                     "properties": {
@@ -12349,6 +14675,24 @@
                                                 "subtotal_kobo": {
                                                     "type": "string"
                                                 },
+                                                "invoice": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "integer"
+                                                        },
+                                                        "number": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "number"
+                                                    ]
+                                                },
                                                 "phone": {
                                                     "type": [
                                                         "string",
@@ -12373,10 +14717,13 @@
                                                 "opened_by",
                                                 "cancelled_at",
                                                 "cancel_reason",
+                                                "finalised_at",
+                                                "late_window_ends_at",
                                                 "progress",
                                                 "items",
                                                 "customer_id",
                                                 "subtotal_kobo",
+                                                "invoice",
                                                 "phone",
                                                 "phone_display"
                                             ]
@@ -12480,6 +14827,18 @@
                                                         "null"
                                                     ]
                                                 },
+                                                "finalised_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "late_window_ends_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "progress": {
                                                     "type": "object",
                                                     "properties": {
@@ -12869,6 +15228,24 @@
                                                 "subtotal_kobo": {
                                                     "type": "string"
                                                 },
+                                                "invoice": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "integer"
+                                                        },
+                                                        "number": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "number"
+                                                    ]
+                                                },
                                                 "phone": {
                                                     "type": [
                                                         "string",
@@ -12893,10 +15270,13 @@
                                                 "opened_by",
                                                 "cancelled_at",
                                                 "cancel_reason",
+                                                "finalised_at",
+                                                "late_window_ends_at",
                                                 "progress",
                                                 "items",
                                                 "customer_id",
                                                 "subtotal_kobo",
+                                                "invoice",
                                                 "phone",
                                                 "phone_display"
                                             ]
@@ -15627,6 +18007,71 @@
                 },
                 "title": "DisableUserRequest"
             },
+            "DiscountKind": {
+                "type": "string",
+                "enum": [
+                    "fixed",
+                    "percent"
+                ],
+                "title": "DiscountKind"
+            },
+            "DiscountRequest": {
+                "type": "object",
+                "description": "A discount on one line (order_item_id) or the whole bill, as a fixed\namount in kobo or a percentage in basis points, with a reason (FR-DIS-005).",
+                "properties": {
+                    "order_item_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "minimum": 1
+                    },
+                    "kind": {
+                        "$ref": "#/components/schemas/DiscountKind"
+                    },
+                    "value": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 10000000000000
+                    },
+                    "reason": {
+                        "type": "string",
+                        "minLength": 3,
+                        "maxLength": 500
+                    }
+                },
+                "required": [
+                    "kind",
+                    "value",
+                    "reason"
+                ],
+                "title": "DiscountRequest"
+            },
+            "FinaliseRequest": {
+                "type": "object",
+                "description": "Finalise a bill (FR-INV-005). The total the screen showed is required,\nso a stale screen is refused. With an exception a reason is required\n(FR-INV-014).",
+                "properties": {
+                    "displayed_total_kobo": {
+                        "type": "integer",
+                        "minimum": 0
+                    },
+                    "with_exception": {
+                        "type": "boolean"
+                    },
+                    "reason": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "minLength": 3,
+                        "maxLength": 500
+                    }
+                },
+                "required": [
+                    "displayed_total_kobo"
+                ],
+                "title": "FinaliseRequest"
+            },
             "ItemType": {
                 "type": "string",
                 "description": "What a catalogue entry is (FR-SVC-002).\n",
@@ -15690,6 +18135,15 @@
                 ],
                 "title": "PriceOverrideRequest"
             },
+            "R4Decision": {
+                "type": "string",
+                "description": "What a supervisor decided about work recorded on a removed service (FR-REC-003).\n",
+                "enum": [
+                    "reinstate",
+                    "confirm_cancellation"
+                ],
+                "title": "R4Decision"
+            },
             "ReasonRequest": {
                 "type": "object",
                 "description": "Actions that need a written reason: cancellations, rejections, disputes\nand their resolution (SRS \u00a76).",
@@ -15704,6 +18158,25 @@
                     "reason"
                 ],
                 "title": "ReasonRequest"
+            },
+            "ReconciliationDecisionRequest": {
+                "type": "object",
+                "description": "Reinstate a removed service with recorded work, or confirm its\ncancellation (FR-REC-003), with a reason.",
+                "properties": {
+                    "reason": {
+                        "type": "string",
+                        "minLength": 3,
+                        "maxLength": 500
+                    },
+                    "decision": {
+                        "$ref": "#/components/schemas/R4Decision"
+                    }
+                },
+                "required": [
+                    "reason",
+                    "decision"
+                ],
+                "title": "ReconciliationDecisionRequest"
             },
             "ReorderCategoriesRequest": {
                 "type": "object",
@@ -15739,6 +18212,37 @@
                     "password"
                 ],
                 "title": "ResetPasswordRequest"
+            },
+            "ReviewExceptionRequest": {
+                "type": "object",
+                "description": "Mark one exception as reviewed (DR-011).",
+                "properties": {
+                    "subject_type": {
+                        "type": "string",
+                        "enum": [
+                            "finalisation_exception",
+                            "price_override",
+                            "late_work",
+                            "late_request"
+                        ]
+                    },
+                    "subject_id": {
+                        "type": "integer",
+                        "minimum": 1
+                    },
+                    "note": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 500
+                    }
+                },
+                "required": [
+                    "subject_type",
+                    "subject_id"
+                ],
+                "title": "ReviewExceptionRequest"
             },
             "SaveRoleRequest": {
                 "type": "object",

@@ -3,7 +3,7 @@
 **Date:** 2026-11-27
 **Plan:** [p3-visits-and-service-recording-plan.md](p3-visits-and-service-recording-plan.md) v1.0 (approved with the recommended defaults: someone who does no salon work picks the primary and is not credited; staff see the customer's name only; you run the usability check and rehearsal; a recorded service uses the split the item had when it was added)
 **Branch:** `development`
-**Status:** Complete locally. Waiting for your review, your push, the GitHub Actions results, and your approval before P4.
+**Status:** Approved by the product owner on 2026-11-27 (commits be6f99c, 04046f9, c843ce6). The CI fix that followed (dependency audit, type check, test timeout) is in its own commit.
 
 ---
 
