@@ -4,6 +4,54 @@
  */
 
 export interface paths {
+    "/orders/{order}/amendments/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.orders.amendments.preview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orders/{order}/amendments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.orders.amendments.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/invoices/{invoice}/void": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.invoices.void"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/approvals": {
         parameters: {
             query?: never;
@@ -302,6 +350,86 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["v1.approvals.withdraw"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/receipts/{receipt}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.receipts.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/receipts/{receipt}/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.receipts.pdf"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/documents/share-links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.documents.share-links"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/share-links/{link}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.share-links.revoke"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/documents/email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.documents.email"];
         delete?: never;
         options?: never;
         head?: never;
@@ -905,6 +1033,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/orders/{order}/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.orders.payments.index"];
+        put?: never;
+        post: operations["v1.orders.payments.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payments/{payment}/reverse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.payments.reverse"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orders/{order}/refunds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.orders.refunds.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/permissions": {
         parameters: {
             query?: never;
@@ -1049,6 +1225,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/share/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.share.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/staff-directory": {
         parameters: {
             query?: never;
@@ -1059,6 +1251,70 @@ export interface paths {
         get: operations["v1.staff-directory"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orders/{order}/timeline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.orders.timeline"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/transfers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.transfers.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payments/{payment}/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.payments.verify"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payments/{payment}/reject-transfer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.payments.reject-transfer"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1202,12 +1458,58 @@ export interface components {
             primary_employee_id?: number | null;
         };
         /**
+         * AmendmentRequest
+         * @description A bill correction (FR-INV-007): the change set, a reason, an optional
+         *     refund, and, when saving, the new total the preview showed.
+         *
+         *     Discounts: kind "fixed" (value in kobo), "percent" (value in basis
+         *     points) or "none" to remove the discount in that place; order_item_id
+         *     null means the whole bill.
+         */
+        AmendmentRequest: {
+            reason: string;
+            displayed_total_kobo: number;
+            remove?: number[];
+            reinstate?: number[];
+            approve?: number[];
+            add?: {
+                catalogue_item_id: number;
+                quantity?: number;
+            }[];
+            prices?: {
+                order_item_id: number;
+                price_kobo: number;
+            }[];
+            discounts?: {
+                order_item_id: number | null;
+                /** @enum {string} */
+                kind: "fixed" | "percent" | "none";
+                value?: number | null;
+            }[];
+            refund?: {
+                amount_kobo?: number;
+                method?: components["schemas"]["PaymentMethod"];
+            } | null;
+        };
+        /**
          * AnonymiseCustomerRequest
          * @description Removing personal data cannot be undone, so the owner types REMOVE.
          */
         AnonymiseCustomerRequest: {
             /** @enum {string} */
             confirm: "REMOVE";
+        };
+        /**
+         * ApproveDiscountRequest
+         * @description Approve an over-limit discount, with a refund when that brings the total
+         *     below what was paid (FR-PAY-015).
+         */
+        ApproveDiscountRequest: {
+            reason?: string | null;
+            refund?: {
+                amount_kobo?: number;
+                method?: components["schemas"]["PaymentMethod"];
+            } | null;
         };
         /** AssignRolesRequest */
         AssignRolesRequest: {
@@ -1223,6 +1525,18 @@ export interface components {
         /** AssociateCustomerRequest */
         AssociateCustomerRequest: {
             customer_id: number;
+        };
+        /**
+         * CancelItemRequest
+         * @description Remove an item from an open visit, with a reason, and a refund when that
+         *     brings the total below what was paid (FR-PAY-015).
+         */
+        CancelItemRequest: {
+            reason: string;
+            refund?: {
+                amount_kobo?: number;
+                method?: components["schemas"]["PaymentMethod"];
+            } | null;
         };
         /** ChangePasswordRequest */
         ChangePasswordRequest: {
@@ -1272,7 +1586,28 @@ export interface components {
             kind: components["schemas"]["DiscountKind"];
             value: number;
             reason: string;
+            refund?: {
+                amount_kobo?: number;
+                method?: components["schemas"]["PaymentMethod"];
+            } | null;
         };
+        /**
+         * DocumentRequest
+         * @description Names one invoice or receipt, and for email the address to send it to
+         *     (FR-RCT-005, FR-RCT-009).
+         */
+        DocumentRequest: {
+            document_type: components["schemas"]["DocumentType"];
+            document_id: number;
+            /** Format: email */
+            email?: string;
+        };
+        /**
+         * DocumentType
+         * @description The documents a customer can be given (SRS §4.14).
+         * @enum {string}
+         */
+        DocumentType: "invoice" | "receipt";
         /**
          * FinaliseRequest
          * @description Finalise a bill (FR-INV-005). The total the screen showed is required,
@@ -1306,12 +1641,22 @@ export interface components {
             reason?: string | null;
         };
         /**
+         * PaymentMethod
+         * @description How money was paid or given back (FR-PAY-002 to 004, P5 Q3). No online gateway in the MVP (INT-001).
+         * @enum {string}
+         */
+        PaymentMethod: "cash" | "pos" | "transfer";
+        /**
          * PriceOverrideRequest
          * @description A new unit price for one item on a visit, with the mandatory reason (FR-ORD-011).
          */
         PriceOverrideRequest: {
             price_kobo: number;
             reason: string;
+            refund?: {
+                amount_kobo?: number;
+                method?: components["schemas"]["PaymentMethod"];
+            } | null;
         };
         /**
          * R4Decision
@@ -1335,6 +1680,27 @@ export interface components {
         ReconciliationDecisionRequest: {
             reason: string;
             decision: components["schemas"]["R4Decision"];
+        };
+        /**
+         * RecordPaymentRequest
+         * @description Record a payment (FR-PAY-008, FR-PAY-010). The external reference is the
+         *     POS slip number or the transfer's sender or bank reference; optional for
+         *     cash.
+         */
+        RecordPaymentRequest: {
+            method: components["schemas"]["PaymentMethod"];
+            amount_kobo: number;
+            external_reference?: string | null;
+        };
+        /**
+         * RefundRequest
+         * @description Give money back on a visit, with the method used and a reason
+         *     (FR-REF-001, FR-REF-003).
+         */
+        RefundRequest: {
+            reason: string;
+            amount_kobo: number;
+            method: components["schemas"]["PaymentMethod"];
         };
         /** ReorderCategoriesRequest */
         ReorderCategoriesRequest: {
@@ -1597,6 +1963,115 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    "v1.orders.amendments.preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AmendmentRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        data: {
+                            invoice_id: number;
+                            current: {
+                                revision_no: number;
+                                total_kobo: number;
+                            };
+                            proposed: {
+                                revision_no: number;
+                                lines: unknown[];
+                                tax: {
+                                    enabled: boolean;
+                                    name: string;
+                                    rate_bp: number;
+                                    /** @enum {string} */
+                                    mode: "exclusive" | "inclusive";
+                                };
+                                subtotal_kobo: number;
+                                line_discount_total_kobo: number;
+                                invoice_discount_kobo: number;
+                                discount_total_kobo: number;
+                                tax_kobo: number;
+                                net_total_kobo: number;
+                                total_kobo: number;
+                            };
+                            paid_kobo: number;
+                            refund_required_kobo: unknown;
+                            balance_after_kobo: unknown;
+                        };
+                        meta: string;
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "v1.orders.amendments.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AmendmentRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "v1.invoices.void": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invoice: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasonRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
     "v1.approvals.index": {
         parameters: {
             query?: {
@@ -1719,25 +2194,12 @@ export interface operations {
             };
         };
         responses: {
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        success: boolean;
-                        data: unknown[] | {
-                            order_id: number;
-                            /** @enum {string} */
-                            status: "open" | "finalised" | "cancelled";
-                            findings: unknown[];
-                            invoice: {
-                                id: number;
-                                number: string;
-                            } | null;
-                        };
-                        meta: string;
-                    };
+                    "application/json": string;
                 };
             };
             422: components["responses"]["ValidationException"];
@@ -1904,7 +2366,20 @@ export interface operations {
                             invoice: {
                                 id: number;
                                 number: string;
+                                total_kobo: number;
                             } | null;
+                            payment: {
+                                paid_kobo: string | 0;
+                                total_kobo: number | string;
+                                balance_kobo: unknown;
+                                /** @enum {string} */
+                                status: "paid" | "partially_paid" | "unpaid";
+                            } | {
+                                paid_kobo: string | 0;
+                                total_kobo: null;
+                                balance_kobo: null;
+                                status: null;
+                            };
                             phone: string | null;
                             phone_display: string | null;
                         };
@@ -2359,7 +2834,7 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json": components["schemas"]["OptionalReasonRequest"];
+                "application/json": components["schemas"]["ApproveDiscountRequest"];
             };
         };
         responses: {
@@ -2368,20 +2843,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        success: boolean;
-                        data: unknown[] | {
-                            order_id: number;
-                            /** @enum {string} */
-                            status: "open" | "finalised" | "cancelled";
-                            findings: unknown[];
-                            invoice: {
-                                id: number;
-                                number: string;
-                            } | null;
-                        };
-                        meta: string;
-                    };
+                    "application/json": string;
                 };
             };
             422: components["responses"]["ValidationException"];
@@ -2458,6 +2920,206 @@ export interface operations {
                     };
                 };
             };
+        };
+    };
+    "v1.receipts.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                receipt: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        data: {
+                            id: number;
+                            number: string;
+                            order: {
+                                id: number;
+                                reference: string;
+                            };
+                            invoice_number: string | null;
+                            customer_name: string;
+                            part_payment: boolean;
+                            total_kobo: number;
+                            paid_kobo: number;
+                            balance_kobo: number;
+                            created_at: string;
+                            payment: {
+                                id: number;
+                                /** @enum {string} */
+                                method: "cash" | "pos" | "transfer";
+                                /** @enum {string} */
+                                method_label: "Cash" | "POS" | "Bank transfer";
+                                amount_kobo: number;
+                                external_reference: string | null;
+                                recorded_at: string;
+                                recorded_by: {
+                                    id: number;
+                                    name: string;
+                                };
+                                business_day: string;
+                                receipt: {
+                                    id: number;
+                                    number: string;
+                                    part_payment: boolean;
+                                } | null;
+                                reversal: {
+                                    /** @enum {string} */
+                                    kind: "manual" | "transfer_rejected";
+                                    reason: string;
+                                    by: string;
+                                    at: string;
+                                } | null;
+                                /** @enum {string|null} */
+                                transfer_status: "unverified" | "verified" | "rejected" | null;
+                                verification: {
+                                    /** @enum {string} */
+                                    status: "unverified" | "verified" | "rejected";
+                                    reason: string | null;
+                                    by: string;
+                                    at: string;
+                                } | null;
+                            };
+                        };
+                        meta: string;
+                    };
+                };
+            };
+        };
+    };
+    "v1.receipts.pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                receipt: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    "Content-Disposition"?: string;
+                    "Cache-Control"?: "private, no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+        };
+    };
+    "v1.documents.share-links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocumentRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        data: {
+                            id: number;
+                            url: string;
+                            expires_at: string;
+                            message: string;
+                            whatsapp_url: string;
+                        };
+                        meta: string;
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "v1.share-links.revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                link: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        data: {
+                            id: number;
+                            revoked_at: string | null;
+                        };
+                        meta: string;
+                    };
+                };
+            };
+        };
+    };
+    "v1.documents.email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocumentRequest"];
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        data: {
+                            id: number;
+                            /** @enum {string} */
+                            document_type: "invoice" | "receipt";
+                            document_id: number;
+                            channel: string;
+                            recipient: string;
+                            /** @enum {string} */
+                            status: "queued" | "sent" | "failed";
+                            error: string | null;
+                            sent_at: string | null;
+                            created_at: string | null;
+                        };
+                        meta: string;
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
         };
     };
     "v1.exceptions.index": {
@@ -2706,7 +3368,20 @@ export interface operations {
                             invoice: {
                                 id: number;
                                 number: string;
+                                total_kobo: number;
                             } | null;
+                            payment: {
+                                paid_kobo: string | 0;
+                                total_kobo: number | string;
+                                balance_kobo: unknown;
+                                /** @enum {string} */
+                                status: "paid" | "partially_paid" | "unpaid";
+                            } | {
+                                paid_kobo: string | 0;
+                                total_kobo: null;
+                                balance_kobo: null;
+                                status: null;
+                            };
                             phone: string | null;
                             phone_display: string | null;
                         };
@@ -2838,7 +3513,20 @@ export interface operations {
                             invoice: {
                                 id: number;
                                 number: string;
+                                total_kobo: number;
                             } | null;
+                            payment: {
+                                paid_kobo: string | 0;
+                                total_kobo: number | string;
+                                balance_kobo: unknown;
+                                /** @enum {string} */
+                                status: "paid" | "partially_paid" | "unpaid";
+                            } | {
+                                paid_kobo: string | 0;
+                                total_kobo: null;
+                                balance_kobo: null;
+                                status: null;
+                            };
                             phone: string | null;
                             phone_display: string | null;
                         };
@@ -2971,7 +3659,20 @@ export interface operations {
                             invoice: {
                                 id: number;
                                 number: string;
+                                total_kobo: number;
                             } | null;
+                            payment: {
+                                paid_kobo: string | 0;
+                                total_kobo: number | string;
+                                balance_kobo: unknown;
+                                /** @enum {string} */
+                                status: "paid" | "partially_paid" | "unpaid";
+                            } | {
+                                paid_kobo: string | 0;
+                                total_kobo: null;
+                                balance_kobo: null;
+                                status: null;
+                            };
                             phone: string | null;
                             phone_display: string | null;
                         };
@@ -3104,7 +3805,20 @@ export interface operations {
                             invoice: {
                                 id: number;
                                 number: string;
+                                total_kobo: number;
                             } | null;
+                            payment: {
+                                paid_kobo: string | 0;
+                                total_kobo: number | string;
+                                balance_kobo: unknown;
+                                /** @enum {string} */
+                                status: "paid" | "partially_paid" | "unpaid";
+                            } | {
+                                paid_kobo: string | 0;
+                                total_kobo: null;
+                                balance_kobo: null;
+                                status: null;
+                            };
                             phone: string | null;
                             phone_display: string | null;
                         };
@@ -3237,7 +3951,20 @@ export interface operations {
                             invoice: {
                                 id: number;
                                 number: string;
+                                total_kobo: number;
                             } | null;
+                            payment: {
+                                paid_kobo: string | 0;
+                                total_kobo: number | string;
+                                balance_kobo: unknown;
+                                /** @enum {string} */
+                                status: "paid" | "partially_paid" | "unpaid";
+                            } | {
+                                paid_kobo: string | 0;
+                                total_kobo: null;
+                                balance_kobo: null;
+                                status: null;
+                            };
                             phone: string | null;
                             phone_display: string | null;
                         };
@@ -3370,7 +4097,20 @@ export interface operations {
                             invoice: {
                                 id: number;
                                 number: string;
+                                total_kobo: number;
                             } | null;
+                            payment: {
+                                paid_kobo: string | 0;
+                                total_kobo: number | string;
+                                balance_kobo: unknown;
+                                /** @enum {string} */
+                                status: "paid" | "partially_paid" | "unpaid";
+                            } | {
+                                paid_kobo: string | 0;
+                                total_kobo: null;
+                                balance_kobo: null;
+                                status: null;
+                            };
                             phone: string | null;
                             phone_display: string | null;
                         };
@@ -3503,7 +4243,20 @@ export interface operations {
                             invoice: {
                                 id: number;
                                 number: string;
+                                total_kobo: number;
                             } | null;
+                            payment: {
+                                paid_kobo: string | 0;
+                                total_kobo: number | string;
+                                balance_kobo: unknown;
+                                /** @enum {string} */
+                                status: "paid" | "partially_paid" | "unpaid";
+                            } | {
+                                paid_kobo: string | 0;
+                                total_kobo: null;
+                                balance_kobo: null;
+                                status: null;
+                            };
                             phone: string | null;
                             phone_display: string | null;
                         };
@@ -3543,6 +4296,9 @@ export interface operations {
                                 reference: string;
                                 customer_name: string;
                             };
+                            number_printed: string;
+                            /** @enum {string} */
+                            status: "finalised" | "voided";
                             business_day: string | null;
                             finalised_at: string | null;
                             total_kobo: number;
@@ -3588,7 +4344,9 @@ export interface operations {
     };
     "v1.invoices.pdf": {
         parameters: {
-            query?: never;
+            query?: {
+                revision?: number | null;
+            };
             header?: never;
             path: {
                 invoice: number;
@@ -3607,6 +4365,7 @@ export interface operations {
                     "application/pdf": string;
                 };
             };
+            422: components["responses"]["ValidationException"];
         };
     };
     "v1.catalogue.items.index": {
@@ -4210,7 +4969,20 @@ export interface operations {
                             invoice: {
                                 id: number;
                                 number: string;
+                                total_kobo: number;
                             } | null;
+                            payment: {
+                                paid_kobo: string | 0;
+                                total_kobo: number | string;
+                                balance_kobo: unknown;
+                                /** @enum {string} */
+                                status: "paid" | "partially_paid" | "unpaid";
+                            } | {
+                                paid_kobo: string | 0;
+                                total_kobo: null;
+                                balance_kobo: null;
+                                status: null;
+                            };
                             phone: string | null;
                             phone_display: string | null;
                         }[];
@@ -4348,7 +5120,20 @@ export interface operations {
                             invoice: {
                                 id: number;
                                 number: string;
+                                total_kobo: number;
                             } | null;
+                            payment: {
+                                paid_kobo: string | 0;
+                                total_kobo: number | string;
+                                balance_kobo: unknown;
+                                /** @enum {string} */
+                                status: "paid" | "partially_paid" | "unpaid";
+                            } | {
+                                paid_kobo: string | 0;
+                                total_kobo: null;
+                                balance_kobo: null;
+                                status: null;
+                            };
                             phone: string | null;
                             phone_display: string | null;
                         };
@@ -4477,7 +5262,20 @@ export interface operations {
                             invoice: {
                                 id: number;
                                 number: string;
+                                total_kobo: number;
                             } | null;
+                            payment: {
+                                paid_kobo: string | 0;
+                                total_kobo: number | string;
+                                balance_kobo: unknown;
+                                /** @enum {string} */
+                                status: "paid" | "partially_paid" | "unpaid";
+                            } | {
+                                paid_kobo: string | 0;
+                                total_kobo: null;
+                                balance_kobo: null;
+                                status: null;
+                            };
                             phone: string | null;
                             phone_display: string | null;
                         };
@@ -4609,7 +5407,20 @@ export interface operations {
                             invoice: {
                                 id: number;
                                 number: string;
+                                total_kobo: number;
                             } | null;
+                            payment: {
+                                paid_kobo: string | 0;
+                                total_kobo: number | string;
+                                balance_kobo: unknown;
+                                /** @enum {string} */
+                                status: "paid" | "partially_paid" | "unpaid";
+                            } | {
+                                paid_kobo: string | 0;
+                                total_kobo: null;
+                                balance_kobo: null;
+                                status: null;
+                            };
                             phone: string | null;
                             phone_display: string | null;
                         };
@@ -4742,7 +5553,20 @@ export interface operations {
                             invoice: {
                                 id: number;
                                 number: string;
+                                total_kobo: number;
                             } | null;
+                            payment: {
+                                paid_kobo: string | 0;
+                                total_kobo: number | string;
+                                balance_kobo: unknown;
+                                /** @enum {string} */
+                                status: "paid" | "partially_paid" | "unpaid";
+                            } | {
+                                paid_kobo: string | 0;
+                                total_kobo: null;
+                                balance_kobo: null;
+                                status: null;
+                            };
                             phone: string | null;
                             phone_display: string | null;
                         };
@@ -4875,7 +5699,20 @@ export interface operations {
                             invoice: {
                                 id: number;
                                 number: string;
+                                total_kobo: number;
                             } | null;
+                            payment: {
+                                paid_kobo: string | 0;
+                                total_kobo: number | string;
+                                balance_kobo: unknown;
+                                /** @enum {string} */
+                                status: "paid" | "partially_paid" | "unpaid";
+                            } | {
+                                paid_kobo: string | 0;
+                                total_kobo: null;
+                                balance_kobo: null;
+                                status: null;
+                            };
                             phone: string | null;
                             phone_display: string | null;
                         };
@@ -5008,7 +5845,20 @@ export interface operations {
                             invoice: {
                                 id: number;
                                 number: string;
+                                total_kobo: number;
                             } | null;
+                            payment: {
+                                paid_kobo: string | 0;
+                                total_kobo: number | string;
+                                balance_kobo: unknown;
+                                /** @enum {string} */
+                                status: "paid" | "partially_paid" | "unpaid";
+                            } | {
+                                paid_kobo: string | 0;
+                                total_kobo: null;
+                                balance_kobo: null;
+                                status: null;
+                            };
                             phone: string | null;
                             phone_display: string | null;
                         };
@@ -5141,7 +5991,20 @@ export interface operations {
                             invoice: {
                                 id: number;
                                 number: string;
+                                total_kobo: number;
                             } | null;
+                            payment: {
+                                paid_kobo: string | 0;
+                                total_kobo: number | string;
+                                balance_kobo: unknown;
+                                /** @enum {string} */
+                                status: "paid" | "partially_paid" | "unpaid";
+                            } | {
+                                paid_kobo: string | 0;
+                                total_kobo: null;
+                                balance_kobo: null;
+                                status: null;
+                            };
                             phone: string | null;
                             phone_display: string | null;
                         };
@@ -5163,7 +6026,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ReasonRequest"];
+                "application/json": components["schemas"]["CancelItemRequest"];
             };
         };
         responses: {
@@ -5172,114 +6035,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        success: boolean;
-                        data: {
-                            id: number;
-                            reference: string;
-                            /** @enum {string} */
-                            status: "open" | "finalised" | "cancelled";
-                            customer_name: string;
-                            is_guest: boolean;
-                            opened_at: string;
-                            opened_business_day: string;
-                            opened_by: string;
-                            cancelled_at: string | null;
-                            cancel_reason: string | null;
-                            finalised_at: string | null;
-                            late_window_ends_at: string | null;
-                            progress: {
-                                services: number;
-                                recorded: number;
-                                disputed: number;
-                                waiting: number;
-                                pending_approval: number;
-                            };
-                            items: {
-                                id: number;
-                                /** @enum {string} */
-                                type: "service" | "product";
-                                name: string;
-                                quantity: number;
-                                /** @enum {string} */
-                                status: "requested" | "pending_approval" | "approved" | "rejected" | "cancelled";
-                                /** @enum {string} */
-                                origin: "order" | "desk_add" | "additional_request";
-                                request_note: string | null;
-                                decision_reason: string | null;
-                                cancel_reason: string | null;
-                                requested_by: number;
-                                assigned: {
-                                    employee_id: number;
-                                    name: string;
-                                }[];
-                                assigned_to_me: boolean;
-                                work: {
-                                    id: string;
-                                    order_item_id: string;
-                                    /** @enum {string} */
-                                    status: "confirmed" | "disputed" | "superseded" | "cancelled";
-                                    late: string;
-                                    submitted_by: {
-                                        id: string;
-                                        name: string;
-                                    };
-                                    submitted_at: string;
-                                    /** @enum {string} */
-                                    allocation_method: "equal" | "primary_assistant" | "custom";
-                                    primary_share_bp: string;
-                                    supersedes_id: string;
-                                    override_reason: string;
-                                    dispute_reason: string;
-                                    disputed_by: string | null;
-                                    resolution_reason: string;
-                                    includes_me: boolean;
-                                    contributors: {
-                                        employee_id: number;
-                                        name: string;
-                                        is_primary: boolean;
-                                        share_bp: number;
-                                    }[];
-                                } | null;
-                                history: {
-                                    id: number;
-                                    order_item_id: number;
-                                    /** @enum {string} */
-                                    status: "confirmed" | "disputed" | "superseded" | "cancelled";
-                                    late: boolean;
-                                    submitted_by: {
-                                        id: number;
-                                        name: string;
-                                    };
-                                    submitted_at: string;
-                                    /** @enum {string} */
-                                    allocation_method: "equal" | "primary_assistant" | "custom";
-                                    primary_share_bp: number | null;
-                                    supersedes_id: number | null;
-                                    override_reason: string | null;
-                                    dispute_reason: string | null;
-                                    disputed_by: string | null;
-                                    resolution_reason: string | null;
-                                    includes_me: boolean;
-                                    contributors: {
-                                        employee_id: number;
-                                        name: string;
-                                        is_primary: boolean;
-                                        share_bp: number;
-                                    }[];
-                                }[];
-                            }[];
-                            customer_id: number | null;
-                            subtotal_kobo: string;
-                            invoice: {
-                                id: number;
-                                number: string;
-                            } | null;
-                            phone: string | null;
-                            phone_display: string | null;
-                        };
-                        meta: string;
-                    };
+                    "application/json": string;
                 };
             };
             422: components["responses"]["ValidationException"];
@@ -5305,114 +6061,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        success: boolean;
-                        data: {
-                            id: number;
-                            reference: string;
-                            /** @enum {string} */
-                            status: "open" | "finalised" | "cancelled";
-                            customer_name: string;
-                            is_guest: boolean;
-                            opened_at: string;
-                            opened_business_day: string;
-                            opened_by: string;
-                            cancelled_at: string | null;
-                            cancel_reason: string | null;
-                            finalised_at: string | null;
-                            late_window_ends_at: string | null;
-                            progress: {
-                                services: number;
-                                recorded: number;
-                                disputed: number;
-                                waiting: number;
-                                pending_approval: number;
-                            };
-                            items: {
-                                id: number;
-                                /** @enum {string} */
-                                type: "service" | "product";
-                                name: string;
-                                quantity: number;
-                                /** @enum {string} */
-                                status: "requested" | "pending_approval" | "approved" | "rejected" | "cancelled";
-                                /** @enum {string} */
-                                origin: "order" | "desk_add" | "additional_request";
-                                request_note: string | null;
-                                decision_reason: string | null;
-                                cancel_reason: string | null;
-                                requested_by: number;
-                                assigned: {
-                                    employee_id: number;
-                                    name: string;
-                                }[];
-                                assigned_to_me: boolean;
-                                work: {
-                                    id: string;
-                                    order_item_id: string;
-                                    /** @enum {string} */
-                                    status: "confirmed" | "disputed" | "superseded" | "cancelled";
-                                    late: string;
-                                    submitted_by: {
-                                        id: string;
-                                        name: string;
-                                    };
-                                    submitted_at: string;
-                                    /** @enum {string} */
-                                    allocation_method: "equal" | "primary_assistant" | "custom";
-                                    primary_share_bp: string;
-                                    supersedes_id: string;
-                                    override_reason: string;
-                                    dispute_reason: string;
-                                    disputed_by: string | null;
-                                    resolution_reason: string;
-                                    includes_me: boolean;
-                                    contributors: {
-                                        employee_id: number;
-                                        name: string;
-                                        is_primary: boolean;
-                                        share_bp: number;
-                                    }[];
-                                } | null;
-                                history: {
-                                    id: number;
-                                    order_item_id: number;
-                                    /** @enum {string} */
-                                    status: "confirmed" | "disputed" | "superseded" | "cancelled";
-                                    late: boolean;
-                                    submitted_by: {
-                                        id: number;
-                                        name: string;
-                                    };
-                                    submitted_at: string;
-                                    /** @enum {string} */
-                                    allocation_method: "equal" | "primary_assistant" | "custom";
-                                    primary_share_bp: number | null;
-                                    supersedes_id: number | null;
-                                    override_reason: string | null;
-                                    dispute_reason: string | null;
-                                    disputed_by: string | null;
-                                    resolution_reason: string | null;
-                                    includes_me: boolean;
-                                    contributors: {
-                                        employee_id: number;
-                                        name: string;
-                                        is_primary: boolean;
-                                        share_bp: number;
-                                    }[];
-                                }[];
-                            }[];
-                            customer_id: number | null;
-                            subtotal_kobo: string;
-                            invoice: {
-                                id: number;
-                                number: string;
-                            } | null;
-                            phone: string | null;
-                            phone_display: string | null;
-                        };
-                        meta: string;
-                    };
+                    "application/json": string;
                 };
             };
             422: components["responses"]["ValidationException"];
@@ -5540,7 +6189,20 @@ export interface operations {
                             invoice: {
                                 id: number;
                                 number: string;
+                                total_kobo: number;
                             } | null;
+                            payment: {
+                                paid_kobo: string | 0;
+                                total_kobo: number | string;
+                                balance_kobo: unknown;
+                                /** @enum {string} */
+                                status: "paid" | "partially_paid" | "unpaid";
+                            } | {
+                                paid_kobo: string | 0;
+                                total_kobo: null;
+                                balance_kobo: null;
+                                status: null;
+                            };
                             phone: string | null;
                             phone_display: string | null;
                         };
@@ -5673,7 +6335,20 @@ export interface operations {
                             invoice: {
                                 id: number;
                                 number: string;
+                                total_kobo: number;
                             } | null;
+                            payment: {
+                                paid_kobo: string | 0;
+                                total_kobo: number | string;
+                                balance_kobo: unknown;
+                                /** @enum {string} */
+                                status: "paid" | "partially_paid" | "unpaid";
+                            } | {
+                                paid_kobo: string | 0;
+                                total_kobo: null;
+                                balance_kobo: null;
+                                status: null;
+                            };
                             phone: string | null;
                             phone_display: string | null;
                         };
@@ -5806,12 +6481,203 @@ export interface operations {
                             invoice: {
                                 id: number;
                                 number: string;
+                                total_kobo: number;
                             } | null;
+                            payment: {
+                                paid_kobo: string | 0;
+                                total_kobo: number | string;
+                                balance_kobo: unknown;
+                                /** @enum {string} */
+                                status: "paid" | "partially_paid" | "unpaid";
+                            } | {
+                                paid_kobo: string | 0;
+                                total_kobo: null;
+                                balance_kobo: null;
+                                status: null;
+                            };
                             phone: string | null;
                             phone_display: string | null;
                         };
                         meta: string;
                     };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "v1.orders.payments.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        data: {
+                            order_id: number;
+                            /** @enum {string} */
+                            order_status: "open" | "finalised" | "cancelled";
+                            total_kobo: number;
+                            paid_kobo: number;
+                            balance_kobo: number;
+                            /** @enum {string} */
+                            payment_status: "paid" | "partially_paid" | "unpaid";
+                            payments: {
+                                id: number;
+                                /** @enum {string} */
+                                method: "cash" | "pos" | "transfer";
+                                /** @enum {string} */
+                                method_label: "Cash" | "POS" | "Bank transfer";
+                                amount_kobo: number;
+                                external_reference: string | null;
+                                recorded_at: string;
+                                recorded_by: {
+                                    id: number;
+                                    name: string;
+                                };
+                                business_day: string;
+                                receipt: {
+                                    id: number;
+                                    number: string;
+                                    part_payment: boolean;
+                                } | null;
+                                reversal: {
+                                    /** @enum {string} */
+                                    kind: "manual" | "transfer_rejected";
+                                    reason: string;
+                                    by: string;
+                                    at: string;
+                                } | null;
+                                /** @enum {string|null} */
+                                transfer_status: "unverified" | "verified" | "rejected" | null;
+                                verification: {
+                                    /** @enum {string} */
+                                    status: "unverified" | "verified" | "rejected";
+                                    reason: string | null;
+                                    by: string;
+                                    at: string;
+                                } | null;
+                            }[];
+                            refunds: {
+                                id: number;
+                                amount_kobo: number;
+                                /** @enum {string} */
+                                method: "cash" | "pos" | "transfer";
+                                /** @enum {string} */
+                                method_label: "Cash" | "POS" | "Bank transfer";
+                                reason: string;
+                                by: string;
+                                at: string;
+                                business_day: string;
+                            }[];
+                            deliveries: {
+                                id: number;
+                                /** @enum {string} */
+                                document_type: "invoice" | "receipt";
+                                document_id: number;
+                                channel: string;
+                                recipient: string;
+                                /** @enum {string} */
+                                status: "queued" | "sent" | "failed";
+                                error: string | null;
+                                sent_at: string | null;
+                                created_at: string | null;
+                            }[];
+                            customer: {
+                                name: string;
+                                email: string | null;
+                                whatsapp: string | null;
+                            };
+                        };
+                        meta: string;
+                    };
+                };
+            };
+        };
+    };
+    "v1.orders.payments.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecordPaymentRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "v1.payments.reverse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payment: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasonRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "v1.orders.refunds.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RefundRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
                 };
             };
             422: components["responses"]["ValidationException"];
@@ -6425,6 +7291,53 @@ export interface operations {
             422: components["responses"]["ValidationException"];
         };
     };
+    "v1.share.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    "Content-Disposition"?: string;
+                    "Cache-Control"?: "private, no-store";
+                    "X-Robots-Tag"?: "noindex";
+                    "Referrer-Policy"?: "no-referrer";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+            410: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    "X-Robots-Tag"?: "noindex";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/html; charset=utf-8": string;
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
     "v1.staff-directory": {
         parameters: {
             query?: never;
@@ -6451,6 +7364,113 @@ export interface operations {
                     };
                 };
             };
+        };
+    };
+    "v1.orders.timeline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        data: {
+                            id: number;
+                            at: string | null;
+                            action: string;
+                            label: string;
+                            actor: string | null;
+                            detail: string | null;
+                            reason: string | null;
+                            sod_exempt: boolean;
+                        }[];
+                        meta: string;
+                    };
+                };
+            };
+        };
+    };
+    "v1.transfers.index": {
+        parameters: {
+            query?: {
+                "filter[status]"?: "unverified" | "verified" | "rejected" | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        data: unknown[][];
+                        meta: string;
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "v1.payments.verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payment: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+        };
+    };
+    "v1.payments.reject-transfer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payment: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasonRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            422: components["responses"]["ValidationException"];
         };
     };
     "v1.users.index": {

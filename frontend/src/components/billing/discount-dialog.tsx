@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRefundStep } from "@/components/payments/refund-step";
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import { FormField } from "@/components/shared/form-field";
 import { Input } from "@/components/ui/input";
@@ -34,6 +35,7 @@ export function DiscountDialog({ bill, lines, defaultLine = null }: { bill: Bill
   const [value, setValue] = useState("");
   const [reason, setReason] = useState("");
   const apply = useBillMutation(billRequests.discount);
+  const refundStep = useRefundStep();
   const limit = capText(bill.my_discount_cap);
   const id = `discount-${bill.order_id}-${defaultLine ?? "bill"}`;
 
@@ -42,7 +44,7 @@ export function DiscountDialog({ bill, lines, defaultLine = null }: { bill: Bill
       trigger={defaultLine === null ? "Discount on the bill" : "Discount"}
       title="Give a discount"
       description={limit ? `Your limit is ${limit}. Above it, a supervisor approves it before it counts.` : "There is no limit on your discounts."}
-      confirmLabel="Give discount"
+      confirmLabel={refundStep.refundKobo !== null ? `Give discount and refund ${formatKobo(refundStep.refundKobo)}` : "Give discount"}
       onConfirm={async () => {
         const amount = kind === "percent" ? parsePercent(value) : parseNaira(value);
 
@@ -50,7 +52,7 @@ export function DiscountDialog({ bill, lines, defaultLine = null }: { bill: Bill
           throw new ApiError({ status: 422, code: "VALIDATION_FAILED", message: kind === "percent" ? "Enter a percentage, for example 10." : "Enter an amount in naira, for example 2,000." });
         }
 
-        await apply.mutateAsync({ orderId: bill.order_id, orderItemId: scope === "bill" ? null : Number(scope), kind, value: amount, reason }).catch((error: unknown) => {
+        await refundStep.attempt((refund, key) => apply.mutateAsync({ orderId: bill.order_id, orderItemId: scope === "bill" ? null : Number(scope), kind, value: amount, reason, refund, key })).catch((error: unknown) => {
           throw error instanceof ApiError ? new ApiError({ status: error.status, code: error.code, message: Object.values(error.fields)[0]?.[0] ?? error.message }) : error;
         });
         setValue("");
@@ -84,6 +86,7 @@ export function DiscountDialog({ bill, lines, defaultLine = null }: { bill: Bill
       <FormField id={`${id}-reason`} label="Reason">
         <Textarea id={`${id}-reason`} rows={2} value={reason} onChange={(event) => setReason(event.target.value)} />
       </FormField>
+      {refundStep.section}
     </ConfirmDialog>
   );
 }

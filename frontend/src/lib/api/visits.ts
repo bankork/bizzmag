@@ -2,7 +2,7 @@
 
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiFetch } from "./client";
-import type { AllocationMethod, Approval, CustomerVisit, Execution, MyWork, Order, OrderStatus, Pagination, StaffMember } from "./types";
+import type { AllocationMethod, Approval, CustomerVisit, Execution, MyWork, Order, OrderStatus, Pagination, RefundChoice, StaffMember } from "./types";
 
 /**
  * Visits, their items and recorded work (SRS §4.5 to §4.8). Every change
@@ -99,9 +99,12 @@ export type NewVisitItem = { catalogue_item_id: number; quantity?: number; emplo
 
 export type NewVisit = { customer_id?: number | null; guest_name?: string | null; guest_phone?: string | null; items: NewVisitItem[] };
 
-async function post(path: string, body?: unknown): Promise<Order> {
-  return (await apiFetch<Order>(path, { method: "POST", body })).data;
+async function post(path: string, body?: unknown, idempotencyKey?: string): Promise<Order> {
+  return (await apiFetch<Order>(path, { method: "POST", body, idempotencyKey })).data;
 }
+
+/** A change that may need a refund with it (FR-PAY-015) carries one key per press. */
+type WithRefund = { refund?: RefundChoice; key?: string };
 
 export const visitRequests = {
   create: (visit: NewVisit) => post("orders", visit),
@@ -111,8 +114,9 @@ export const visitRequests = {
   cancelVisit: ({ orderId, reason }: { orderId: number; reason: string }) => post(`orders/${orderId}/cancel`, { reason }),
   assign: async ({ itemId, employeeIds }: { itemId: number; employeeIds: number[] }) =>
     (await apiFetch<Order>(`order-items/${itemId}/assignments`, { method: "PUT", body: { employee_ids: employeeIds } })).data,
-  cancelItem: ({ itemId, reason }: { itemId: number; reason: string }) => post(`order-items/${itemId}/cancel`, { reason }),
-  overridePrice: ({ itemId, priceKobo, reason }: { itemId: number; priceKobo: number; reason: string }) => post(`order-items/${itemId}/price-override`, { price_kobo: priceKobo, reason }),
+  cancelItem: ({ itemId, reason, refund, key }: { itemId: number; reason: string } & WithRefund) => post(`order-items/${itemId}/cancel`, { reason, ...(refund ? { refund } : {}) }, refund ? key : undefined),
+  overridePrice: ({ itemId, priceKobo, reason, refund, key }: { itemId: number; priceKobo: number; reason: string } & WithRefund) =>
+    post(`order-items/${itemId}/price-override`, { price_kobo: priceKobo, reason, ...(refund ? { refund } : {}) }, refund ? key : undefined),
   approve: ({ itemId }: { itemId: number }) => post(`order-items/${itemId}/approve`),
   reject: ({ itemId, reason }: { itemId: number; reason: string }) => post(`order-items/${itemId}/reject`, { reason }),
   withdraw: ({ itemId }: { itemId: number }) => post(`order-items/${itemId}/withdraw`),

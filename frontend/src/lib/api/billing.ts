@@ -1,10 +1,8 @@
 "use client";
 
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { config } from "@/lib/config";
 import { apiFetch } from "./client";
-import { ApiError } from "./errors";
-import type { BillPreview, DiscountKind, ExceptionRow, Invoice, InvoiceSummary, Order, Pagination } from "./types";
+import type { BillPreview, DiscountKind, ExceptionRow, Invoice, InvoiceSummary, Order, Pagination, RefundChoice } from "./types";
 import { LIVE_REFRESH_MS, visitKeys } from "./visits";
 
 /**
@@ -62,24 +60,6 @@ export function useExceptions(reviewed: ExceptionFilter) {
   });
 }
 
-/**
- * Fetches the A4 PDF with the session cookie and returns it as a file the
- * browser can open, print or save. A plain link would not carry the
- * request headers the API needs to recognise the session.
- */
-export async function fetchInvoicePdf(invoiceId: number): Promise<Blob> {
-  const response = await fetch(`${config.apiUrl}/api/v1/invoices/${invoiceId}/pdf`, {
-    credentials: "include",
-    headers: { Accept: "application/pdf", "X-Requested-With": "XMLHttpRequest" },
-  });
-
-  if (!response.ok) {
-    throw new ApiError({ status: response.status, code: response.status === 403 ? "FORBIDDEN" : "SERVER_ERROR", message: response.status === 403 ? "You do not have permission to print invoices." : "The PDF could not be made. Please try again." });
-  }
-
-  return response.blob();
-}
-
 /** Any change to a bill: store the returned bill and refresh bills and visits. */
 export function useBillMutation<TVariables, TResult>(request: (variables: TVariables) => Promise<TResult>) {
   const queryClient = useQueryClient();
@@ -101,16 +81,19 @@ function isBill(value: unknown): value is BillPreview {
   return typeof value === "object" && value !== null && "order_id" in value && "findings" in value;
 }
 
-async function postBill(path: string, body?: unknown): Promise<BillPreview> {
-  return (await apiFetch<BillPreview>(path, { method: "POST", body })).data;
+async function postBill(path: string, body?: unknown, idempotencyKey?: string): Promise<BillPreview> {
+  return (await apiFetch<BillPreview>(path, { method: "POST", body, idempotencyKey })).data;
 }
 
-export type NewDiscount = { orderId: number; orderItemId: number | null; kind: DiscountKind; value: number; reason: string };
+/** A change that may need a refund with it (FR-PAY-015) carries one key per press. */
+export type WithRefund = { refund?: RefundChoice; key?: string };
+
+export type NewDiscount = { orderId: number; orderItemId: number | null; kind: DiscountKind; value: number; reason: string } & WithRefund;
 
 export const billRequests = {
-  discount: ({ orderId, orderItemId, kind, value, reason }: NewDiscount) => postBill(`orders/${orderId}/discounts`, { order_item_id: orderItemId, kind, value, reason }),
+  discount: ({ orderId, orderItemId, kind, value, reason, refund, key }: NewDiscount) => postBill(`orders/${orderId}/discounts`, { order_item_id: orderItemId, kind, value, reason, ...(refund ? { refund } : {}) }, refund ? key : undefined),
   removeDiscount: ({ discountId, reason }: { discountId: number; reason: string }) => postBill(`discounts/${discountId}/remove`, { reason }),
-  approveDiscount: ({ requestId }: { requestId: number }) => postBill(`approvals/${requestId}/approve`),
+  approveDiscount: ({ requestId, refund, key }: { requestId: number } & WithRefund) => postBill(`approvals/${requestId}/approve`, refund ? { refund } : undefined, refund ? key : undefined),
   rejectDiscount: ({ requestId, reason }: { requestId: number; reason: string }) => postBill(`approvals/${requestId}/reject`, { reason }),
   withdrawDiscount: ({ requestId }: { requestId: number }) => postBill(`approvals/${requestId}/withdraw`),
   /** One idempotency key per press of the button: a retry finalises once. */

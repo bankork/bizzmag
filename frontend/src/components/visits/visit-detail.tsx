@@ -7,12 +7,15 @@ import { ArrowLeft } from "lucide-react";
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import { FormField } from "@/components/shared/form-field";
 import { BillPanel } from "@/components/billing/bill-panel";
+import { PaymentsPanel } from "@/components/payments/payments-panel";
+import { useRefundStep } from "@/components/payments/refund-step";
 import { CustomerSearch } from "@/components/visits/customer-search";
 import { ItemPicker } from "@/components/visits/item-picker";
 import { PeopleOnWork } from "@/components/visits/people-on-work";
 import { ReasonDialog } from "@/components/visits/reason-dialog";
 import { ServiceStateBadge } from "@/components/visits/service-state-badge";
 import { StaffPicker } from "@/components/visits/staff-picker";
+import { VisitHistory } from "@/components/visits/visit-history";
 import { useNow } from "@/components/visits/visit-board";
 import { CorrectDialog, RecordWorkDialog, SplitDialog } from "@/components/visits/work-actions";
 import { Alert } from "@/components/ui/alert";
@@ -81,6 +84,8 @@ export function VisitDetail() {
         </CardContent>
       </Card>
       {visit.status !== "cancelled" && auth.can("invoice.view") ? <BillPanel orderId={visit.id} /> : null}
+      {auth.can("payment.record") || auth.can("order.view_all") ? <PaymentsPanel orderId={visit.id} /> : null}
+      {auth.can("order.view_all") ? <VisitHistory orderId={visit.id} /> : null}
     </div>
   );
 }
@@ -135,6 +140,7 @@ function ItemRow({ item, open }: { item: OrderItem; open: boolean }) {
   const dispute = useVisitMutation(workRequests.dispute);
   const dismiss = useVisitMutation(workRequests.dismissDispute);
   const cancelWork = useVisitMutation(workRequests.cancel);
+  const removal = useRefundStep();
   const work = item.work;
   const canRemove = work ? auth.can("execution.correct") : auth.can("order.item.cancel_unexecuted");
 
@@ -215,10 +221,12 @@ function ItemRow({ item, open }: { item: OrderItem; open: boolean }) {
               triggerVariant="ghost"
               title={`Remove ${item.name}`}
               description={work ? "This service has been recorded, so its record is cancelled too." : "Nobody has recorded this yet. It comes off the visit and is not charged."}
-              confirmLabel="Remove"
+              confirmLabel={removal.refundKobo !== null ? `Remove and refund ${formatKobo(removal.refundKobo)}` : "Remove"}
               destructive
-              onConfirm={(reason) => cancelItem.mutateAsync({ itemId: item.id, reason })}
-            />
+              onConfirm={(reason) => removal.attempt((refund, key) => cancelItem.mutateAsync({ itemId: item.id, reason, refund, key }))}
+            >
+              {removal.section}
+            </ReasonDialog>
           ) : null}
         </div>
       ) : null}
@@ -241,13 +249,14 @@ function PriceDialog({ item }: { item: OrderItem }) {
   const [price, setPrice] = useState("");
   const [reason, setReason] = useState("");
   const override = useVisitMutation(visitRequests.overridePrice);
+  const refundStep = useRefundStep();
 
   return (
     <ConfirmDialog
       trigger="Change price"
       title={`Change the price of ${item.name}`}
       description={`The catalogue price${item.unit_price_kobo !== undefined ? ` (${formatKobo(item.unit_price_kobo)})` : ""} stays on record next to the new one.`}
-      confirmLabel="Change price"
+      confirmLabel={refundStep.refundKobo !== null ? `Change price and refund ${formatKobo(refundStep.refundKobo)}` : "Change price"}
       onConfirm={async () => {
         const kobo = parseNaira(price);
 
@@ -255,7 +264,7 @@ function PriceDialog({ item }: { item: OrderItem }) {
           throw new ApiError({ status: 422, code: "VALIDATION_FAILED", message: "Enter the new price in naira, for example 35,000." });
         }
 
-        await override.mutateAsync({ itemId: item.id, priceKobo: kobo, reason }).catch((error: unknown) => {
+        await refundStep.attempt((refund, key) => override.mutateAsync({ itemId: item.id, priceKobo: kobo, reason, refund, key })).catch((error: unknown) => {
           throw error instanceof ApiError ? new ApiError({ status: error.status, code: error.code, message: Object.values(error.fields)[0]?.[0] ?? error.message }) : error;
         });
       }}
@@ -266,6 +275,7 @@ function PriceDialog({ item }: { item: OrderItem }) {
       <FormField id={`price-reason-${item.id}`} label="Reason">
         <Textarea id={`price-reason-${item.id}`} rows={2} value={reason} onChange={(event) => setReason(event.target.value)} />
       </FormField>
+      {refundStep.section}
     </ConfirmDialog>
   );
 }

@@ -25,6 +25,10 @@ const env = {
   SESSION_SECURE_COOKIE: "false",
   CACHE_STORE: "database",
   QUEUE_CONNECTION: "sync",
+  // Receipts and invoices "sent" by email are written to the log.
+  MAIL_MAILER: "log",
+  // Every browser test signs people in from one address, many times a minute.
+  LOGIN_REQUESTS_PER_MINUTE: "600",
   DB_CONNECTION: "mysql",
   // A short billed history keeps start-up quick; the tests make their own visits.
   DEMO_HISTORY_DAYS: "2",

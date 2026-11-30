@@ -127,6 +127,43 @@ describe("BillPanel", () => {
     expect(JSON.parse(String(postsTo(fetchMock, "/discounts")[0][1]?.body))).toEqual({ order_item_id: null, kind: "percent", value: 1250, reason: "Bridal party" });
   });
 
+  it("asks how a needed refund goes back and sends it with the discount under one key", async () => {
+    const refundRequired = respond(409, { success: false, code: "REFUND_REQUIRED", message: "Refund needed.", data: { refund_kobo: 200_000, total_kobo: 1_800_000, paid_kobo: 2_000_000 } });
+    const fetchMock = fetchWith(bill({ paid_kobo: 2_000_000, balance_kobo: 0 }), [refundRequired, respond(201, { success: true, data: bill() })]);
+    vi.stubGlobal("fetch", fetchMock);
+    renderWithAuth(<BillPanel orderId={5} />, makeMe({ permissions: [...SUPERVISOR.permissions, "refund.issue"] }));
+
+    fireEvent.click(await screen.findByRole("button", { name: "Discount on the bill" }));
+    const dialog = await screen.findByRole("dialog");
+    fireEvent.change(within(dialog).getByLabelText("Percentage (%)"), { target: { value: "10" } });
+    fireEvent.change(within(dialog).getByLabelText("Reason"), { target: { value: "Birthday" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Give discount" }));
+
+    expect(await within(dialog).findByText(/Choose how the ₦2,000.00 refund is given/)).toBeTruthy();
+    fireEvent.change(within(dialog).getByLabelText("How the money goes back"), { target: { value: "pos" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Give discount and refund ₦2,000.00" }));
+
+    await waitFor(() => expect(postsTo(fetchMock, "/discounts")).toHaveLength(2));
+    const [, second] = postsTo(fetchMock, "/discounts");
+    expect(JSON.parse(String(second[1]?.body))).toMatchObject({ refund: { amount_kobo: 200_000, method: "pos" } });
+    expect((second[1]?.headers as Record<string, string>)["Idempotency-Key"]).toBeTruthy();
+  });
+
+  it("tells someone without refund rights to ask a supervisor", async () => {
+    const refundRequired = respond(409, { success: false, code: "REFUND_REQUIRED", message: "Refund needed.", data: { refund_kobo: 200_000 } });
+    vi.stubGlobal("fetch", fetchWith(bill(), [refundRequired]));
+    renderWithAuth(<BillPanel orderId={5} />, CASHIER);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Discount on the bill" }));
+    const dialog = await screen.findByRole("dialog");
+    fireEvent.change(within(dialog).getByLabelText("Percentage (%)"), { target: { value: "10" } });
+    fireEvent.change(within(dialog).getByLabelText("Reason"), { target: { value: "Birthday" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Give discount" }));
+
+    expect(await within(dialog).findByText(/Ask a supervisor or the owner/)).toBeTruthy();
+    expect(within(dialog).queryByLabelText("How the money goes back")).toBeNull();
+  });
+
   it("shows a billed visit's invoice instead of the draft", async () => {
     vi.stubGlobal("fetch", fetchWith({ order_id: 5, status: "finalised", findings: [], invoice: { id: 7, number: "INV-2026-00007" } }));
     renderWithAuth(<BillPanel orderId={5} />, CASHIER);

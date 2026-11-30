@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import { DiscountDialog } from "@/components/billing/discount-dialog";
-import { InvoicePdfButton } from "@/components/billing/invoice-pdf-button";
+import { DocumentActions } from "@/components/payments/document-actions";
+import { useRefundStep } from "@/components/payments/refund-step";
 import { ReasonDialog } from "@/components/visits/reason-dialog";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -80,7 +81,7 @@ function BilledSummary({ bill }: { bill: BillPreview }) {
               <Link href={`/desk/invoice/?id=${bill.invoice.id}`} className="inline-flex h-8 items-center rounded-lg border px-3 text-sm hover:bg-muted">
                 Open invoice
               </Link>
-              <InvoicePdfButton invoiceId={bill.invoice.id} number={bill.invoice.number} />
+              <DocumentActions type="invoice" id={bill.invoice.id} number={bill.invoice.number} />
             </div>
           </div>
         ) : (
@@ -220,6 +221,7 @@ function Discounts({ bill }: { bill: BillPreview }) {
   const withdraw = useBillMutation(billRequests.withdrawDiscount);
   const approve = useBillMutation(billRequests.approveDiscount);
   const reject = useBillMutation(billRequests.rejectDiscount);
+  const approval = useRefundStep();
   const active = bill.discounts ?? [];
   const pending = bill.pending_discounts ?? [];
 
@@ -260,7 +262,15 @@ function Discounts({ bill }: { bill: BillPreview }) {
               ) : null}
               {!discount.mine && auth.can("discount.approve") ? (
                 <>
-                  <ConfirmDialog trigger="Approve" title="Approve this discount?" description="It counts on the bill at once, and the person who asked is told." confirmLabel="Approve" onConfirm={async () => void (await approve.mutateAsync({ requestId: discount.approval_request_id }))} />
+                  <ConfirmDialog
+                    trigger="Approve"
+                    title="Approve this discount?"
+                    description="It counts on the bill at once, and the person who asked is told."
+                    confirmLabel={approval.refundKobo !== null ? `Approve and refund ${formatKobo(approval.refundKobo)}` : "Approve"}
+                    onConfirm={async () => void (await approval.attempt((refund, key) => approve.mutateAsync({ requestId: discount.approval_request_id, refund, key })))}
+                  >
+                    {approval.section}
+                  </ConfirmDialog>
                   <ReasonDialog trigger="Reject" title="Reject this discount" description="The bill stays as it is. The person who asked is told." confirmLabel="Reject" destructive onConfirm={(reason) => reject.mutateAsync({ requestId: discount.approval_request_id, reason })} />
                 </>
               ) : null}

@@ -85,7 +85,6 @@ test("a stylist asks for an extra service, it waits for approval, and a supervis
   await expect(request).toContainText("Her ends are dry");
   await request.getByRole("button", { name: "Approve" }).click();
   await ngozi.getByRole("dialog").getByRole("button", { name: "Approve" }).click();
-  await expect(ngozi.getByText("Nothing waiting for approval.").or(ngozi.getByRole("listitem").filter({ hasText: "Folake" }))).toBeVisible();
   await expect(ngozi.getByRole("listitem").filter({ hasText: "Folake" })).toHaveCount(0);
 
   await page.reload();

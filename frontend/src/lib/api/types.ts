@@ -242,7 +242,9 @@ export type Order = {
   customer_id?: number | null;
   subtotal_kobo?: number;
   /** For people who see prices: the invoice once the visit is billed. */
-  invoice?: { id: number; number: string } | null;
+  invoice?: { id: number; number: string; total_kobo: number } | null;
+  /** For people who see prices: what has been paid. Balance and status for billed visits only. */
+  payment?: { paid_kobo: number; total_kobo: number | null; balance_kobo: number | null; status: PaymentStatus | null };
   phone?: string | null;
   phone_display?: string | null;
 };
@@ -363,6 +365,8 @@ export type InvoiceLine = Omit<BillLine, "key" | "discounted_kobo"> & { original
 
 export type InvoiceRevision = {
   revision_no: number;
+  number_printed: string;
+  refund_id: number | null;
   business_day: string;
   created_at: string;
   created_by: string;
@@ -381,6 +385,8 @@ export type InvoiceRevision = {
 export type InvoiceSummary = {
   id: number;
   number: string;
+  number_printed: string;
+  status: "finalised" | "voided";
   order: { id: number; reference: string; customer_name: string };
   business_day: string | null;
   finalised_at: string | null;
@@ -388,7 +394,7 @@ export type InvoiceSummary = {
 };
 
 export type Invoice = InvoiceSummary & {
-  status: "finalised" | "voided";
+  void: { reason: string | null; by: string | null; at: string | null } | null;
   current_revision_no: number;
   revisions: InvoiceRevision[];
   exception: { reason: string; by: string; at: string; discrepancies: { code: DiscrepancyCode; item_name: string | null }[] } | null;
@@ -430,4 +436,119 @@ export type AppNotification = {
   data: { order_id?: number; order_item_id?: number; execution_id?: number; approval_request_id?: number; reference?: string; approved?: boolean; high_priority?: boolean };
   read: boolean;
   created_at: string;
+};
+
+export type PaymentMethod = "cash" | "pos" | "transfer";
+
+export type PaymentStatus = "unpaid" | "partially_paid" | "paid";
+
+export type TransferStatus = "unverified" | "verified" | "rejected";
+
+export type Payment = {
+  id: number;
+  method: PaymentMethod;
+  method_label: string;
+  amount_kobo: number;
+  external_reference: string | null;
+  recorded_at: string;
+  recorded_by: { id: number; name: string };
+  business_day: string;
+  receipt: { id: number; number: string; part_payment: boolean } | null;
+  reversal: { kind: "manual" | "transfer_rejected"; reason: string; by: string; at: string } | null;
+  transfer_status: TransferStatus | null;
+  verification: { status: "verified" | "rejected"; reason: string | null; by: string; at: string } | null;
+};
+
+export type Refund = {
+  id: number;
+  amount_kobo: number;
+  method: PaymentMethod;
+  method_label: string;
+  reason: string;
+  by: string;
+  at: string;
+  business_day: string;
+};
+
+export type DocumentType = "invoice" | "receipt";
+
+export type Delivery = {
+  id: number;
+  document_type: DocumentType;
+  document_id: number;
+  channel: "email";
+  recipient: string;
+  status: "queued" | "sent" | "failed";
+  error: string | null;
+  sent_at: string | null;
+  created_at: string | null;
+};
+
+/** The money on one visit (FR-PAY-012): three separate figures and their history. */
+export type VisitPayments = {
+  order_id: number;
+  order_status: OrderStatus;
+  total_kobo: number;
+  paid_kobo: number;
+  balance_kobo: number;
+  payment_status: PaymentStatus;
+  payments: Payment[];
+  refunds: Refund[];
+  deliveries: Delivery[];
+  customer: { name: string; email: string | null; whatsapp: string | null };
+  recorded?: Payment;
+};
+
+export type Transfer = Payment & {
+  order: { id: number; reference: string; customer_name: string };
+  days_waiting: number;
+};
+
+export type Receipt = {
+  id: number;
+  number: string;
+  order: { id: number; reference: string };
+  invoice_number: string | null;
+  customer_name: string;
+  part_payment: boolean;
+  total_kobo: number;
+  paid_kobo: number;
+  balance_kobo: number;
+  created_at: string;
+  payment: Payment;
+};
+
+export type ShareLink = { id: number; url: string; expires_at: string; message: string; whatsapp_url: string };
+
+export type RefundChoice = { amount_kobo: number; method: PaymentMethod };
+
+export type AmendmentChanges = {
+  reason: string;
+  remove?: number[];
+  reinstate?: number[];
+  approve?: number[];
+  add?: { catalogue_item_id: number; quantity: number }[];
+  prices?: { order_item_id: number; price_kobo: number }[];
+  discounts?: { order_item_id: number | null; kind: DiscountKind | "none"; value: number | null }[];
+  refund?: RefundChoice;
+};
+
+export type AmendmentPreview = {
+  invoice_id: number;
+  current: { revision_no: number; total_kobo: number };
+  proposed: Breakdown & { revision_no: number };
+  paid_kobo: number;
+  refund_required_kobo: number;
+  balance_after_kobo: number;
+};
+
+export type TimelineEvent = {
+  id: number;
+  at: string | null;
+  action: string;
+  label: string;
+  actor: string | null;
+  detail: string | null;
+  reason: string | null;
+  sod_exempt: boolean;
 };

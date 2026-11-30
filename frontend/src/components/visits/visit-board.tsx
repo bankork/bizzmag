@@ -105,10 +105,33 @@ function VisitCard({ order, now }: { order: Order; now: Date }) {
         {waiting > 0 ? <Badge variant="outline">{waiting} waiting</Badge> : null}
         {disputed > 0 ? <Badge variant="warning">{disputed} disputed</Badge> : null}
         {pending > 0 ? <Badge variant="warning">{pending} waiting for approval</Badge> : null}
-        {order.subtotal_kobo !== undefined ? <span className="ml-auto text-sm font-medium tabular-nums">{formatKobo(order.subtotal_kobo)}</span> : null}
+        <PaymentBadge order={order} />
+        {order.status === "finalised" && order.payment?.balance_kobo ? (
+          <span className="ml-auto text-sm font-medium tabular-nums">{formatKobo(order.payment.balance_kobo)} owed</span>
+        ) : order.subtotal_kobo !== undefined && order.status !== "finalised" ? (
+          <span className="ml-auto text-sm font-medium tabular-nums">{formatKobo(order.subtotal_kobo)}</span>
+        ) : null}
       </div>
     </Link>
   );
+}
+
+/**
+ * What has been paid (FR-PAY-012): the payment status on a billed visit,
+ * and a part payment already taken on an open one.
+ */
+function PaymentBadge({ order }: { order: Order }) {
+  const payment = order.payment;
+
+  if (!payment) {
+    return null;
+  }
+
+  if (payment.status !== null) {
+    return <Badge variant={payment.status === "paid" ? "success" : "warning"}>{payment.status === "paid" ? "Paid" : payment.status === "partially_paid" ? "Part paid" : "Unpaid"}</Badge>;
+  }
+
+  return payment.paid_kobo > 0 ? <Badge variant="outline">{formatKobo(payment.paid_kobo)} paid</Badge> : null;
 }
 
 /** The current time, ticking once a minute, for "open for 25 min". */

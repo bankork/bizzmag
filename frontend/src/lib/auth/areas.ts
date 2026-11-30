@@ -51,6 +51,7 @@ export const AREAS: Record<AreaKey, AreaDefinition> = {
       { href: "/admin/", label: "Overview", permissions: ["user.manage", "role.manage", "settings.manage", "dashboard.view", "catalogue.manage"] },
       { href: "/admin/approvals/", label: "Approvals", permissions: ["additional.decide", "discount.approve"] },
       { href: "/admin/exceptions/", label: "Exceptions", permissions: ["dashboard.view"] },
+      { href: "/admin/transfers/", label: "Transfers", permissions: ["transfer.verify"] },
       { href: "/admin/catalogue/", label: "Catalogue", permissions: ["catalogue.manage"] },
       { href: "/admin/customers/", label: "Customers", permissions: ["customer.view"] },
       { href: "/admin/users/", label: "Staff", permissions: ["user.manage"] },
