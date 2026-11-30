@@ -58,7 +58,11 @@ jobs:
       - name: Tests (unit, feature, architecture, concurrency)
         run: php artisan test
 
+      # Scramble reads the table columns to describe the models, so the export
+      # needs a migrated database: the one the tests just used.
       - name: OpenAPI contract is up to date
+        env:
+          DB_DATABASE: bizzmag_testing
         run: |
           php artisan scramble:export --path=/tmp/openapi.json
           diff -u ../docs/api/openapi.json /tmp/openapi.json
