@@ -3,7 +3,7 @@
 **Date:** 2026-11-30
 **Plan:** [p4-reconciliation-and-invoicing-plan.md](p4-reconciliation-and-invoicing-plan.md) v1.0 (approved with the recommended defaults: the naira cap counts the discounts that person gave on the bill; one discount per line and one on the whole bill; only a supervisor changes people on recorded work after the bill; the invoice shows the customer's name only; about 90 days of demo history)
 **Branch:** `development`
-**Status:** Complete locally. Waiting for your review, the invoice template approval, your push, the GitHub Actions results, and your approval before P5.
+**Status:** Approved by the product owner on 2026-11-30, with the invoice template (commits f6a0e50, 987125d, 470e9f6). The CI fixes that followed (API description title, server and database) are in commits f568b5a and 69a999d.
 
 ---
 
