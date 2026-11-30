@@ -235,17 +235,23 @@ export type Order = {
   opened_by: string;
   cancelled_at: string | null;
   cancel_reason: string | null;
+  finalised_at: string | null;
+  late_window_ends_at: string | null;
   progress: { services: number; recorded: number; disputed: number; waiting: number; pending_approval: number };
   items: OrderItem[];
   customer_id?: number | null;
   subtotal_kobo?: number;
+  /** For people who see prices: the invoice once the visit is billed. */
+  invoice?: { id: number; number: string } | null;
   phone?: string | null;
   phone_display?: string | null;
 };
 
 export type StaffMember = { id: number; name: string; job_title: string | null; is_me: boolean };
 
-export type Approval = {
+export type Approval = ExtraServiceApproval | DiscountApproval;
+
+export type ExtraServiceApproval = {
   type: "additional_service";
   order_item_id: number;
   name: string;
@@ -256,6 +262,156 @@ export type Approval = {
   order: { id: number; reference: string; customer_name: string };
   unit_price_kobo?: number;
   line_value_kobo?: number;
+};
+
+/** An over-limit discount waiting for a second person (FR-ADD-008). */
+export type DiscountApproval = {
+  type: "discount";
+  approval_request_id: number;
+  name: string;
+  kind: DiscountKind;
+  value: number;
+  amount_kobo: number;
+  total_now_kobo: number;
+  total_after_kobo: number;
+  note: string;
+  requested_by: { id: number; name: string };
+  requested_at: string | null;
+  order: { id: number; reference: string; customer_name: string };
+};
+
+export type DiscountKind = "fixed" | "percent";
+
+export type DiscrepancyCode = "R1" | "R2" | "R3" | "R4" | "R5" | "R6" | "R7" | "R8" | "R9";
+
+/** One problem on a visit (SRS §4.9). Blocking ones stop ordinary billing. */
+export type Finding = {
+  code: DiscrepancyCode;
+  blocking: boolean;
+  high_priority: boolean;
+  label: string;
+  order_item_id: number | null;
+  execution_id: number | null;
+  item_name: string | null;
+};
+
+export type TaxSnapshot = { enabled: boolean; name: string; rate_bp: number; mode: "exclusive" | "inclusive" };
+
+export type BillLine = {
+  order_item_id: number;
+  key: number;
+  type: "service" | "product";
+  description: string;
+  quantity: number;
+  unit_price_kobo: number;
+  line_value_kobo: number;
+  line_discount_kobo: number;
+  invoice_discount_share_kobo: number;
+  discounted_kobo: number;
+  net_kobo: number;
+  tax_kobo: number;
+  line_total_kobo: number;
+  taxable: boolean;
+};
+
+export type Breakdown = {
+  lines: BillLine[];
+  tax: TaxSnapshot;
+  subtotal_kobo: number;
+  line_discount_total_kobo: number;
+  invoice_discount_kobo: number;
+  discount_total_kobo: number;
+  tax_kobo: number;
+  net_total_kobo: number;
+  total_kobo: number;
+};
+
+export type BillDiscount = {
+  id: number;
+  order_item_id: number | null;
+  item_name: string | null;
+  kind: DiscountKind;
+  value: number;
+  amount_kobo: number | null;
+  reason: string;
+  status: string;
+  applied_by: string;
+  approved_by: string | null;
+};
+
+export type PendingDiscount = BillDiscount & { approval_request_id: number; requested_at: string | null; mine: boolean };
+
+/** The bill of a visit. Draft fields are present only while it is open. */
+export type BillPreview = {
+  order_id: number;
+  status: OrderStatus;
+  findings: Finding[];
+  invoice: { id: number; number: string } | null;
+  can_finalise?: boolean;
+  nothing_to_bill?: boolean;
+  blocking?: Finding[];
+  breakdown?: Breakdown;
+  problems?: { discount_id: number | null; order_item_id: number | null; message: string }[];
+  discounts?: BillDiscount[];
+  pending_discounts?: PendingDiscount[];
+  paid_kobo?: number;
+  balance_kobo?: number;
+  my_discount_cap?: { percent_bp: number | null; per_invoice_kobo: number | null };
+};
+
+export type InvoiceLine = Omit<BillLine, "key" | "discounted_kobo"> & { original_price_kobo: number | null };
+
+export type InvoiceRevision = {
+  revision_no: number;
+  business_day: string;
+  created_at: string;
+  created_by: string;
+  reason: string | null;
+  subtotal_kobo: number;
+  line_discount_kobo: number;
+  invoice_discount_kobo: number;
+  invoice_discount: { kind: DiscountKind; value: number } | null;
+  tax: TaxSnapshot;
+  tax_kobo: number;
+  net_kobo: number;
+  total_kobo: number;
+  lines: InvoiceLine[];
+};
+
+export type InvoiceSummary = {
+  id: number;
+  number: string;
+  order: { id: number; reference: string; customer_name: string };
+  business_day: string | null;
+  finalised_at: string | null;
+  total_kobo: number;
+};
+
+export type Invoice = InvoiceSummary & {
+  status: "finalised" | "voided";
+  current_revision_no: number;
+  revisions: InvoiceRevision[];
+  exception: { reason: string; by: string; at: string; discrepancies: { code: DiscrepancyCode; item_name: string | null }[] } | null;
+  paid_kobo: number;
+  balance_kobo: number;
+};
+
+export type ExceptionRow = {
+  code: DiscrepancyCode;
+  label: string;
+  high_priority: boolean;
+  subject_type: "finalisation_exception" | "price_override" | "late_work" | "late_request";
+  subject_id: number;
+  order: { id: number; reference: string; customer_name: string } | null;
+  item_name: string | null;
+  detail: string;
+  by: string | null;
+  at: string;
+  review: { by: string; at: string; note: string | null } | null;
+  original_price_kobo?: number;
+  new_price_kobo?: number;
+  invoice_number?: string | null;
+  discrepancies?: DiscrepancyCode[];
 };
 
 export type MyWork = Execution & {
@@ -271,7 +427,7 @@ export type AppNotification = {
   type: string;
   title: string;
   body: string | null;
-  data: { order_id?: number; order_item_id?: number; execution_id?: number; reference?: string; approved?: boolean };
+  data: { order_id?: number; order_item_id?: number; execution_id?: number; approval_request_id?: number; reference?: string; approved?: boolean; high_priority?: boolean };
   read: boolean;
   created_at: string;
 };

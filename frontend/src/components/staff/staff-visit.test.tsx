@@ -20,7 +20,7 @@ const ADA = makeMe({
 
 const VISIT: Order = {
   id: 5, reference: "V-261127-004", status: "open", customer_name: "Funke Adeyemi", is_guest: false, opened_at: "2026-11-27T09:00:00Z",
-  opened_business_day: "2026-11-27", opened_by: "Kemi", cancelled_at: null, cancel_reason: null,
+  opened_business_day: "2026-11-27", opened_by: "Kemi", cancelled_at: null, cancel_reason: null, finalised_at: null, late_window_ends_at: null,
   progress: { services: 1, recorded: 0, disputed: 0, waiting: 1, pending_approval: 0 },
   items: [{
     id: 11, type: "service", name: "Knotless braids, Medium", quantity: 1, status: "requested", origin: "order", request_note: null, decision_reason: null,

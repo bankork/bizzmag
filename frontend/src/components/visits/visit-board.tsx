@@ -18,7 +18,7 @@ import { timeOpen } from "@/lib/visits";
 /**
  * Desk › Visits board: every open visit, oldest first, with how long it has
  * been open and where each service stands (FR-ORD-015, SRS §8.3). It
- * refreshes by itself.
+ * refreshes by itself. The desk can also list what was billed today.
  */
 export function VisitBoard() {
   const auth = useAuth();
@@ -52,6 +52,8 @@ export function VisitBoard() {
               </label>
               <NativeSelect id="visit-status" value={filters.status} onChange={(event) => setFilters((current) => ({ ...current, status: event.target.value as OrderFilters["status"], page: 1 }))} className="w-36">
                 <option value="open">Open</option>
+                <option value="billed_today">Billed today</option>
+                <option value="finalised">All billed</option>
                 <option value="cancelled">Cancelled</option>
                 <option value="all">All visits</option>
               </NativeSelect>
@@ -95,7 +97,7 @@ function VisitCard({ order, now }: { order: Order; now: Date }) {
           <p className="truncate font-medium">{order.customer_name}</p>
           <p className="text-xs text-muted-foreground tabular-nums">{order.reference}</p>
         </div>
-        <span className="text-sm text-muted-foreground tabular-nums">{order.status === "open" ? timeOpen(order.opened_at, now) : order.status === "cancelled" ? "Cancelled" : "Billed"}</span>
+        <span className="text-sm text-muted-foreground tabular-nums">{order.status === "open" ? timeOpen(order.opened_at, now) : order.status === "cancelled" ? "Cancelled" : order.invoice ? `Billed, ${order.invoice.number}` : "Billed"}</span>
       </div>
       <p className="line-clamp-2 text-sm">{order.items.filter((item) => item.status !== "cancelled" && item.status !== "rejected").map((item) => item.name).join(", ")}</p>
       <div className="flex flex-wrap items-center gap-1.5">

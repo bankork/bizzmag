@@ -13,7 +13,7 @@ import type { AllocationMethod, Approval, CustomerVisit, Execution, MyWork, Orde
 /** How often open visits refresh by themselves while a screen shows them. */
 export const LIVE_REFRESH_MS = 15_000;
 
-export type OrderFilters = { status?: OrderStatus | "all"; q?: string; page?: number };
+export type OrderFilters = { status?: OrderStatus | "all" | "billed_today" | "recently_billed"; q?: string; page?: number };
 
 export const visitKeys = {
   all: ["visits"] as const,

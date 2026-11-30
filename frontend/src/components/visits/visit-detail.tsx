@@ -6,6 +6,7 @@ import { useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import { FormField } from "@/components/shared/form-field";
+import { BillPanel } from "@/components/billing/bill-panel";
 import { CustomerSearch } from "@/components/visits/customer-search";
 import { ItemPicker } from "@/components/visits/item-picker";
 import { PeopleOnWork } from "@/components/visits/people-on-work";
@@ -39,6 +40,7 @@ export function VisitDetail() {
   const id = Number(params.get("id")) || null;
   const order = useOrder(id);
   const now = useNow();
+  const auth = useAuth();
 
   if (id === null) {
     return <Alert variant="destructive">No visit was chosen.</Alert>;
@@ -75,9 +77,10 @@ export function VisitDetail() {
               </li>
             ))}
           </ul>
-          {visit.subtotal_kobo !== undefined ? <p className="text-xs text-muted-foreground">Subtotal of the items being charged. Discounts and tax are added when the bill is prepared.</p> : null}
+          {visit.subtotal_kobo !== undefined && visit.status === "open" ? <p className="text-xs text-muted-foreground">Prices before discounts and tax. The bill below shows what the customer pays.</p> : null}
         </CardContent>
       </Card>
+      {visit.status !== "cancelled" && auth.can("invoice.view") ? <BillPanel orderId={visit.id} /> : null}
     </div>
   );
 }
@@ -92,7 +95,7 @@ function VisitHeader({ visit, now }: { visit: Order; now: Date }) {
       <div className="space-y-1">
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="text-xl font-semibold">{visit.customer_name}</h2>
-          <Badge variant={isOpen ? "outline" : "muted"}>{isOpen ? "Open" : visit.status === "cancelled" ? "Cancelled" : "Billed"}</Badge>
+          <Badge variant={isOpen ? "outline" : "muted"}>{isOpen ? "Open" : visit.status === "cancelled" ? "Cancelled" : visit.invoice ? `Billed, ${visit.invoice.number}` : "Billed"}</Badge>
         </div>
         <p className="text-sm text-muted-foreground tabular-nums">
           {visit.reference} · opened {formatDateTime(visit.opened_at)} by {visit.opened_by}

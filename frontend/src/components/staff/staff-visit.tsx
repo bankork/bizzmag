@@ -22,6 +22,7 @@ import { useIdempotencyKey } from "@/lib/api/idempotency";
 import type { Execution, Order, OrderItem } from "@/lib/api/types";
 import { useOrder, useVisitMutation, visitKeys, visitRequests, workRequests } from "@/lib/api/visits";
 import { useAuth } from "@/lib/auth/auth-provider";
+import { formatDateTime } from "@/lib/format";
 import { acceptsWork, type VisitChoice } from "@/lib/visits";
 
 /**
@@ -53,7 +54,10 @@ export function StaffVisit() {
   }
 
   const visit = order.data;
-  const services = visit.items.filter((item) => item.type === "service" && item.status !== "cancelled" && item.status !== "rejected");
+  const billed = visit.status === "finalised";
+  // After the bill, a removed service can still have forgotten work recorded
+  // on it within the late window; it never changes the invoice (§14.12).
+  const services = visit.items.filter((item) => item.type === "service" && item.status !== "rejected" && (billed || item.status !== "cancelled"));
 
   return (
     <div className="space-y-4">
@@ -62,14 +66,19 @@ export function StaffVisit() {
         <h2 className="text-xl font-semibold">{visit.customer_name}</h2>
         <p className="text-sm text-muted-foreground tabular-nums">{visit.reference}</p>
       </div>
+      {billed ? (
+        <Alert variant="info">
+          This visit is already billed. You can still record work you forgot{visit.late_window_ends_at ? ` until ${formatDateTime(visit.late_window_ends_at)}` : ""}. To add someone to work already recorded, ask a supervisor.
+        </Alert>
+      ) : null}
       <ul className="space-y-3" aria-label="Services">
         {services.map((item) => (
           <li key={item.id}>
-            <ServiceCard item={item} />
+            <ServiceCard item={item} billed={billed} />
           </li>
         ))}
       </ul>
-      <RequestExtra visit={visit} />
+      {billed ? null : <RequestExtra visit={visit} />}
     </div>
   );
 }
@@ -83,7 +92,7 @@ function BackLink() {
   );
 }
 
-function ServiceCard({ item }: { item: OrderItem }) {
+function ServiceCard({ item, billed }: { item: OrderItem; billed: boolean }) {
   const auth = useAuth();
   const [expanded, setExpanded] = useState(false);
   const [withOthers, setWithOthers] = useState(false);
@@ -99,7 +108,7 @@ function ServiceCard({ item }: { item: OrderItem }) {
   const myEmployeeId = me?.employee_profile?.is_active ? me.employee_profile.id : null;
   const work = item.work;
   const mine = work?.submitted_by.id === me?.id;
-  const canRecord = acceptsWork(item) && !work && auth.can("execution.submit") && myEmployeeId !== null;
+  const canRecord = (acceptsWork(item) || (billed && item.status === "cancelled")) && !work && auth.can("execution.submit") && myEmployeeId !== null;
 
   async function record() {
     setMessage(null);
@@ -158,7 +167,7 @@ function ServiceCard({ item }: { item: OrderItem }) {
             </>
           ) : null}
 
-          {work?.status === "confirmed" && !work.includes_me && auth.can("execution.join") ? (
+          {!billed && work?.status === "confirmed" && !work.includes_me && auth.can("execution.join") ? (
             <Button
               type="button"
               size="lg"
@@ -180,7 +189,7 @@ function ServiceCard({ item }: { item: OrderItem }) {
             </Button>
           ) : null}
 
-          {work && mine && work.status === "confirmed" ? <ChangePeople work={work} myEmployeeId={myEmployeeId} /> : null}
+          {!billed && work && mine && work.status === "confirmed" ? <ChangePeople work={work} myEmployeeId={myEmployeeId} /> : null}
 
           {work?.status === "confirmed" && work.includes_me && auth.can("execution.dispute") ? (
             <ReasonDialog

@@ -20,6 +20,102 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/orders/{order}/reconciliation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.orders.reconciliation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orders/{order}/invoice-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.orders.invoice-preview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orders/{order}/discounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.orders.discounts.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/discounts/{discount}/remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.discounts.remove"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/order-items/{orderItem}/reconciliation-decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.order-items.reconciliation-decision"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orders/{order}/finalise": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.orders.finalise"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/catalogue/categories": {
         parameters: {
             query?: never;
@@ -158,6 +254,86 @@ export interface paths {
         get: operations["v1.customers.orders"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/approvals/{approvalRequest}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.approvals.approve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/approvals/{approvalRequest}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.approvals.reject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/approvals/{approvalRequest}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.approvals.withdraw"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/exceptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.exceptions.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/exceptions/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.exceptions.review"];
         delete?: never;
         options?: never;
         head?: never;
@@ -303,6 +479,54 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["v1.executions.cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/invoices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.invoices.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/invoices/{invoice}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.invoices.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/invoices/{invoice}/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.invoices.pdf"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1034,6 +1258,33 @@ export interface components {
             reason?: string | null;
         };
         /**
+         * DiscountKind
+         * @enum {string}
+         */
+        DiscountKind: "fixed" | "percent";
+        /**
+         * DiscountRequest
+         * @description A discount on one line (order_item_id) or the whole bill, as a fixed
+         *     amount in kobo or a percentage in basis points, with a reason (FR-DIS-005).
+         */
+        DiscountRequest: {
+            order_item_id?: number | null;
+            kind: components["schemas"]["DiscountKind"];
+            value: number;
+            reason: string;
+        };
+        /**
+         * FinaliseRequest
+         * @description Finalise a bill (FR-INV-005). The total the screen showed is required,
+         *     so a stale screen is refused. With an exception a reason is required
+         *     (FR-INV-014).
+         */
+        FinaliseRequest: {
+            displayed_total_kobo: number;
+            with_exception?: boolean;
+            reason?: string | null;
+        };
+        /**
          * ItemType
          * @description What a catalogue entry is (FR-SVC-002).
          * @enum {string}
@@ -1063,12 +1314,27 @@ export interface components {
             reason: string;
         };
         /**
+         * R4Decision
+         * @description What a supervisor decided about work recorded on a removed service (FR-REC-003).
+         * @enum {string}
+         */
+        R4Decision: "reinstate" | "confirm_cancellation";
+        /**
          * ReasonRequest
          * @description Actions that need a written reason: cancellations, rejections, disputes
          *     and their resolution (SRS §6).
          */
         ReasonRequest: {
             reason: string;
+        };
+        /**
+         * ReconciliationDecisionRequest
+         * @description Reinstate a removed service with recorded work, or confirm its
+         *     cancellation (FR-REC-003), with a reason.
+         */
+        ReconciliationDecisionRequest: {
+            reason: string;
+            decision: components["schemas"]["R4Decision"];
         };
         /** ReorderCategoriesRequest */
         ReorderCategoriesRequest: {
@@ -1078,6 +1344,16 @@ export interface components {
         /** ResetPasswordRequest */
         ResetPasswordRequest: {
             password: string;
+        };
+        /**
+         * ReviewExceptionRequest
+         * @description Mark one exception as reviewed (DR-011).
+         */
+        ReviewExceptionRequest: {
+            /** @enum {string} */
+            subject_type: "finalisation_exception" | "price_override" | "late_work" | "late_request";
+            subject_id: number;
+            note?: string | null;
         };
         /**
          * SaveRoleRequest
@@ -1324,7 +1600,7 @@ export interface operations {
     "v1.approvals.index": {
         parameters: {
             query?: {
-                "filter[type]"?: "additional_service" | null;
+                "filter[type]"?: "additional_service" | "discount" | null;
             };
             header?: never;
             path?: never;
@@ -1339,9 +1615,327 @@ export interface operations {
                 content: {
                     "application/json": {
                         success: boolean;
-                        data: unknown[][];
+                        data: (unknown[] | {
+                            /** @constant */
+                            type: "discount";
+                            approval_request_id: number;
+                            name: string | "Discount on the whole bill";
+                            /** @enum {string} */
+                            kind: "fixed" | "percent";
+                            value: number;
+                            amount_kobo: number;
+                            total_now_kobo: number;
+                            total_after_kobo: number;
+                            note: string;
+                            requested_by: {
+                                id: number;
+                                name: string;
+                            };
+                            requested_at: string | null;
+                            order: {
+                                id: number;
+                                reference: string;
+                                customer_name: string;
+                            };
+                        })[];
                         meta: string;
                     };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "v1.orders.reconciliation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        data: unknown[];
+                        meta: string;
+                    };
+                };
+            };
+        };
+    };
+    "v1.orders.invoice-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        data: unknown[] | {
+                            order_id: number;
+                            /** @enum {string} */
+                            status: "open" | "finalised" | "cancelled";
+                            findings: unknown[];
+                            invoice: {
+                                id: number;
+                                number: string;
+                            } | null;
+                        };
+                        meta: string;
+                    };
+                };
+            };
+        };
+    };
+    "v1.orders.discounts.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DiscountRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        data: unknown[] | {
+                            order_id: number;
+                            /** @enum {string} */
+                            status: "open" | "finalised" | "cancelled";
+                            findings: unknown[];
+                            invoice: {
+                                id: number;
+                                number: string;
+                            } | null;
+                        };
+                        meta: string;
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "v1.discounts.remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                discount: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasonRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        data: unknown[] | {
+                            order_id: number;
+                            /** @enum {string} */
+                            status: "open" | "finalised" | "cancelled";
+                            findings: unknown[];
+                            invoice: {
+                                id: number;
+                                number: string;
+                            } | null;
+                        };
+                        meta: string;
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "v1.order-items.reconciliation-decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderItem: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReconciliationDecisionRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        data: {
+                            id: number;
+                            reference: string;
+                            /** @enum {string} */
+                            status: "open" | "finalised" | "cancelled";
+                            customer_name: string;
+                            is_guest: boolean;
+                            opened_at: string;
+                            opened_business_day: string;
+                            opened_by: string;
+                            cancelled_at: string | null;
+                            cancel_reason: string | null;
+                            finalised_at: string | null;
+                            late_window_ends_at: string | null;
+                            progress: {
+                                services: number;
+                                recorded: number;
+                                disputed: number;
+                                waiting: number;
+                                pending_approval: number;
+                            };
+                            items: {
+                                id: number;
+                                /** @enum {string} */
+                                type: "service" | "product";
+                                name: string;
+                                quantity: number;
+                                /** @enum {string} */
+                                status: "requested" | "pending_approval" | "approved" | "rejected" | "cancelled";
+                                /** @enum {string} */
+                                origin: "order" | "desk_add" | "additional_request";
+                                request_note: string | null;
+                                decision_reason: string | null;
+                                cancel_reason: string | null;
+                                requested_by: number;
+                                assigned: {
+                                    employee_id: number;
+                                    name: string;
+                                }[];
+                                assigned_to_me: boolean;
+                                work: {
+                                    id: string;
+                                    order_item_id: string;
+                                    /** @enum {string} */
+                                    status: "confirmed" | "disputed" | "superseded" | "cancelled";
+                                    late: string;
+                                    submitted_by: {
+                                        id: string;
+                                        name: string;
+                                    };
+                                    submitted_at: string;
+                                    /** @enum {string} */
+                                    allocation_method: "equal" | "primary_assistant" | "custom";
+                                    primary_share_bp: string;
+                                    supersedes_id: string;
+                                    override_reason: string;
+                                    dispute_reason: string;
+                                    disputed_by: string | null;
+                                    resolution_reason: string;
+                                    includes_me: boolean;
+                                    contributors: {
+                                        employee_id: number;
+                                        name: string;
+                                        is_primary: boolean;
+                                        share_bp: number;
+                                    }[];
+                                } | null;
+                                history: {
+                                    id: number;
+                                    order_item_id: number;
+                                    /** @enum {string} */
+                                    status: "confirmed" | "disputed" | "superseded" | "cancelled";
+                                    late: boolean;
+                                    submitted_by: {
+                                        id: number;
+                                        name: string;
+                                    };
+                                    submitted_at: string;
+                                    /** @enum {string} */
+                                    allocation_method: "equal" | "primary_assistant" | "custom";
+                                    primary_share_bp: number | null;
+                                    supersedes_id: number | null;
+                                    override_reason: string | null;
+                                    dispute_reason: string | null;
+                                    disputed_by: string | null;
+                                    resolution_reason: string | null;
+                                    includes_me: boolean;
+                                    contributors: {
+                                        employee_id: number;
+                                        name: string;
+                                        is_primary: boolean;
+                                        share_bp: number;
+                                    }[];
+                                }[];
+                            }[];
+                            customer_id: number | null;
+                            subtotal_kobo: string;
+                            invoice: {
+                                id: number;
+                                number: string;
+                            } | null;
+                            phone: string | null;
+                            phone_display: string | null;
+                        };
+                        meta: string;
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "v1.orders.finalise": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinaliseRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
                 };
             };
             422: components["responses"]["ValidationException"];
@@ -1754,6 +2348,172 @@ export interface operations {
             422: components["responses"]["ValidationException"];
         };
     };
+    "v1.approvals.approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                approvalRequest: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["OptionalReasonRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        data: unknown[] | {
+                            order_id: number;
+                            /** @enum {string} */
+                            status: "open" | "finalised" | "cancelled";
+                            findings: unknown[];
+                            invoice: {
+                                id: number;
+                                number: string;
+                            } | null;
+                        };
+                        meta: string;
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "v1.approvals.reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                approvalRequest: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasonRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        data: unknown[] | {
+                            order_id: number;
+                            /** @enum {string} */
+                            status: "open" | "finalised" | "cancelled";
+                            findings: unknown[];
+                            invoice: {
+                                id: number;
+                                number: string;
+                            } | null;
+                        };
+                        meta: string;
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "v1.approvals.withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                approvalRequest: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        data: unknown[] | {
+                            order_id: number;
+                            /** @enum {string} */
+                            status: "open" | "finalised" | "cancelled";
+                            findings: unknown[];
+                            invoice: {
+                                id: number;
+                                number: string;
+                            } | null;
+                        };
+                        meta: string;
+                    };
+                };
+            };
+        };
+    };
+    "v1.exceptions.index": {
+        parameters: {
+            query?: {
+                "filter[reviewed]"?: "yes" | "no" | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        data: unknown[];
+                        meta: string;
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "v1.exceptions.review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewExceptionRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        data: unknown[];
+                        meta: string;
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
     "v1.executions.store": {
         parameters: {
             query?: never;
@@ -1858,6 +2618,8 @@ export interface operations {
                             opened_by: string;
                             cancelled_at: string | null;
                             cancel_reason: string | null;
+                            finalised_at: string | null;
+                            late_window_ends_at: string | null;
                             progress: {
                                 services: number;
                                 recorded: number;
@@ -1941,6 +2703,10 @@ export interface operations {
                             }[];
                             customer_id: number | null;
                             subtotal_kobo: string;
+                            invoice: {
+                                id: number;
+                                number: string;
+                            } | null;
                             phone: string | null;
                             phone_display: string | null;
                         };
@@ -1984,6 +2750,8 @@ export interface operations {
                             opened_by: string;
                             cancelled_at: string | null;
                             cancel_reason: string | null;
+                            finalised_at: string | null;
+                            late_window_ends_at: string | null;
                             progress: {
                                 services: number;
                                 recorded: number;
@@ -2067,6 +2835,10 @@ export interface operations {
                             }[];
                             customer_id: number | null;
                             subtotal_kobo: string;
+                            invoice: {
+                                id: number;
+                                number: string;
+                            } | null;
                             phone: string | null;
                             phone_display: string | null;
                         };
@@ -2111,6 +2883,8 @@ export interface operations {
                             opened_by: string;
                             cancelled_at: string | null;
                             cancel_reason: string | null;
+                            finalised_at: string | null;
+                            late_window_ends_at: string | null;
                             progress: {
                                 services: number;
                                 recorded: number;
@@ -2194,6 +2968,10 @@ export interface operations {
                             }[];
                             customer_id: number | null;
                             subtotal_kobo: string;
+                            invoice: {
+                                id: number;
+                                number: string;
+                            } | null;
                             phone: string | null;
                             phone_display: string | null;
                         };
@@ -2238,6 +3016,8 @@ export interface operations {
                             opened_by: string;
                             cancelled_at: string | null;
                             cancel_reason: string | null;
+                            finalised_at: string | null;
+                            late_window_ends_at: string | null;
                             progress: {
                                 services: number;
                                 recorded: number;
@@ -2321,6 +3101,10 @@ export interface operations {
                             }[];
                             customer_id: number | null;
                             subtotal_kobo: string;
+                            invoice: {
+                                id: number;
+                                number: string;
+                            } | null;
                             phone: string | null;
                             phone_display: string | null;
                         };
@@ -2365,6 +3149,8 @@ export interface operations {
                             opened_by: string;
                             cancelled_at: string | null;
                             cancel_reason: string | null;
+                            finalised_at: string | null;
+                            late_window_ends_at: string | null;
                             progress: {
                                 services: number;
                                 recorded: number;
@@ -2448,6 +3234,10 @@ export interface operations {
                             }[];
                             customer_id: number | null;
                             subtotal_kobo: string;
+                            invoice: {
+                                id: number;
+                                number: string;
+                            } | null;
                             phone: string | null;
                             phone_display: string | null;
                         };
@@ -2492,6 +3282,8 @@ export interface operations {
                             opened_by: string;
                             cancelled_at: string | null;
                             cancel_reason: string | null;
+                            finalised_at: string | null;
+                            late_window_ends_at: string | null;
                             progress: {
                                 services: number;
                                 recorded: number;
@@ -2575,6 +3367,10 @@ export interface operations {
                             }[];
                             customer_id: number | null;
                             subtotal_kobo: string;
+                            invoice: {
+                                id: number;
+                                number: string;
+                            } | null;
                             phone: string | null;
                             phone_display: string | null;
                         };
@@ -2619,6 +3415,8 @@ export interface operations {
                             opened_by: string;
                             cancelled_at: string | null;
                             cancel_reason: string | null;
+                            finalised_at: string | null;
+                            late_window_ends_at: string | null;
                             progress: {
                                 services: number;
                                 recorded: number;
@@ -2702,6 +3500,10 @@ export interface operations {
                             }[];
                             customer_id: number | null;
                             subtotal_kobo: string;
+                            invoice: {
+                                id: number;
+                                number: string;
+                            } | null;
                             phone: string | null;
                             phone_display: string | null;
                         };
@@ -2710,6 +3512,101 @@ export interface operations {
                 };
             };
             422: components["responses"]["ValidationException"];
+        };
+    };
+    "v1.invoices.index": {
+        parameters: {
+            query?: {
+                "filter[q]"?: string | null;
+                "filter[from]"?: string | null;
+                "filter[to]"?: string | null;
+                page?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        data: {
+                            id: number;
+                            number: string;
+                            order: {
+                                id: number;
+                                reference: string;
+                                customer_name: string;
+                            };
+                            business_day: string | null;
+                            finalised_at: string | null;
+                            total_kobo: number;
+                        }[];
+                        meta: {
+                            pagination: {
+                                page: number;
+                                per_page: number;
+                                total: number;
+                                last_page: number;
+                            };
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "v1.invoices.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invoice: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        data: unknown[];
+                        meta: string;
+                    };
+                };
+            };
+        };
+    };
+    "v1.invoices.pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invoice: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    "Content-Disposition"?: string;
+                    "Cache-Control"?: "private, no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
         };
     };
     "v1.catalogue.items.index": {
@@ -3196,7 +4093,7 @@ export interface operations {
     "v1.orders.index": {
         parameters: {
             query?: {
-                "filter[status]"?: "open" | "finalised" | "cancelled" | "all" | null;
+                "filter[status]"?: string | null;
                 "filter[q]"?: string | null;
                 page?: number | null;
             };
@@ -3225,6 +4122,8 @@ export interface operations {
                             opened_by: string;
                             cancelled_at: string | null;
                             cancel_reason: string | null;
+                            finalised_at: string | null;
+                            late_window_ends_at: string | null;
                             progress: {
                                 services: number;
                                 recorded: number;
@@ -3308,6 +4207,10 @@ export interface operations {
                             }[];
                             customer_id: number | null;
                             subtotal_kobo: string;
+                            invoice: {
+                                id: number;
+                                number: string;
+                            } | null;
                             phone: string | null;
                             phone_display: string | null;
                         }[];
@@ -3357,6 +4260,8 @@ export interface operations {
                             opened_by: string;
                             cancelled_at: string | null;
                             cancel_reason: string | null;
+                            finalised_at: string | null;
+                            late_window_ends_at: string | null;
                             progress: {
                                 services: number;
                                 recorded: number;
@@ -3440,6 +4345,10 @@ export interface operations {
                             }[];
                             customer_id: number | null;
                             subtotal_kobo: string;
+                            invoice: {
+                                id: number;
+                                number: string;
+                            } | null;
                             phone: string | null;
                             phone_display: string | null;
                         };
@@ -3480,6 +4389,8 @@ export interface operations {
                             opened_by: string;
                             cancelled_at: string | null;
                             cancel_reason: string | null;
+                            finalised_at: string | null;
+                            late_window_ends_at: string | null;
                             progress: {
                                 services: number;
                                 recorded: number;
@@ -3563,6 +4474,10 @@ export interface operations {
                             }[];
                             customer_id: number | null;
                             subtotal_kobo: string;
+                            invoice: {
+                                id: number;
+                                number: string;
+                            } | null;
                             phone: string | null;
                             phone_display: string | null;
                         };
@@ -3606,6 +4521,8 @@ export interface operations {
                             opened_by: string;
                             cancelled_at: string | null;
                             cancel_reason: string | null;
+                            finalised_at: string | null;
+                            late_window_ends_at: string | null;
                             progress: {
                                 services: number;
                                 recorded: number;
@@ -3689,6 +4606,10 @@ export interface operations {
                             }[];
                             customer_id: number | null;
                             subtotal_kobo: string;
+                            invoice: {
+                                id: number;
+                                number: string;
+                            } | null;
                             phone: string | null;
                             phone_display: string | null;
                         };
@@ -3733,6 +4654,8 @@ export interface operations {
                             opened_by: string;
                             cancelled_at: string | null;
                             cancel_reason: string | null;
+                            finalised_at: string | null;
+                            late_window_ends_at: string | null;
                             progress: {
                                 services: number;
                                 recorded: number;
@@ -3816,6 +4739,10 @@ export interface operations {
                             }[];
                             customer_id: number | null;
                             subtotal_kobo: string;
+                            invoice: {
+                                id: number;
+                                number: string;
+                            } | null;
                             phone: string | null;
                             phone_display: string | null;
                         };
@@ -3860,6 +4787,8 @@ export interface operations {
                             opened_by: string;
                             cancelled_at: string | null;
                             cancel_reason: string | null;
+                            finalised_at: string | null;
+                            late_window_ends_at: string | null;
                             progress: {
                                 services: number;
                                 recorded: number;
@@ -3943,6 +4872,10 @@ export interface operations {
                             }[];
                             customer_id: number | null;
                             subtotal_kobo: string;
+                            invoice: {
+                                id: number;
+                                number: string;
+                            } | null;
                             phone: string | null;
                             phone_display: string | null;
                         };
@@ -3987,6 +4920,8 @@ export interface operations {
                             opened_by: string;
                             cancelled_at: string | null;
                             cancel_reason: string | null;
+                            finalised_at: string | null;
+                            late_window_ends_at: string | null;
                             progress: {
                                 services: number;
                                 recorded: number;
@@ -4070,6 +5005,10 @@ export interface operations {
                             }[];
                             customer_id: number | null;
                             subtotal_kobo: string;
+                            invoice: {
+                                id: number;
+                                number: string;
+                            } | null;
                             phone: string | null;
                             phone_display: string | null;
                         };
@@ -4114,6 +5053,8 @@ export interface operations {
                             opened_by: string;
                             cancelled_at: string | null;
                             cancel_reason: string | null;
+                            finalised_at: string | null;
+                            late_window_ends_at: string | null;
                             progress: {
                                 services: number;
                                 recorded: number;
@@ -4197,6 +5138,10 @@ export interface operations {
                             }[];
                             customer_id: number | null;
                             subtotal_kobo: string;
+                            invoice: {
+                                id: number;
+                                number: string;
+                            } | null;
                             phone: string | null;
                             phone_display: string | null;
                         };
@@ -4241,6 +5186,8 @@ export interface operations {
                             opened_by: string;
                             cancelled_at: string | null;
                             cancel_reason: string | null;
+                            finalised_at: string | null;
+                            late_window_ends_at: string | null;
                             progress: {
                                 services: number;
                                 recorded: number;
@@ -4324,6 +5271,10 @@ export interface operations {
                             }[];
                             customer_id: number | null;
                             subtotal_kobo: string;
+                            invoice: {
+                                id: number;
+                                number: string;
+                            } | null;
                             phone: string | null;
                             phone_display: string | null;
                         };
@@ -4368,6 +5319,8 @@ export interface operations {
                             opened_by: string;
                             cancelled_at: string | null;
                             cancel_reason: string | null;
+                            finalised_at: string | null;
+                            late_window_ends_at: string | null;
                             progress: {
                                 services: number;
                                 recorded: number;
@@ -4451,6 +5404,10 @@ export interface operations {
                             }[];
                             customer_id: number | null;
                             subtotal_kobo: string;
+                            invoice: {
+                                id: number;
+                                number: string;
+                            } | null;
                             phone: string | null;
                             phone_display: string | null;
                         };
@@ -4495,6 +5452,8 @@ export interface operations {
                             opened_by: string;
                             cancelled_at: string | null;
                             cancel_reason: string | null;
+                            finalised_at: string | null;
+                            late_window_ends_at: string | null;
                             progress: {
                                 services: number;
                                 recorded: number;
@@ -4578,6 +5537,10 @@ export interface operations {
                             }[];
                             customer_id: number | null;
                             subtotal_kobo: string;
+                            invoice: {
+                                id: number;
+                                number: string;
+                            } | null;
                             phone: string | null;
                             phone_display: string | null;
                         };
@@ -4622,6 +5585,8 @@ export interface operations {
                             opened_by: string;
                             cancelled_at: string | null;
                             cancel_reason: string | null;
+                            finalised_at: string | null;
+                            late_window_ends_at: string | null;
                             progress: {
                                 services: number;
                                 recorded: number;
@@ -4705,6 +5670,10 @@ export interface operations {
                             }[];
                             customer_id: number | null;
                             subtotal_kobo: string;
+                            invoice: {
+                                id: number;
+                                number: string;
+                            } | null;
                             phone: string | null;
                             phone_display: string | null;
                         };
@@ -4749,6 +5718,8 @@ export interface operations {
                             opened_by: string;
                             cancelled_at: string | null;
                             cancel_reason: string | null;
+                            finalised_at: string | null;
+                            late_window_ends_at: string | null;
                             progress: {
                                 services: number;
                                 recorded: number;
@@ -4832,6 +5803,10 @@ export interface operations {
                             }[];
                             customer_id: number | null;
                             subtotal_kobo: string;
+                            invoice: {
+                                id: number;
+                                number: string;
+                            } | null;
                             phone: string | null;
                             phone_display: string | null;
                         };

@@ -85,8 +85,12 @@ export function forStaff(orders: Order[]): Order[] {
 
 /** Where a notification leads, in the area the person is using. */
 export function notificationLink(notification: AppNotification, area: AreaKey): string | null {
-  if (notification.type === "additional.pending" && area === "admin") {
+  if ((notification.type === "additional.pending" || notification.type === "discount.pending") && area === "admin") {
     return "/admin/approvals/";
+  }
+
+  if (notification.type === "exception.r7" && area === "admin") {
+    return "/admin/exceptions/";
   }
 
   const orderId = notification.data.order_id;

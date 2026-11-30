@@ -37,6 +37,7 @@ export const AREAS: Record<AreaKey, AreaDefinition> = {
     nav: [
       { href: "/desk/", label: "Visits", permissions: ["order.create"] },
       { href: "/desk/visits/new/", label: "New visit", permissions: ["order.create"] },
+      { href: "/desk/invoices/", label: "Invoices", permissions: ["invoice.view"] },
       { href: "/desk/customers/", label: "Customers", permissions: ["customer.view"] },
     ],
   },
@@ -45,10 +46,11 @@ export const AREAS: Record<AreaKey, AreaDefinition> = {
     href: "/admin/",
     title: "Owner and admin",
     description: "Dashboard, approvals, staff, settings and reports.",
-    permissions: ["user.manage", "role.manage", "settings.manage", "dashboard.view", "catalogue.manage", "additional.decide"],
+    permissions: ["user.manage", "role.manage", "settings.manage", "dashboard.view", "catalogue.manage", "additional.decide", "discount.approve"],
     nav: [
       { href: "/admin/", label: "Overview", permissions: ["user.manage", "role.manage", "settings.manage", "dashboard.view", "catalogue.manage"] },
-      { href: "/admin/approvals/", label: "Approvals", permissions: ["additional.decide"] },
+      { href: "/admin/approvals/", label: "Approvals", permissions: ["additional.decide", "discount.approve"] },
+      { href: "/admin/exceptions/", label: "Exceptions", permissions: ["dashboard.view"] },
       { href: "/admin/catalogue/", label: "Catalogue", permissions: ["catalogue.manage"] },
       { href: "/admin/customers/", label: "Customers", permissions: ["customer.view"] },
       { href: "/admin/users/", label: "Staff", permissions: ["user.manage"] },

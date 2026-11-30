@@ -26,6 +26,8 @@ const env = {
   CACHE_STORE: "database",
   QUEUE_CONNECTION: "sync",
   DB_CONNECTION: "mysql",
+  // A short billed history keeps start-up quick; the tests make their own visits.
+  DEMO_HISTORY_DAYS: "2",
   DB_HOST: process.env.E2E_DB_HOST ?? "127.0.0.1",
   DB_PORT: process.env.E2E_DB_PORT ?? "3307",
   DB_DATABASE: process.env.E2E_DB_DATABASE ?? "bizzmag_e2e",

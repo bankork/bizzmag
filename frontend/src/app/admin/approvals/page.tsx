@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Approvals" };
 
 export default function ApprovalsPage() {
   return (
-    <AreaShell area="admin" title="Approvals" permissions={["additional.decide"]}>
+    <AreaShell area="admin" title="Approvals" permissions={["additional.decide", "discount.approve"]}>
       <ApprovalsQueue />
     </AreaShell>
   );
