@@ -1,0 +1,8 @@
+type,category,name,variant,price,split,primary_share
+service,Braids,Knotless braids,Shoulder length,25000,primary_assistant,60
+service,Braids,Knotless braids,Waist length,35000,primary_assistant,60
+service,Braids,Cornrows,,8000,equal,
+service,Hair care,Wash and blow-dry,,6000,equal,
+service,Nails,Gel polish (hands),,7000,equal,
+product,Hair products,Edge control,,4000,,
+product,Hair products,Braid spray,,3500,,

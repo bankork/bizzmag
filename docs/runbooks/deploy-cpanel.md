@@ -34,6 +34,7 @@ If the web app is hosted on Vercel instead, do Part A here and then follow [depl
 3. **Choose PHP 8.3.** Open cPanel > MultiPHP Manager and set PHP 8.3 for `api.your-domain`. Then open Select PHP Version > Extensions and make sure these are enabled: `pdo_mysql`, `mbstring`, `gd`, `zip`, `intl`, `fileinfo`, `curl`, `xml`, `opcache`.
 4. **Turn on SSL.** Open cPanel > SSL/TLS Status and run AutoSSL for both subdomains. Then open Domains and turn on **Force HTTPS Redirect** for both.
 5. **Email (for receipts).** Create a mailbox such as `receipts@your-domain` under cPanel > Email Accounts. Its SMTP settings go into `.env` (step B4).
+   So that receipts do not land in spam, open cPanel > Email Deliverability and press **Repair** (or **Install the suggested record**) for SPF and DKIM on your domain. If your DNS is managed elsewhere (for example at your registrar or Cloudflare), copy the two TXT records cPanel shows into it. After a send, **Payments** on the visit says "sent" or "not sent" with the reason.
 
 ## Part B: install or update the API
 

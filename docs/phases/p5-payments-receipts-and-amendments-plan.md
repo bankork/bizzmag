@@ -2,7 +2,9 @@
 
 **Version:** 1.0
 **Date:** 2026-11-30
-**Status:** Draft, waiting for your approval. Nothing is built yet.
+**Status:** Approved by the product owner on 2026-11-30.
+
+**Approval notes:** all five questions use the recommended defaults. Q1: A4 receipts only for now (no thermal printer confirmed), 80 mm later. Q2: a discount inside a bill correction stays within the corrector's own cap, no approval round. Q3: refunds go back by cash, bank transfer or POS reversal. Q4: during the pilot the desk enters guests with a first name only, no phone numbers. Q5: only the Owner verifies transfers by default.
 
 **Roadmap reference:** Stage 4 v1.2, P5 (milestone **M5**: the complete workflow). **Requirements:** SRS v1.2 §4.13 (FR-PAY-001 to 015), §4.14 (FR-RCT-001 to 010), §4.15 (FR-REF-001 to 009), FR-INV-007, 011, 013, 015, 016, FR-ADD-011, FR-AUD-010, §6.1 (cancel and void), §6.5 (amend, void), §6.6, §7.6.5, §7.7.4, BR-017 to 020, BR-035, BR-036, SEC-022, INT-001 to 003. **Scenarios:** §14.6, §14.7 (except step 4, closings are P6), §14.11 (except step 6), §14.16, §14.17 (except step 2, the dashboard is P6), §14.20, §14.25 (except step 7).
 

@@ -41,10 +41,39 @@ Check the total with the customer, then press **Finalise bill**. The invoice get
 
 - If someone changed the bill on another screen at the same moment, you are told the new total. Check it and press again.
 - **Open invoice** shows it; **PDF to print** opens the A4 invoice to print or save.
-- Payments are taken from Phase 5. Until then the invoice shows "Paid so far ₦0.00".
+- Money already taken as a part payment counts towards the invoice automatically.
+
+## Taking payment
+
+Under the bill, **Payments** shows three figures: **Total**, **Paid** and **Balance**.
+
+1. Press **Record payment**. Choose **Cash**, **POS** or **Bank transfer**. The amount starts at the balance; change it for a part payment.
+2. For cash, type what the customer handed over in **Cash given** to see the change. Only the amount due is recorded.
+3. For POS, type the slip number (RRN). For a transfer, type the sender's name or the reference on the alert.
+4. Press **Record**. The receipt is ready: **PDF to print**, **WhatsApp** or **Email**.
+
+- You can take money before the bill is finalised (a deposit). The receipt says "Part payment" and it counts towards the invoice.
+- You cannot take more than the balance. A visit that is cancelled takes nothing.
+- A transfer counts at once but shows **Unverified** until the owner confirms the money arrived. If it never arrives, the owner marks it **Not received** and the visit owes the money again.
+- Pressing **Record** twice on a weak connection records the payment once.
+
+## Receipts on WhatsApp and email
+
+- **WhatsApp** on a phone sends the PDF itself. On a computer it opens WhatsApp with a link to the receipt, addressed to the customer's number when the salon has one. The link works for 7 days, without signing in, for that one document only.
+- **Email** sends the PDF to the address you type (the customer's stored email is filled in). The screen says whether it was sent or failed.
+
+## Mistakes and refunds
+
+These need a supervisor or the owner; the desk does not have the buttons.
+
+- **Reverse** cancels a payment entered by mistake. It stays on record, marked Reversed, and the balance goes back up. Nobody reverses a payment they took themselves.
+- **Give refund** returns money in part or in full, with how it went back (cash, transfer or POS). Nobody refunds a visit they took money on.
+- Removing an item, lowering a price or giving a discount on a paid visit that brings the bill below what was paid needs a refund of the difference at the same time. The dialog asks how it goes back.
+- A visit with money paid cannot be cancelled until the money is refunded or reversed.
 
 ## After the bill
 
-- Nothing on a billed visit changes: no new items, prices or discounts. Corrections to a bill come with Phase 5.
+- Billing changes on a billed visit go through **Correct bill** on the invoice (supervisor or owner): remove, put back or add items, approve an extra service asked for after the bill, change a price or a discount within your own limit. **Check the new bill** shows old and new totals before anything is saved. The invoice becomes revision 2 (for example INV-2026-00054-R2); the original stays and can still be printed. If the new total is below what was paid, the refund is saved with it.
+- The owner can **Void bill** when nothing has been paid on it: the number stays on record as voided, the visit reopens, and finalising it again gives a new number.
 - A stylist who forgot to record work can still do it for 48 hours. It does not change the invoice; if it was on a service that is not on the bill, the owner is told.
 - Every invoice is listed under **Invoices**, searchable by number, visit reference or name.

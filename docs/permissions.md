@@ -114,11 +114,26 @@ Someone who records work but does not do salon work (for example the owner recor
 | Finalise with an exception | `invoice.finalise_with_exception` | A reason is required. Unrecorded and disputed services are still charged; extra services waiting for approval are left off. Recorded and shown to the owner (R9). |
 | Decide about work on a removed service (R4) | `execution.correct` | Put it back on the bill, or keep it removed. Not on work you recorded yourself. |
 | Add or remove people on recorded work after the bill | `execution.submit_late` or `execution.correct` | Staff cannot join or change people once a visit is billed; a supervisor corrects the record, and the staff credit is rewritten. |
-| Approve an extra service on a billed visit | `additional.decide` | Needs an invoice amendment, which arrives in Phase 5. It can be rejected now. |
+| Approve an extra service on a billed visit | `additional.decide` | Approved in a bill correction, which also needs `invoice.amend` (Phase 5). It can be rejected on its own. |
 | Print an invoice | `document.share` | Reading invoices needs `invoice.view`. |
 | See and review exceptions | `dashboard.view` | Reviewing is a flag only; nothing on the visit or the bill changes. |
 
 No route changes an issued invoice or adds or removes one of its lines (FR-INV-012).
+
+## Rules on top of a permission (Phase 5)
+
+| Action | Permission | Also |
+|---|---|---|
+| Record a payment | `payment.record` | Above ₦0 and no more than the balance, on an open or billed visit, never a cancelled one. Needs an `Idempotency-Key`, so a retry records once. |
+| Reverse a payment | `payment.reverse` | Once per payment, with a reason. Not a payment you took yourself (the owner may, flagged). Refused when money was already refunded against it. |
+| Give a refund | `refund.issue` | At most what has been paid, with the method and a reason. Not on a visit where you took a payment (the owner may, flagged). Does not change staff credit. |
+| Confirm or reject a bank transfer | `transfer.verify` | Owner only by default (P5 Q5). "Not received" reverses the payment automatically. A confirmed transfer can still be rejected until a refund follows. |
+| Remove an item, lower a price, give or approve a discount on a paid open visit | as before | When the bill would fall below what was paid, a refund of the difference must be given with it, which needs `refund.issue`. |
+| Cancel a visit | `order.cancel` | Refused while money paid on it has not been refunded or reversed. |
+| Correct a final bill | `invoice.amend` | A reason is required. Removing or putting back recorded work also needs `execution.correct`; approving an extra service needs `additional.decide`; neither on your own work or request. A discount stays within your own cap, with no approval step (P5 Q2). Below what was paid, the refund needs `refund.issue`. |
+| Void a bill | `invoice.void` | Owner only by default. Nothing may be paid on it. Not a bill you finalised yourself (the owner may, flagged). |
+| Share or email invoices and receipts | `document.share` | Share links expire after the setting `windows.share_link_days` (7 by default) and open one document only. |
+| See a visit's history | `order.view_all` | |
 
 ## Prices and contact details
 
@@ -127,3 +142,4 @@ No route changes an issued invoice or adds or removes one of its lines (FR-INV-0
 - Visits: people without `order.view_all` (employees) see open visits, and visits billed within the late window, with the customer's name and the work, but no prices, phone numbers, invoice or bill (BR-041, §14.23). The fields are left out of the response entirely. The staff list used to choose colleagues has names and job titles only.
 - Notifications never contain amounts or contact details (FR-NOT-004).
 - Bills, invoices and staff credit amounts need `invoice.view`, which employees do not have.
+- Payments, receipts and refunds need `payment.record` or `order.view_all`; employees receive none of them.

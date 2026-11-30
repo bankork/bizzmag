@@ -82,6 +82,20 @@ The demo now has about 90 days of billed visits behind today's open ones (around
 8. On a phone as **Chiamaka**, **Today** has a **Recently billed** list: a stylist who forgot to record work can still do it for 48 hours after the bill. It never changes the invoice.
 9. Open **Invoices** in the desk menu and search by number, visit reference or name.
 
+### Things to try in Phase 5
+
+The 90-day history now has its payments: about 60% cash, 30% POS and 10% bank transfer, deposits on longer braids and installs, one payment reversed, two part refunds, one bill corrected with a refund, one bill voided and billed again, one transfer that never arrived, and up to three transfers from the last few days still waiting to be confirmed. A database that already had the Phase 4 history gets payments on its bills the next time you run `app:demo`; run `app:demo --fresh` for the full Phase 5 history.
+
+1. Sign in as **Kemi**. Open a visit from the board and press **Record payment** before the bill is finalised: ₦10,000 cash is a part payment. Type "Cash given" to see the change to hand back. The receipt opens straight away with **PDF to print**, **WhatsApp** and **Email**.
+2. Finalise the bill. The ₦10,000 already counts; **Payments** shows Total, Paid and Balance. Record the balance by POS with the slip number.
+3. Press **WhatsApp** on a receipt. On a phone the PDF goes to the share sheet; on a computer WhatsApp opens with a link that works for 7 days without signing in.
+4. Take a payment by bank transfer. It counts at once but shows **Unverified**. As **Adunni**, open **Admin > Transfers**, then **Confirm** it, or **Not received**, which reverses it and the visit owes the money again.
+5. As **Kemi**, look for **Give refund** or **Reverse**: there are none. As **Ngozi**, reverse a payment Kemi took (with a reason), or give a part refund.
+6. On a paid open visit, as **Ngozi**, remove an item: the dialog asks how the refund of the difference goes back, and saves both together.
+7. As **Adunni**, open a paid invoice and press **Correct bill**: remove a product, check the new bill, and save with the refund. The invoice becomes `-R2`; **Original** still shows revision 1.
+8. On an unpaid bill, **Void bill** keeps the number as voided and reopens the visit; finalising it again gives a new number.
+9. As **Ngozi**, open any visit and press **Show every step** under **History**.
+
 ## What is in it, phase by phase
 
 | Phase | Adds |
@@ -90,9 +104,9 @@ The demo now has about 90 days of billed visits behind today's open ones (around
 | P1 | Roles for every account, phone sign-in, the salon's profile and default settings, tax switched off (turn on VAT 7.5% to try it) |
 | P2 | The price list in the database (5 service and 2 product categories, variants, products, credit splits) and 150 customers. A few share a phone number, as family members booked on one phone do, and some have no phone |
 | P3 | Today's visits in every state: waiting, done by one, done by three, disputed, and an extra service waiting for approval. Added once per day, so running `app:demo` again tomorrow adds a new morning |
-| P4 (now) | About 90 days of billed visits (around 1,500): about 15 a weekday, about 31 on Saturdays, a few on Sundays; three-person braids; extra services approved and rejected; discounts within and above caps; changed prices; a few cancelled visits; a bill finalised with an exception every 12 days. Added once; `--vat` bills them with VAT at 7.5% |
-| P5 | Payments on that history: part payments, cash, POS and transfers |
-| P6 | Cashier closings, including a cash shortage, plus unverified and rejected transfers |
+| P4 | About 90 days of billed visits (around 1,500): about 15 a weekday, about 31 on Saturdays, a few on Sundays; three-person braids; extra services approved and rejected; discounts within and above caps; changed prices; a few cancelled visits; a bill finalised with an exception every 12 days. Added once; `--vat` bills them with VAT at 7.5% |
+| P5 (now) | Payments on that history through the real actions: deposits, cash, POS and transfers (most confirmed, a few still waiting, one not received), a reversal, two refunds, a corrected bill and a voided one |
+| P6 | Cashier closings, including a cash shortage |
 | P7 | A month of staff performance and bonus calculations |
 
 ## The price list
