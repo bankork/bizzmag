@@ -3,7 +3,8 @@
 namespace App\Domain\Billing\Models;
 
 /**
- * Voided arrives with P5.
+ * A voided invoice keeps its number and stays on record; its visit can be
+ * billed again under a new number (FR-INV-015).
  */
 enum InvoiceStatus: string
 {

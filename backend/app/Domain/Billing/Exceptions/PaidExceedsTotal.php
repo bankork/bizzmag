@@ -5,7 +5,7 @@ namespace App\Domain\Billing\Exceptions;
 use App\Domain\Shared\Exceptions\DomainError;
 
 /**
- * More has been paid than the bill would come to (FR-INV-016). Has something to check from P5.
+ * More has been paid than the bill would come to (FR-INV-016).
  */
 final class PaidExceedsTotal extends DomainError
 {

@@ -3,50 +3,18 @@
 <head>
 <meta charset="utf-8">
 <title>Invoice {{ $invoice['number'] }}</title>
-<style>
-    @page { margin: 18mm 16mm; }
-    body { font-family: "DejaVu Sans", sans-serif; font-size: 10pt; color: #1f1a24; }
-    .header { width: 100%; }
-    .header td { vertical-align: top; }
-    .logo { max-height: 60px; max-width: 160px; }
-    .business-name { font-size: 15pt; font-weight: bold; color: #5b2a86; }
-    .muted { color: #6b6474; }
-    h1 { font-size: 20pt; margin: 0; color: #5b2a86; text-align: right; }
-    .meta { text-align: right; margin-top: 4px; }
-    .bill-to { margin: 22px 0 12px; }
-    table.lines { width: 100%; border-collapse: collapse; margin-top: 8px; }
-    table.lines th { background: #f2edf7; text-align: left; padding: 7px 6px; font-size: 9pt; border-bottom: 1px solid #d9cfe5; }
-    table.lines td { padding: 7px 6px; border-bottom: 1px solid #eee9f2; }
-    .num, table.lines th.num { text-align: right; white-space: nowrap; }
-    table.totals { width: 55%; margin-left: 45%; border-collapse: collapse; margin-top: 12px; }
-    table.totals td { padding: 4px 6px; }
-    .grand td { font-size: 12pt; font-weight: bold; border-top: 2px solid #5b2a86; padding-top: 8px; }
-    .balance td { font-weight: bold; }
-    .footer { margin-top: 36px; font-size: 9pt; color: #6b6474; text-align: center; }
-</style>
+@include('documents.partials.style')
 </head>
 <body>
-<table class="header">
-    <tr>
-        <td>
-            @if ($business['logo'])
-                <img class="logo" src="{{ $business['logo'] }}" alt=""><br>
-            @endif
-            <div class="business-name">{{ $business['name'] }}</div>
-            @if ($business['address'])<div class="muted">{{ $business['address'] }}</div>@endif
-            @if ($business['phone'])<div class="muted">{{ $business['phone'] }}</div>@endif
-            @if ($business['email'])<div class="muted">{{ $business['email'] }}</div>@endif
-        </td>
-        <td>
-            <h1>INVOICE</h1>
-            <div class="meta"><strong>{{ $invoice['number'] }}</strong></div>
-            <div class="meta muted">{{ $invoice['date'] }}</div>
-            <div class="meta muted">Visit {{ $invoice['visit'] }}</div>
-        </td>
-    </tr>
-</table>
+@if ($invoice['voided'])
+    <div class="stamp">VOIDED</div>
+@endif
+@include('documents.partials.header', ['title' => 'INVOICE', 'number' => $invoice['number'], 'meta' => array_filter([$invoice['date'], 'Visit '.$invoice['visit']])])
 
 <div class="bill-to"><span class="muted">Bill to</span><br><strong>{{ $invoice['customer'] }}</strong></div>
+@if ($invoice['voided'])
+    <div class="note">This invoice was voided and is no longer due.</div>
+@endif
 
 <table class="lines">
     <thead>

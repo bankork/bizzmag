@@ -4,6 +4,7 @@ namespace App\Domain\Execution\Actions;
 
 use App\Domain\Execution\Events\VisitCancelled;
 use App\Domain\Execution\Models\Execution;
+use App\Domain\Orders\Exceptions\OrderHasPayments;
 use App\Domain\Orders\Exceptions\OrderNotOpen;
 use App\Domain\Orders\Models\ItemStatus;
 use App\Domain\Orders\Models\OrderItem;
@@ -13,6 +14,7 @@ use App\Domain\Orders\Support\EloquentOrderLock;
 use App\Domain\Shared\Audit\AuditEntry;
 use App\Domain\Shared\Audit\AuditRecorder;
 use App\Domain\Shared\Exceptions\AccessDenied;
+use App\Domain\Shared\Payments\VisitMoney;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
@@ -21,14 +23,15 @@ use Illuminate\Support\Facades\DB;
  * Its items are cancelled; if any service was recorded, execution.correct
  * is needed as well and those records are cancelled with the same reason.
  *
- * A visit with money paid cannot be cancelled until it is refunded; that
- * check joins this action when payments arrive in P5.
+ * A visit with money paid cannot be cancelled until it is refunded or
+ * reversed (SRS §6.1, §14.25).
  */
 final class CancelOrder
 {
     public function __construct(
         private readonly EloquentOrderLock $orders,
         private readonly CancelExecution $executions,
+        private readonly VisitMoney $money,
         private readonly AuditRecorder $audit,
     ) {}
 
@@ -39,6 +42,10 @@ final class CancelOrder
 
             if (! $order->isOpen()) {
                 throw new OrderNotOpen;
+            }
+
+            if ($this->money->netPaid($order->id) > 0) {
+                throw new OrderHasPayments;
             }
 
             $itemIds = OrderItem::query()->where('service_order_id', $order->id)->pluck('id');

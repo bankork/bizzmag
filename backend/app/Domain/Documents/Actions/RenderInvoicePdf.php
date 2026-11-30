@@ -5,28 +5,31 @@ namespace App\Domain\Documents\Actions;
 use App\Domain\Billing\Models\Invoice;
 use App\Domain\Billing\Models\InvoiceRevision;
 use App\Domain\Billing\Support\PaidSoFar;
-use App\Domain\Business\Actions\UpdateLogo;
 use App\Domain\Business\Models\Business;
+use App\Domain\Documents\Support\BusinessHeader;
 use App\Domain\Orders\Models\ServiceOrder;
 use App\Domain\Shared\Tax\TaxMode;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\CarbonImmutable;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * The A4 invoice (FR-INV-004, FR-INV-010, FR-RCT-008). Generated on
  * request and never stored. Shows the customer's name only and no staff
- * names (P4 Q4). Blade escapes everything it prints.
+ * names (P4 Q4). Blade escapes everything it prints. Any revision can be
+ * printed; a voided invoice carries a VOIDED stamp and owes nothing.
  */
 final class RenderInvoicePdf
 {
-    public function __construct(private readonly PaidSoFar $paid) {}
+    public function __construct(
+        private readonly PaidSoFar $paid,
+        private readonly BusinessHeader $header,
+    ) {}
 
-    public function __invoke(Invoice $invoice): string
+    public function __invoke(Invoice $invoice, ?int $revisionNo = null): string
     {
         // Only the characters used are embedded, which keeps the file small
         // enough to share on WhatsApp.
-        return Pdf::setOption('isFontSubsettingEnabled', true)->loadView('documents.invoice', $this->data($invoice))->setPaper('a4')->output();
+        return Pdf::setOption('isFontSubsettingEnabled', true)->loadView('documents.invoice', $this->data($invoice, $revisionNo))->setPaper('a4')->output();
     }
 
     /**
@@ -34,25 +37,20 @@ final class RenderInvoicePdf
      *
      * @return array<string, mixed>
      */
-    public function data(Invoice $invoice): array
+    public function data(Invoice $invoice, ?int $revisionNo = null): array
     {
         /** @var InvoiceRevision $revision */
-        $revision = $invoice->currentRevision()->with('lines')->firstOrFail();
+        $revision = InvoiceRevision::query()->with('lines')->where('invoice_id', $invoice->id)
+            ->where('revision_no', $revisionNo ?? $invoice->current_revision_no)->firstOrFail();
         $order = ServiceOrder::query()->with('customer')->findOrFail($invoice->service_order_id);
         $business = Business::query()->findOrFail($invoice->business_id);
-        $paid = $this->paid->forOrder($order->id);
+        $paid = $invoice->isVoided() ? 0 : $this->paid->forOrder($order->id);
 
         return [
-            'business' => [
-                'name' => $business->name,
-                'address' => $business->address,
-                'phone' => $business->phone,
-                'email' => $business->email,
-                'footer' => $business->invoice_footer,
-                'logo' => $this->logo($business),
-            ],
+            'business' => $this->header->for($business, $business->invoice_footer),
             'invoice' => [
-                'number' => $revision->revision_no > 1 ? $invoice->number.'-R'.$revision->revision_no : $invoice->number,
+                'voided' => $invoice->isVoided(),
+                'number' => $invoice->numberFor($revision->revision_no),
                 'date' => CarbonImmutable::parse($revision->business_day)->format('j F Y'),
                 'visit' => $order->reference,
                 'customer' => $order->displayName(),
@@ -75,7 +73,7 @@ final class RenderInvoicePdf
                 'tax_label' => $revision->tax_name.' '.self::percent($revision->tax_rate_bp).($revision->tax_mode === TaxMode::Inclusive ? ' (included in prices)' : ''),
                 'total' => self::naira($revision->total_kobo),
                 'paid' => self::naira($paid),
-                'balance' => self::naira(max(0, $revision->total_kobo - $paid)),
+                'balance' => self::naira($invoice->isVoided() ? 0 : max(0, $revision->total_kobo - $paid)),
             ],
         ];
     }
@@ -91,16 +89,5 @@ final class RenderInvoicePdf
         $fraction = rtrim(str_pad((string) ($basisPoints % 100), 2, '0', STR_PAD_LEFT), '0');
 
         return $whole.($fraction === '' ? '' : '.'.$fraction).'%';
-    }
-
-    private function logo(Business $business): ?string
-    {
-        if ($business->logo_path === null || ! Storage::disk(UpdateLogo::DISK)->exists($business->logo_path)) {
-            return null;
-        }
-
-        $mime = Storage::disk(UpdateLogo::DISK)->mimeType($business->logo_path) ?: 'image/png';
-
-        return 'data:'.$mime.';base64,'.base64_encode((string) Storage::disk(UpdateLogo::DISK)->get($business->logo_path));
     }
 }

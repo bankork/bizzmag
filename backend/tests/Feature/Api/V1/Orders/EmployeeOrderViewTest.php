@@ -21,7 +21,7 @@ class EmployeeOrderViewTest extends ApiTestCase
 {
     use BuildsBills;
 
-    private const FORBIDDEN_KEY = '/kobo|price|phone|email|subtotal|invoice|customer_id|taxable/i';
+    private const FORBIDDEN_KEY = '/kobo|price|phone|email|subtotal|invoice|customer_id|taxable|payment|paid|balance|refund|receipt/i';
 
     public function test_an_employee_sees_the_visit_and_the_work_but_no_prices_or_contact_details(): void
     {

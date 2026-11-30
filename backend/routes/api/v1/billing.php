@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\V1\Billing\AmendmentController;
 use App\Http\Controllers\Api\V1\Billing\BillController;
 use App\Http\Controllers\Api\V1\Billing\DiscountApprovalController;
 use App\Http\Controllers\Api\V1\Billing\ExceptionController;
@@ -10,8 +11,9 @@ use Illuminate\Support\Facades\Route;
 | Bills (SRS §4.9 to §4.12). Finalising needs an Idempotency-Key, and with
 | an exception also invoice.finalise_with_exception, checked by the action.
 | Only the requester may withdraw a discount request, and an approver's own
-| cap must cover the discount; the actions check both. There is no route
-| that changes an invoice or adds or removes a line (FR-INV-012).
+| cap must cover the discount; the actions check both. No route changes an
+| invoice or adds or removes a line directly (FR-INV-012): a correction makes
+| a new revision through the amendment command, and a void needs ₦0 paid.
 */
 
 Route::middleware('signed-in')->group(function (): void {
@@ -29,6 +31,10 @@ Route::middleware('signed-in')->group(function (): void {
     Route::get('invoices', [InvoiceController::class, 'index'])->middleware('permission:invoice.view')->name('invoices.index');
     Route::get('invoices/{invoice}', [InvoiceController::class, 'show'])->whereNumber('invoice')->middleware('permission:invoice.view')->name('invoices.show');
     Route::get('invoices/{invoice}/pdf', [InvoiceController::class, 'pdf'])->whereNumber('invoice')->middleware('permission:document.share')->name('invoices.pdf');
+
+    Route::post('orders/{order}/amendments/preview', [AmendmentController::class, 'preview'])->whereNumber('order')->middleware('permission:invoice.amend')->name('orders.amendments.preview');
+    Route::post('orders/{order}/amendments', [AmendmentController::class, 'store'])->whereNumber('order')->middleware(['permission:invoice.amend', 'idempotent'])->name('orders.amendments.store');
+    Route::post('invoices/{invoice}/void', [AmendmentController::class, 'void'])->whereNumber('invoice')->middleware(['permission:invoice.void', 'idempotent'])->name('invoices.void');
 
     Route::get('exceptions', [ExceptionController::class, 'index'])->middleware('permission:dashboard.view')->name('exceptions.index');
     Route::post('exceptions/review', [ExceptionController::class, 'review'])->middleware('permission:dashboard.view')->name('exceptions.review');

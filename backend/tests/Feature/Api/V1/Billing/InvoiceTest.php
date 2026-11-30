@@ -68,7 +68,10 @@ class InvoiceTest extends ApiTestCase
             ->filter(fn (Route $route) => str_contains($route->uri(), 'invoice') && array_intersect($route->methods(), ['POST', 'PUT', 'PATCH', 'DELETE']) !== [])
             ->map(fn (Route $route) => $route->uri())->values()->all();
 
-        $this->assertSame([], $writes, 'Invoices are created by finalisation only; lines are never added or removed directly.');
+        // The void marks the invoice Voided and keeps its revisions and lines
+        // (FR-INV-015). Corrections go through orders/{order}/amendments,
+        // which only ever adds a revision.
+        $this->assertSame(['api/v1/invoices/{invoice}/void'], $writes, 'Invoices are created by finalisation only; lines are never added or removed directly.');
     }
 
     public function test_issued_records_cannot_be_changed_or_deleted_in_code(): void

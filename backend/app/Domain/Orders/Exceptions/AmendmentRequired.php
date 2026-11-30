@@ -5,7 +5,7 @@ namespace App\Domain\Orders\Exceptions;
 use App\Domain\Shared\Exceptions\DomainError;
 
 /**
- * The visit is billed, so the change has to go through an amendment (FR-ADD-011), which arrives in P5.
+ * The visit is billed, so the change has to go through a bill correction (FR-ADD-011, FR-INV-007).
  */
 final class AmendmentRequired extends DomainError
 {
@@ -21,6 +21,6 @@ final class AmendmentRequired extends DomainError
 
     protected function defaultMessage(): string
     {
-        return 'This visit is already billed. Approving it needs an invoice amendment, which comes with the next update.';
+        return 'This visit is already billed. Approve the extra service in a bill correction.';
     }
 }

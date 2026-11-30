@@ -10,14 +10,17 @@ use App\Domain\Business\Models\TaxSetting;
 use App\Domain\Catalogue\Models\CatalogueCategory;
 use App\Domain\Catalogue\Models\CatalogueItem;
 use App\Domain\Customers\Models\Customer;
+use App\Domain\Documents\Models\SharedDocumentLink;
 use App\Domain\Execution\Models\Execution;
 use App\Domain\Identity\Models\EmployeeProfile;
 use App\Domain\Identity\Permissions\SystemRole;
 use App\Domain\Notifications\Models\InAppNotification;
 use App\Domain\Orders\Models\ServiceOrder;
+use App\Domain\Payments\Models\Payment;
+use App\Domain\Payments\Models\PaymentMethod;
 use App\Domain\Shared\Exceptions\BusinessScopeMissing;
 use App\Domain\Shared\Tenancy\CurrentBusiness;
-use Tests\Support\BuildsBills;
+use Tests\Support\BuildsPayments;
 
 /**
  * FR-IAM-007 and SEC-003: with two salons in one database, nobody in one
@@ -25,7 +28,7 @@ use Tests\Support\BuildsBills;
  */
 class BusinessIsolationTest extends ApiTestCase
 {
-    use BuildsBills;
+    use BuildsPayments;
 
     public function test_the_staff_list_shows_only_this_salon(): void
     {
@@ -206,6 +209,38 @@ class BusinessIsolationTest extends ApiTestCase
 
         $this->assertSame(1, Invoice::query()->withoutGlobalScopes()->count());
         $this->assertSame('pending', $request->refresh()->status->value);
+    }
+
+    public function test_payments_receipts_links_and_history_of_another_salon_cannot_be_seen_or_changed(): void
+    {
+        $adunni = $this->installSalon('Adunni Hair & Beauty Studio', 'owner@adunni.test');
+        $ivie = $this->installSalon('Ivie\'s Place, Benin', 'owner@ivie.test');
+        $iviesStylist = $this->staffMember($ivie['business'], SystemRole::Employee);
+        $iviesCashier = $this->staffMember($ivie['business'], SystemRole::Cashier, withProfile: false);
+        $order = $this->openVisit($ivie['business'], $ivie['owner'], [['catalogue_item_id' => $this->service($ivie['business'], 'Ivie knotless', 3_000_000)->id]]);
+        $this->record($iviesStylist, $this->firstItem($order));
+        $invoice = $this->finalise($ivie['owner'], $order);
+        $payment = $this->pay($iviesCashier, $order, 1_000_000, PaymentMethod::Transfer);
+        $this->signIn($adunni['owner']);
+        $key = fn () => $this->withHeader('Idempotency-Key', $this->idempotencyKey());
+
+        $this->assertSame([], $this->getJson('api/v1/transfers')->json('data'));
+        $this->getJson("api/v1/orders/{$order->id}/payments")->assertNotFound();
+        $this->getJson("api/v1/orders/{$order->id}/timeline")->assertNotFound();
+        $this->getJson("api/v1/receipts/{$payment->receipt->id}")->assertNotFound();
+        $this->get("api/v1/receipts/{$payment->receipt->id}/pdf")->assertNotFound();
+        $key()->postJson("api/v1/orders/{$order->id}/payments", ['method' => 'cash', 'amount_kobo' => 100])->assertNotFound();
+        $key()->postJson("api/v1/payments/{$payment->id}/reverse", ['reason' => 'Taken over'])->assertNotFound();
+        $key()->postJson("api/v1/payments/{$payment->id}/reject-transfer", ['reason' => 'Taken over'])->assertNotFound();
+        $key()->postJson("api/v1/orders/{$order->id}/refunds", ['amount_kobo' => 100, 'method' => 'cash', 'reason' => 'Taken over'])->assertNotFound();
+        $key()->postJson("api/v1/orders/{$order->id}/amendments", ['reason' => 'Taken over', 'remove' => [1], 'displayed_total_kobo' => 0])->assertNotFound();
+        $key()->postJson("api/v1/invoices/{$invoice->id}/void", ['reason' => 'Taken over'])->assertNotFound();
+        $this->postJson('api/v1/documents/share-links', ['document_type' => 'invoice', 'document_id' => $invoice->id])->assertNotFound();
+        $this->postJson('api/v1/documents/email', ['document_type' => 'receipt', 'document_id' => $payment->receipt->id, 'email' => 'x@example.com'])->assertNotFound();
+
+        $this->assertSame(1, Payment::query()->withoutGlobalScopes()->count());
+        $this->assertSame(0, SharedDocumentLink::query()->withoutGlobalScopes()->count());
+        $this->assertSame(1_000_000, $this->netPaid($order));
     }
 
     public function test_business_owned_models_return_nothing_without_a_current_business(): void

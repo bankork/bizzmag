@@ -4,6 +4,7 @@ namespace App\Domain\Performance\Listeners;
 
 use App\Domain\Billing\Calculators\LineType;
 use App\Domain\Billing\Events\InvoiceRevisionCreated;
+use App\Domain\Billing\Events\InvoiceVoided;
 use App\Domain\Billing\Models\Invoice;
 use App\Domain\Billing\Models\InvoiceLine;
 use App\Domain\Billing\Models\InvoiceRevision;
@@ -31,7 +32,8 @@ use Illuminate\Events\Dispatcher;
  * Runs inside the transaction that caused it. When the work on a billed
  * line changes later (correction, split override, cancellation, late
  * work), the line's rows are superseded and new ones written; rows are
- * never edited. Products, lines without work and services not on the bill
+ * never edited. A bill correction supersedes the rows of the previous
+ * revision and writes the new one's; a void supersedes them all. Products, lines without work and services not on the bill
  * get no rows (BR-013).
  */
 final class LedgerWriter
@@ -42,11 +44,13 @@ final class LedgerWriter
     {
         $events->listen(InvoiceRevisionCreated::class, [self::class, 'revisionCreated']);
         $events->listen(WorkChanged::class, [self::class, 'workChanged']);
+        $events->listen(InvoiceVoided::class, [self::class, 'invoiceVoided']);
     }
 
     public function revisionCreated(InvoiceRevisionCreated $event): void
     {
         $revision = InvoiceRevision::query()->with('lines')->findOrFail($event->invoiceRevisionId);
+        $this->supersedeInvoice($revision->invoice_id, 'amended', $revision->id);
 
         foreach ($revision->lines as $line) {
             $this->write($revision, $line);
@@ -62,7 +66,7 @@ final class LedgerWriter
             return;
         }
 
-        $invoice = Invoice::query()->with('currentRevision')->where('service_order_id', $order->id)->first();
+        $invoice = Invoice::query()->live()->with('currentRevision')->where('service_order_id', $order->id)->first();
         $revision = $invoice?->currentRevision;
         $line = $revision === null ? null : InvoiceLine::query()->where('invoice_revision_id', $revision->id)->where('order_item_id', $item->id)->first();
 
@@ -74,6 +78,23 @@ final class LedgerWriter
             ->each(fn (LedgerEntry $entry) => $entry->forceFill(['superseded_at' => now(), 'superseded_reason' => 'work_changed'])->save());
 
         $this->write($revision, $line);
+    }
+
+    public function invoiceVoided(InvoiceVoided $event): void
+    {
+        $this->supersedeInvoice($event->invoiceId, 'voided');
+    }
+
+    /**
+     * Supersede the current rows of an invoice's revisions, except one.
+     */
+    private function supersedeInvoice(int $invoiceId, string $reason, ?int $exceptRevisionId = null): void
+    {
+        $revisionIds = InvoiceRevision::query()->where('invoice_id', $invoiceId)
+            ->when($exceptRevisionId !== null, fn ($query) => $query->whereKeyNot($exceptRevisionId))->pluck('id');
+
+        LedgerEntry::query()->whereIn('invoice_revision_id', $revisionIds)->current()->get()
+            ->each(fn (LedgerEntry $entry) => $entry->forceFill(['superseded_at' => now(), 'superseded_reason' => $reason])->save());
     }
 
     private function write(InvoiceRevision $revision, InvoiceLine $line): void

@@ -72,6 +72,9 @@ class PermissionMatrixTest extends ApiTestCase
             '{discount}' => '999999',
             '{approvalRequest}' => '999999',
             '{invoice}' => '999999',
+            '{payment}' => '999999',
+            '{receipt}' => '999999',
+            '{link}' => '999999',
         ]);
         $furtherChecks = in_array($name, EndpointCatalogue::FURTHER_CHECKS, true);
         $ownerOnly = in_array($name, EndpointCatalogue::OWNER_ONLY, true);

@@ -4,6 +4,7 @@ namespace App\Http\Requests\V1\Billing;
 
 use App\Domain\Billing\Calculators\DiscountKind;
 use App\Domain\Catalogue\Models\CatalogueItem;
+use App\Http\Requests\V1\Concerns\RefundRules;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -13,6 +14,8 @@ use Illuminate\Validation\Rule;
  */
 class DiscountRequest extends FormRequest
 {
+    use RefundRules;
+
     /**
      * @return array<string, list<mixed>>
      */
@@ -25,7 +28,7 @@ class DiscountRequest extends FormRequest
             'kind' => ['required', Rule::enum(DiscountKind::class)],
             'value' => ['required', 'integer', 'min:1', 'max:'.($kind === DiscountKind::Percent ? 10_000 : CatalogueItem::MAX_PRICE_KOBO * 1000)],
             'reason' => ['required', 'string', 'min:3', 'max:500'],
-        ];
+        ] + $this->refundRules();
     }
 
     /**

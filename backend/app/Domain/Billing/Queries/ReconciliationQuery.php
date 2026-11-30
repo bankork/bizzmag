@@ -116,7 +116,7 @@ final class ReconciliationQuery
      */
     private function billedItemIds(ServiceOrder $order): ?array
     {
-        $invoice = Invoice::query()->with('currentRevision')->where('service_order_id', $order->id)->first();
+        $invoice = Invoice::query()->live()->with('currentRevision')->where('service_order_id', $order->id)->first();
 
         if ($invoice === null || $invoice->currentRevision === null) {
             return null;

@@ -41,6 +41,14 @@ return [
     ],
 
     /*
+    | Requests to the sign-in endpoint per address per minute, before any
+    | check of the details. The real lockout (SEC-017) is LoginThrottle,
+    | which counts failures. A salon's devices share one address on its
+    | Wi-Fi; 30 leaves room for a shift starting at once.
+    */
+    'login_requests_per_minute' => (int) env('LOGIN_REQUESTS_PER_MINUTE', 30),
+
+    /*
     |--------------------------------------------------------------------------
     | Scheduler and queue (cPanel friendly)
     |--------------------------------------------------------------------------

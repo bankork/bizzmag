@@ -46,11 +46,19 @@ trait FindsVisits
      */
     protected function orderResponse(Request $request, int $orderId, int $status = 200): JsonResponse
     {
+        return ApiResponse::success($this->orderView($request, $orderId), status: $status);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function orderView(Request $request, int $orderId): array
+    {
         $viewer = $this->viewer($request);
         $orders = new Collection([ServiceOrder::query()->findOrFail($orderId)]);
         $executions = OrderPresenter::load($orders);
 
-        return ApiResponse::success(OrderPresenter::for($viewer)->order($orders->firstOrFail(), $executions), status: $status);
+        return OrderPresenter::for($viewer)->order($orders->firstOrFail(), $executions);
     }
 
     protected function viewer(Request $request): User

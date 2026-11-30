@@ -8,24 +8,28 @@ use App\Domain\Orders\Support\EloquentOrderLock;
 use App\Domain\Shared\Audit\AuditEntry;
 use App\Domain\Shared\Audit\AuditRecorder;
 use App\Domain\Shared\Exceptions\InvalidTransition;
+use App\Domain\Shared\Payments\RefundIntent;
+use App\Domain\Shared\Payments\VisitMoney;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
 /**
  * Changes the price of one item on a visit, with a reason (FR-ORD-011).
  * The catalogue snapshot stays next to the override; reconciliation shows
- * it as R8 from P4.
+ * it as R8 from P4. A lower price that brings the total below what was
+ * paid needs a refund of the difference with it (FR-PAY-015).
  */
 final class OverridePrice
 {
     public function __construct(
         private readonly EloquentOrderLock $orders,
+        private readonly VisitMoney $money,
         private readonly AuditRecorder $audit,
     ) {}
 
-    public function __invoke(User $actor, OrderItem $item, int $priceKobo, string $reason): OrderItem
+    public function __invoke(User $actor, OrderItem $item, int $priceKobo, string $reason, ?RefundIntent $refund = null): OrderItem
     {
-        return DB::transaction(function () use ($actor, $item, $priceKobo, $reason): OrderItem {
+        return DB::transaction(function () use ($actor, $item, $priceKobo, $reason, $refund): OrderItem {
             $order = $this->orders->lock($item->service_order_id);
             $item = OrderItem::query()->findOrFail($item->id);
 
@@ -49,6 +53,8 @@ final class OverridePrice
             $this->audit->record(new AuditEntry('order.item_price_overridden', 'order_item', $item->id,
                 before: $before, after: ['unit_price_kobo' => $item->unit_price_kobo, 'override_price_kobo' => $priceKobo],
                 reason: $reason, actorId: $actor->id, orderId: $order->id));
+
+            $this->money->settle($actor, $order->id, $refund, $reason);
 
             return $item;
         });

@@ -132,7 +132,7 @@ final class ExceptionsQuery
 
     private function isBilled(OrderItem $item): bool
     {
-        $invoice = Invoice::query()->with('currentRevision')->where('service_order_id', $item->service_order_id)->first();
+        $invoice = Invoice::query()->live()->with('currentRevision')->where('service_order_id', $item->service_order_id)->first();
 
         return $invoice?->currentRevision !== null
             && InvoiceLine::query()->where('invoice_revision_id', $invoice->currentRevision->id)->where('order_item_id', $item->id)->exists();

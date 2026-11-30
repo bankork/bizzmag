@@ -14,12 +14,16 @@ use App\Domain\Execution\Models\Execution;
 use App\Domain\Notifications\Models\InAppNotification;
 use App\Domain\Orders\Models\OrderItem;
 use App\Domain\Orders\Models\ServiceOrder;
+use App\Domain\Payments\Models\Payment;
+use App\Domain\Payments\Models\Receipt;
+use App\Domain\Payments\Support\Balances;
 use App\Domain\Performance\Models\LedgerEntry;
 use App\Domain\Shared\Tenancy\CurrentBusiness;
 use App\Models\User;
 use Database\Seeders\Demo\DemoSeeder;
 use Database\Seeders\Demo\Support\DemoData;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class DemoCommandTest extends TestCase
@@ -198,6 +202,46 @@ class DemoCommandTest extends TestCase
             (int) LedgerEntry::query()->withoutGlobalScopes()->whereNull('superseded_at')->sum('allocated_kobo'),
         );
         $this->assertSame(0, ServiceOrder::query()->withoutGlobalScopes()->where('opened_business_day', '<', now('Africa/Lagos')->toDateString())->where('status', 'open')->count(), 'Past visits are billed or cancelled.');
+    }
+
+    public function test_the_history_is_paid_through_the_real_rules(): void
+    {
+        config(['demo.history_days' => 4]);
+
+        $this->artisan('app:demo')->assertSuccessful();
+
+        $this->assertGreaterThan(30, Payment::query()->withoutGlobalScopes()->count());
+        $this->assertSame(Payment::query()->withoutGlobalScopes()->count(), Receipt::query()->withoutGlobalScopes()->count());
+        $this->assertSame(['cash', 'pos', 'transfer'], Payment::query()->withoutGlobalScopes()->distinct()->orderBy('method')->pluck('method')->map(fn ($method) => $method->value)->all());
+
+        $waiting = Payment::query()->withoutGlobalScopes()->where('method', 'transfer')->whereNotIn('id', DB::table('transfer_verifications')->select('payment_id'))->count();
+        $this->assertLessThanOrEqual(3, $waiting, 'Only a few recent transfers are left waiting.');
+
+        app(CurrentBusiness::class)->within(Business::query()->sole()->id, function (): void {
+            foreach (ServiceOrder::query()->where('status', 'finalised')->get() as $order) {
+                $balance = app(Balances::class)->of($order);
+                $this->assertLessThanOrEqual($balance->totalKobo, $balance->netPaidKobo);
+            }
+        });
+    }
+
+    public function test_a_history_from_before_payments_gets_its_payments_once(): void
+    {
+        config(['demo.history_days' => 2]);
+        $this->artisan('app:demo')->assertSuccessful();
+        DB::table('receipts')->delete();
+        DB::table('transfer_verifications')->delete();
+        DB::table('payment_reversals')->delete();
+        DB::table('invoice_revisions')->whereNotNull('refund_id')->update(['refund_id' => null]);
+        DB::table('refunds')->delete();
+        DB::table('payments')->delete();
+
+        $this->artisan('app:demo')->assertSuccessful();
+        $paid = Payment::query()->withoutGlobalScopes()->count();
+        $this->artisan('app:demo')->assertSuccessful();
+
+        $this->assertGreaterThan(10, $paid);
+        $this->assertSame($paid, Payment::query()->withoutGlobalScopes()->count());
     }
 
     public function test_the_vat_option_bills_the_history_with_vat(): void

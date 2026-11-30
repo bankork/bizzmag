@@ -24,6 +24,7 @@ use App\Domain\Orders\Actions\OverridePrice;
 use App\Domain\Orders\Actions\RequestAdditional;
 use App\Domain\Orders\Models\OrderItem;
 use App\Domain\Orders\Models\ServiceOrder;
+use App\Domain\Payments\Models\Payment;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Database\Seeders\Demo\Support\DemoData;
@@ -35,7 +36,8 @@ use Illuminate\Support\Facades\DB;
  * the real actions so every total, discount and credit row follows the
  * same rules as the app: weekday flow, busy Saturdays, three-person
  * braids, extra services, discounts within and above caps, changed
- * prices, the odd cancelled visit and bills finalised with an exception.
+ * prices, the odd cancelled visit and bills finalised with an exception,
+ * and the money paid on them (DemoPayments).
  *
  * Deterministic (fixed random seed) and added once: skipped when any
  * invoice exists.
@@ -92,6 +94,7 @@ final class DemoHistory
         private readonly CancelOrder $cancelOrder,
         private readonly FinaliseOrder $finalise,
         private readonly DraftInvoice $drafts,
+        private readonly DemoPayments $payments,
     ) {}
 
     /**
@@ -100,6 +103,12 @@ final class DemoHistory
     public function seed(Business $business): int
     {
         if (Invoice::query()->exists()) {
+            // A history built before payments existed (P4) gets its payments.
+            if (! Payment::query()->exists()) {
+                $this->load();
+                $this->payments->backfill();
+            }
+
             return 0;
         }
 
@@ -129,11 +138,11 @@ final class DemoHistory
 
         for ($visit = 0; $visit < $count; $visit++) {
             $opensAt = $day->setTime(9, 0)->addMinutes(intdiv(600 * $visit, $count) + mt_rand(0, 20));
-            $this->visit($opensAt, $exceptionToday && $visit === intdiv($count, 2));
+            $this->visit($opensAt, $exceptionToday && $visit === intdiv($count, 2), $daysAgo);
         }
     }
 
-    private function visit(CarbonImmutable $opensAt, bool $billWithException): void
+    private function visit(CarbonImmutable $opensAt, bool $billWithException, int $daysAgo): void
     {
         $this->at($opensAt);
         $desk = mt_rand(0, 4) === 0 ? 'emeka' : 'kemi';
@@ -183,6 +192,7 @@ final class DemoHistory
         }
 
         $this->discounts($order, $services->first()?->id, $desk);
+        $this->payments->beforeBill($order, $desk, $category);
 
         $this->at($opensAt->addMinutes(mt_rand(190, 260)));
         $total = $this->drafts->for($order->refresh())->totalKobo();
@@ -193,6 +203,7 @@ final class DemoHistory
             ($this->finalise)($this->people[$desk], $order, $total);
         }
 
+        $this->payments->afterBill($order, $desk, $daysAgo);
         $this->billed++;
     }
 
@@ -257,6 +268,8 @@ final class DemoHistory
                 $this->profiles[$key] = (int) $profileId;
             }
         }
+
+        $this->payments->withPeople($this->people);
 
         foreach (array_keys(self::CATEGORIES) as $name) {
             $category = CatalogueCategory::query()->where('type', ItemType::Service)->where('name', $name)->firstOrFail();

@@ -15,8 +15,8 @@ use Illuminate\Http\Response;
 
 /**
  * Issued invoices (FR-INV-006 to 010): the list with search, one invoice
- * with its revisions, and the A4 PDF. Read-only: there is no route that
- * changes an invoice or its lines (FR-INV-012).
+ * with its revisions, and the A4 PDF of any revision. Read-only: there is
+ * no route that changes an invoice or its lines (FR-INV-012).
  */
 class InvoiceController extends Controller
 {
@@ -61,13 +61,19 @@ class InvoiceController extends Controller
         return ApiResponse::success($bills->invoice($this->find($invoice)));
     }
 
-    public function pdf(int $invoice, RenderInvoicePdf $render): Response
+    public function pdf(Request $request, int $invoice, RenderInvoicePdf $render): Response
     {
         $found = $this->find($invoice);
+        $revision = $request->validate(['revision' => ['nullable', 'integer', 'min:1']])['revision'] ?? null;
+        $revisionNo = $revision === null ? $found->current_revision_no : (int) $revision;
 
-        return response($render($found), 200, [
+        if ($revisionNo > $found->current_revision_no) {
+            throw new RecordNotFound;
+        }
+
+        return response($render($found, $revisionNo), 200, [
             'Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'inline; filename="'.preg_replace('/[^A-Za-z0-9\-_.]/', '-', $found->number).'.pdf"',
+            'Content-Disposition' => 'inline; filename="'.preg_replace('/[^A-Za-z0-9\-_.]/', '-', $found->numberFor($revisionNo)).'.pdf"',
             'Cache-Control' => 'private, no-store',
         ]);
     }

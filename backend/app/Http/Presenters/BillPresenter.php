@@ -42,7 +42,7 @@ final class BillPresenter
     public function preview(ServiceOrder $order, User $viewer): array
     {
         $findings = $this->reconciliation->forOrder($order);
-        $invoice = Invoice::query()->where('service_order_id', $order->id)->first();
+        $invoice = Invoice::query()->live()->where('service_order_id', $order->id)->first();
         $view = [
             'order_id' => $order->id,
             'status' => $order->status->value,
@@ -77,15 +77,19 @@ final class BillPresenter
      */
     public function invoice(Invoice $invoice): array
     {
-        $invoice->load(['revisions.lines', 'revisions.creator', 'order.customer']);
+        $invoice->load(['revisions.lines', 'revisions.creator', 'order.customer', 'voider']);
         $current = $invoice->revisions->firstWhere('revision_no', $invoice->current_revision_no);
         $exception = FinalisationException::query()->with('creator')->where('invoice_id', $invoice->id)->latest('id')->first();
-        $paid = $this->paid->forOrder($invoice->service_order_id);
+        $paid = $invoice->isVoided() ? 0 : $this->paid->forOrder($invoice->service_order_id);
 
         return $this->summary($invoice, $current) + [
-            'status' => $invoice->status->value,
+            'void' => $invoice->isVoided() ? [
+                'reason' => $invoice->void_reason,
+                'by' => $invoice->voider?->name,
+                'at' => $invoice->voided_at?->toIso8601String(),
+            ] : null,
             'current_revision_no' => $invoice->current_revision_no,
-            'revisions' => $invoice->revisions->map(fn (InvoiceRevision $revision) => $this->revision($revision))->values()->all(),
+            'revisions' => $invoice->revisions->map(fn (InvoiceRevision $revision) => $this->revision($revision, $invoice))->values()->all(),
             'exception' => $exception === null ? null : [
                 'reason' => $exception->reason,
                 'by' => $exception->creator->name,
@@ -93,7 +97,7 @@ final class BillPresenter
                 'discrepancies' => $exception->discrepancies,
             ],
             'paid_kobo' => $paid,
-            'balance_kobo' => max(0, ($current->total_kobo ?? 0) - $paid),
+            'balance_kobo' => $invoice->isVoided() ? 0 : max(0, ($current->total_kobo ?? 0) - $paid),
         ];
     }
 
@@ -110,6 +114,8 @@ final class BillPresenter
                 'reference' => $invoice->order->reference,
                 'customer_name' => $invoice->order->displayName(),
             ],
+            'number_printed' => $invoice->numberFor($current->revision_no ?? 1),
+            'status' => $invoice->status->value,
             'business_day' => $current?->business_day,
             'finalised_at' => $invoice->created_at?->toIso8601String(),
             'total_kobo' => $current->total_kobo ?? 0,
@@ -119,7 +125,7 @@ final class BillPresenter
     /**
      * @return array<string, mixed>
      */
-    private function revision(InvoiceRevision $revision): array
+    private function revision(InvoiceRevision $revision, Invoice $invoice): array
     {
         return [
             'revision_no' => $revision->revision_no,
@@ -127,6 +133,8 @@ final class BillPresenter
             'created_at' => $revision->created_at->toIso8601String(),
             'created_by' => $revision->creator->name,
             'reason' => $revision->reason,
+            'number_printed' => $invoice->numberFor($revision->revision_no),
+            'refund_id' => $revision->refund_id,
             'subtotal_kobo' => $revision->subtotal_kobo,
             'line_discount_kobo' => $revision->line_discount_kobo,
             'invoice_discount_kobo' => $revision->invoice_discount_kobo,

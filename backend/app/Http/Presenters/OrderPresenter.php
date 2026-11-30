@@ -3,6 +3,7 @@
 namespace App\Http\Presenters;
 
 use App\Domain\Billing\Models\Invoice;
+use App\Domain\Billing\Models\InvoiceRevision;
 use App\Domain\Execution\Models\Execution;
 use App\Domain\Execution\Models\ExecutionContributor;
 use App\Domain\Identity\Support\SalonStaff;
@@ -11,6 +12,8 @@ use App\Domain\Orders\Models\OrderItem;
 use App\Domain\Orders\Models\OrderItemAssignment;
 use App\Domain\Orders\Models\OrderStatus;
 use App\Domain\Orders\Models\ServiceOrder;
+use App\Domain\Payments\Models\PaymentStatus;
+use App\Domain\Payments\Support\Balances;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -25,9 +28,14 @@ use Illuminate\Database\Eloquent\Collection;
 final class OrderPresenter
 {
     /**
-     * @var array<int, array{id: int, number: string}>|null Invoices by order ID, when loaded up front.
+     * @var array<int, array{id: int, number: string, total_kobo: int}>|null Invoices by order ID, when loaded up front.
      */
     private ?array $invoices = null;
+
+    /**
+     * @var array<int, int>|null Net paid by order ID, when loaded for a list.
+     */
+    private ?array $paid = null;
 
     private function __construct(
         private readonly bool $prices,
@@ -42,8 +50,16 @@ final class OrderPresenter
      */
     public function withInvoices(Collection $orders): self
     {
-        $this->invoices = Invoice::query()->whereIn('service_order_id', $orders->modelKeys())->get(['id', 'service_order_id', 'number'])
-            ->mapWithKeys(fn (Invoice $invoice) => [$invoice->service_order_id => ['id' => $invoice->id, 'number' => $invoice->number]])->all();
+        $invoices = Invoice::query()->live()->whereIn('service_order_id', $orders->modelKeys())->get(['id', 'service_order_id', 'number', 'current_revision_no']);
+        $totals = InvoiceRevision::query()->whereIn('invoice_id', $invoices->modelKeys())->get(['invoice_id', 'revision_no', 'total_kobo'])
+            ->mapWithKeys(fn (InvoiceRevision $revision) => [$revision->invoice_id.':'.$revision->revision_no => $revision->total_kobo]);
+
+        $this->invoices = $invoices->mapWithKeys(fn (Invoice $invoice) => [$invoice->service_order_id => [
+            'id' => $invoice->id,
+            'number' => $invoice->number,
+            'total_kobo' => (int) ($totals[$invoice->id.':'.$invoice->current_revision_no] ?? 0),
+        ]])->all();
+        $this->paid = app(Balances::class)->netPaidFor($orders->modelKeys());
 
         return $this;
     }
@@ -131,6 +147,7 @@ final class OrderPresenter
             $view['customer_id'] = $order->customer_id;
             $view['subtotal_kobo'] = $order->items->filter(fn (OrderItem $item) => $item->status->isBillable())->sum(fn (OrderItem $item) => $item->lineValueKobo());
             $view['invoice'] = $this->invoiceOf($order);
+            $view['payment'] = $this->paymentOf($order, $view['invoice']);
         }
 
         if ($this->contact) {
@@ -219,7 +236,31 @@ final class OrderPresenter
     }
 
     /**
-     * @return array{id: int, number: string}|null
+     * What has been paid (FR-PAY-012). The balance and status need the
+     * bill's total, so they are given for billed visits only; the bill
+     * panel works them out for open ones.
+     *
+     * @param  array{id: int, number: string, total_kobo: int}|null  $invoice
+     * @return array{paid_kobo: int, total_kobo: ?int, balance_kobo: ?int, status: ?string}
+     */
+    private function paymentOf(ServiceOrder $order, ?array $invoice): array
+    {
+        $paid = $this->paid !== null ? ($this->paid[$order->id] ?? 0) : app(Balances::class)->netPaid($order->id);
+
+        if ($invoice === null) {
+            return ['paid_kobo' => $paid, 'total_kobo' => null, 'balance_kobo' => null, 'status' => null];
+        }
+
+        return [
+            'paid_kobo' => $paid,
+            'total_kobo' => $invoice['total_kobo'],
+            'balance_kobo' => max(0, $invoice['total_kobo'] - $paid),
+            'status' => PaymentStatus::of($invoice['total_kobo'], $paid)->value,
+        ];
+    }
+
+    /**
+     * @return array{id: int, number: string, total_kobo: int}|null
      */
     private function invoiceOf(ServiceOrder $order): ?array
     {
@@ -231,9 +272,15 @@ final class OrderPresenter
             return $this->invoices[$order->id] ?? null;
         }
 
-        $invoice = Invoice::query()->where('service_order_id', $order->id)->first(['id', 'number']);
+        $invoice = Invoice::query()->live()->where('service_order_id', $order->id)->first(['id', 'number', 'current_revision_no']);
 
-        return $invoice === null ? null : ['id' => $invoice->id, 'number' => $invoice->number];
+        if ($invoice === null) {
+            return null;
+        }
+
+        $total = (int) InvoiceRevision::query()->where('invoice_id', $invoice->id)->where('revision_no', $invoice->current_revision_no)->value('total_kobo');
+
+        return ['id' => $invoice->id, 'number' => $invoice->number, 'total_kobo' => $total];
     }
 
     /**

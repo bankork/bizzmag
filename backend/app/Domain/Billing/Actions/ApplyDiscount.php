@@ -19,6 +19,8 @@ use App\Domain\Orders\Support\EloquentOrderLock;
 use App\Domain\Shared\Audit\AuditEntry;
 use App\Domain\Shared\Audit\AuditRecorder;
 use App\Domain\Shared\Exceptions\InvalidTransition;
+use App\Domain\Shared\Payments\RefundIntent;
+use App\Domain\Shared\Payments\VisitMoney;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
@@ -29,7 +31,8 @@ use Illuminate\Support\Facades\DB;
  * second person's approval and the bill stays as it was (FR-ADD-008).
  *
  * The absolute limits (FR-DIS-006) come first, so nobody can even ask for
- * more than the line or the bill is worth.
+ * more than the line or the bill is worth. A discount that brings the total
+ * below what was paid needs a refund of the difference with it (FR-PAY-015).
  */
 final class ApplyDiscount
 {
@@ -38,15 +41,16 @@ final class ApplyDiscount
         private readonly DraftInvoice $drafts,
         private readonly DiscountLimits $limits,
         private readonly DiscountBook $book,
+        private readonly VisitMoney $money,
         private readonly AuditRecorder $audit,
     ) {}
 
     /**
      * @param  int  $value  Kobo for a fixed discount, basis points for a percentage.
      */
-    public function __invoke(User $actor, ServiceOrder $order, ?int $orderItemId, DiscountKind $kind, int $value, string $reason): Discount
+    public function __invoke(User $actor, ServiceOrder $order, ?int $orderItemId, DiscountKind $kind, int $value, string $reason, ?RefundIntent $refund = null): Discount
     {
-        return DB::transaction(function () use ($actor, $order, $orderItemId, $kind, $value, $reason): Discount {
+        return DB::transaction(function () use ($actor, $order, $orderItemId, $kind, $value, $reason, $refund): Discount {
             $order = $this->orders->lock($order->id);
 
             if (! $order->isOpen()) {
@@ -80,11 +84,13 @@ final class ApplyDiscount
                 }
             }
 
-            if ($this->limits->allows($actor, $draft, $candidate)) {
-                return $this->applyNow($actor, $order, $candidate, $this->limits->amountOf($draft, $candidate));
-            }
+            $discount = $this->limits->allows($actor, $draft, $candidate)
+                ? $this->applyNow($actor, $order, $candidate, $this->limits->amountOf($draft, $candidate))
+                : $this->askForApproval($actor, $order, $candidate, $this->limits->amountOf($draft, $candidate));
 
-            return $this->askForApproval($actor, $order, $candidate, $this->limits->amountOf($draft, $candidate));
+            $this->money->settle($actor, $order->id, $refund, $reason);
+
+            return $discount;
         });
     }
 

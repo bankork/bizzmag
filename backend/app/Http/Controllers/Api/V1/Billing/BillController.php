@@ -13,6 +13,7 @@ use App\Domain\Shared\Exceptions\RecordNotFound;
 use App\Domain\Shared\Idempotency\IdempotencyGuard;
 use App\Domain\Shared\Idempotency\IdempotentResult;
 use App\Http\Controllers\Api\V1\Concerns\FindsVisits;
+use App\Http\Controllers\Api\V1\Concerns\GuardsRefunds;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\RequireIdempotencyKey;
 use App\Http\Presenters\BillPresenter;
@@ -32,6 +33,7 @@ use Illuminate\Http\Request;
 class BillController extends Controller
 {
     use FindsVisits;
+    use GuardsRefunds;
 
     public function reconciliation(int $order, ReconciliationQuery $query): JsonResponse
     {
@@ -46,9 +48,13 @@ class BillController extends Controller
     public function discount(DiscountRequest $request, int $order, ApplyDiscount $apply, BillPresenter $bills): JsonResponse
     {
         $visit = $this->findOrder($order);
-        $apply($this->viewer($request), $visit, $request->orderItemId(), $request->kind(), $request->value(), $request->reason());
+        $payload = ['action' => 'discount', 'order_id' => $visit->id, 'order_item_id' => $request->orderItemId(), 'kind' => $request->kind()->value, 'value' => $request->value(), 'reason' => $request->reason()];
 
-        return ApiResponse::success($bills->preview($visit->refresh(), $this->viewer($request)), status: 201);
+        return $this->withRefund($request, $request->refundIntent(), $payload, function () use ($request, $visit, $apply, $bills): IdempotentResult {
+            $apply($this->viewer($request), $visit, $request->orderItemId(), $request->kind(), $request->value(), $request->reason(), $request->refundIntent());
+
+            return IdempotentResult::fresh(201, $bills->preview($visit->refresh(), $this->viewer($request)));
+        });
     }
 
     public function removeDiscount(ReasonRequest $request, int $discount, RemoveDiscount $remove, BillPresenter $bills): JsonResponse

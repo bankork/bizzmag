@@ -33,6 +33,8 @@ use Illuminate\Support\Carbon;
  * @property int $tax_rate_bp
  * @property TaxMode $tax_mode
  * @property ?string $reason
+ * @property ?array<string, mixed> $change_set
+ * @property ?int $refund_id
  * @property int $created_by
  * @property string $business_day
  * @property Carbon $created_at
@@ -50,7 +52,7 @@ class InvoiceRevision extends Model
     protected $fillable = [
         'business_id', 'invoice_id', 'revision_no', 'subtotal_kobo', 'line_discount_kobo', 'invoice_discount_kobo',
         'invoice_discount_kind', 'invoice_discount_value', 'tax_kobo', 'net_kobo', 'total_kobo', 'tax_enabled',
-        'tax_name', 'tax_rate_bp', 'tax_mode', 'reason', 'created_by', 'business_day',
+        'tax_name', 'tax_rate_bp', 'tax_mode', 'reason', 'change_set', 'refund_id', 'created_by', 'business_day',
     ];
 
     /**
@@ -71,6 +73,8 @@ class InvoiceRevision extends Model
             'tax_rate_bp' => 'integer',
             'tax_mode' => TaxMode::class,
             'business_day' => 'string',
+            'change_set' => 'array',
+            'refund_id' => 'integer',
         ];
     }
 
