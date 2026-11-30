@@ -2,12 +2,14 @@
 
 namespace App\Http\Presenters;
 
+use App\Domain\Billing\Models\Invoice;
 use App\Domain\Execution\Models\Execution;
 use App\Domain\Execution\Models\ExecutionContributor;
 use App\Domain\Identity\Support\SalonStaff;
 use App\Domain\Orders\Models\ItemStatus;
 use App\Domain\Orders\Models\OrderItem;
 use App\Domain\Orders\Models\OrderItemAssignment;
+use App\Domain\Orders\Models\OrderStatus;
 use App\Domain\Orders\Models\ServiceOrder;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
@@ -22,11 +24,29 @@ use Illuminate\Database\Eloquent\Collection;
  */
 final class OrderPresenter
 {
+    /**
+     * @var array<int, array{id: int, number: string}>|null Invoices by order ID, when loaded up front.
+     */
+    private ?array $invoices = null;
+
     private function __construct(
         private readonly bool $prices,
         private readonly bool $contact,
         private readonly ?int $viewerEmployeeId,
     ) {}
+
+    /**
+     * Load the invoice numbers of these visits in one query.
+     *
+     * @param  Collection<int, ServiceOrder>  $orders
+     */
+    public function withInvoices(Collection $orders): self
+    {
+        $this->invoices = Invoice::query()->whereIn('service_order_id', $orders->modelKeys())->get(['id', 'service_order_id', 'number'])
+            ->mapWithKeys(fn (Invoice $invoice) => [$invoice->service_order_id => ['id' => $invoice->id, 'number' => $invoice->number]])->all();
+
+        return $this;
+    }
 
     public static function for(User $viewer): self
     {
@@ -95,6 +115,8 @@ final class OrderPresenter
             'opened_by' => $order->creator->name,
             'cancelled_at' => $order->cancelled_at?->toIso8601String(),
             'cancel_reason' => $order->cancel_reason,
+            'finalised_at' => $order->finalised_at?->toIso8601String(),
+            'late_window_ends_at' => $order->late_window_ends_at?->toIso8601String(),
             'progress' => [
                 'services' => count($services),
                 'recorded' => count(array_filter($services, fn (array $item) => $item['work'] !== null && $item['work']['status'] === 'confirmed')),
@@ -108,6 +130,7 @@ final class OrderPresenter
         if ($this->prices) {
             $view['customer_id'] = $order->customer_id;
             $view['subtotal_kobo'] = $order->items->filter(fn (OrderItem $item) => $item->status->isBillable())->sum(fn (OrderItem $item) => $item->lineValueKobo());
+            $view['invoice'] = $this->invoiceOf($order);
         }
 
         if ($this->contact) {
@@ -193,5 +216,34 @@ final class OrderPresenter
             'includes_me' => $this->viewerEmployeeId !== null && in_array($this->viewerEmployeeId, array_column($contributors, 'employee_id'), true),
             'contributors' => $contributors,
         ];
+    }
+
+    /**
+     * @return array{id: int, number: string}|null
+     */
+    private function invoiceOf(ServiceOrder $order): ?array
+    {
+        if ($order->status !== OrderStatus::Finalised) {
+            return null;
+        }
+
+        if ($this->invoices !== null) {
+            return $this->invoices[$order->id] ?? null;
+        }
+
+        $invoice = Invoice::query()->where('service_order_id', $order->id)->first(['id', 'number']);
+
+        return $invoice === null ? null : ['id' => $invoice->id, 'number' => $invoice->number];
+    }
+
+    /**
+     * Visits staff without order.view_all may open: open ones, and billed
+     * ones within the late window so forgotten work can still be recorded
+     * (FR-EXE-013, P4 plan A2).
+     */
+    public static function staffMayOpen(ServiceOrder $order): bool
+    {
+        return $order->status === OrderStatus::Open
+            || ($order->status === OrderStatus::Finalised && $order->late_window_ends_at !== null && now()->lessThanOrEqualTo($order->late_window_ends_at));
     }
 }

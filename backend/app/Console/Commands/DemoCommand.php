@@ -13,7 +13,8 @@ class DemoCommand extends Command
 {
     protected $signature = 'app:demo
                             {--fresh : Drop every table and rebuild the database before seeding}
-                            {--force : Do not ask for confirmation}';
+                            {--force : Do not ask for confirmation}
+                            {--vat : Switch VAT on at 7.5% (exclusive) before the 90-day history is billed}';
 
     protected $description = 'Load the Adunni Hair & Beauty Studio demo data (development and staging only)';
 
@@ -37,10 +38,13 @@ class DemoCommand extends Command
             $this->call('migrate:fresh', ['--force' => true]);
         }
 
+        config(['demo.vat' => (bool) $this->option('vat')]);
+        $started = microtime(true);
         $this->call('db:seed', ['--class' => DemoSeeder::class, '--force' => true]);
 
         $this->newLine();
-        $this->info('Demo salon loaded: '.DemoData::salon()['name']);
+        $this->info('Demo salon loaded: '.DemoData::salon()['name'].sprintf(' (%.0f seconds)', microtime(true) - $started));
+        $this->line('About 90 days of billed visits'.($this->option('vat') ? ', with VAT at 7.5%' : ', tax switched off').', and this morning\'s open visits.');
         $this->line('Sign in with any staff email or phone number (see docs/demo-data.md). Password: '.DemoData::salon()['demo_password']);
 
         return self::SUCCESS;

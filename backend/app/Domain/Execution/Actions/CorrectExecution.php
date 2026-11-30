@@ -4,6 +4,7 @@ namespace App\Domain\Execution\Actions;
 
 use App\Domain\Execution\Allocation\AllocationMethod;
 use App\Domain\Execution\Events\ExecutionCorrected;
+use App\Domain\Execution\Events\WorkChanged;
 use App\Domain\Execution\Exceptions\InvalidAllocation;
 use App\Domain\Execution\Models\Execution;
 use App\Domain\Execution\Models\ExecutionStatus;
@@ -95,6 +96,8 @@ final class CorrectExecution
             ]);
 
             $this->work->write($replacement, $shares, $primaryEmployeeId, JoinedVia::Correction);
+
+            WorkChanged::dispatch($original->order_item_id);
 
             $this->audit->record(new AuditEntry('execution.corrected', 'execution', $original->id,
                 before: $before,

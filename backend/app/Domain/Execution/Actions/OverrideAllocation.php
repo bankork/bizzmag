@@ -3,6 +3,7 @@
 namespace App\Domain\Execution\Actions;
 
 use App\Domain\Execution\Allocation\AllocationMethod;
+use App\Domain\Execution\Events\WorkChanged;
 use App\Domain\Execution\Exceptions\InvalidAllocation;
 use App\Domain\Execution\Models\Execution;
 use App\Domain\Execution\Models\ExecutionStatus;
@@ -92,6 +93,8 @@ final class OverrideAllocation
                 'overridden_by' => $actor->id,
                 'overridden_at' => now(),
             ])->save();
+
+            WorkChanged::dispatch($execution->order_item_id);
 
             $this->audit->record(new AuditEntry('allocation.overridden', 'execution', $execution->id,
                 before: $before, after: ['method' => $method->value, 'primary_employee_id' => $primaryId, 'shares' => $shares],

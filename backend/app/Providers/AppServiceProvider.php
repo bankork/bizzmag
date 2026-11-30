@@ -3,8 +3,14 @@
 namespace App\Providers;
 
 use App\Domain\Audit\DatabaseAuditRecorder;
+use App\Domain\Billing\Listeners\WithdrawRequestsOnCancel;
+use App\Domain\Billing\Support\NothingPaidYet;
+use App\Domain\Billing\Support\PaidSoFar;
+use App\Domain\Execution\Events\VisitCancelled;
+use App\Domain\Notifications\Listeners\BillingNotifications;
 use App\Domain\Notifications\Listeners\WorkNotifications;
 use App\Domain\Orders\Support\EloquentOrderLock;
+use App\Domain\Performance\Listeners\LedgerWriter;
 use App\Domain\Shared\Audit\AuditRecorder;
 use App\Domain\Shared\Locking\OrderLock;
 use App\Domain\Shared\Tenancy\CurrentBusiness;
@@ -27,6 +33,9 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(AuditRecorder::class, DatabaseAuditRecorder::class);
         $this->app->bind(OrderLock::class, EloquentOrderLock::class);
 
+        // Payments arrive in P5 and bind their own net-paid query.
+        $this->app->bind(PaidSoFar::class, NothingPaidYet::class);
+
         // One business scope per request (or per queued job / command).
         $this->app->scoped(CurrentBusiness::class);
     }
@@ -40,6 +49,12 @@ class AppServiceProvider extends ServiceProvider
 
         // In-app notifications for visit and work events (SRS §4.22).
         Event::subscribe(WorkNotifications::class);
+        Event::subscribe(BillingNotifications::class);
+
+        // Effects inside the same transaction (ADR-03): staff credit when a
+        // bill is created or its work changes, and lapsed discount requests.
+        Event::subscribe(LedgerWriter::class);
+        Event::listen(VisitCancelled::class, WithdrawRequestsOnCancel::class);
 
         // SEC-019: at least 8 characters and not a commonly guessed password.
         Password::defaults(fn () => Password::min(8)->max(200)->rules([new NotCommonPassword]));

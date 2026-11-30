@@ -2,6 +2,9 @@
 
 namespace Tests\Feature\Console\Commands;
 
+use App\Domain\Billing\Models\Invoice;
+use App\Domain\Billing\Models\InvoiceLine;
+use App\Domain\Billing\Models\InvoiceRevision;
 use App\Domain\Business\Models\Business;
 use App\Domain\Catalogue\Models\CatalogueItem;
 use App\Domain\Catalogue\Models\ItemType;
@@ -10,6 +13,8 @@ use App\Domain\Customers\Models\Customer;
 use App\Domain\Execution\Models\Execution;
 use App\Domain\Notifications\Models\InAppNotification;
 use App\Domain\Orders\Models\OrderItem;
+use App\Domain\Orders\Models\ServiceOrder;
+use App\Domain\Performance\Models\LedgerEntry;
 use App\Domain\Shared\Tenancy\CurrentBusiness;
 use App\Models\User;
 use Database\Seeders\Demo\DemoSeeder;
@@ -20,6 +25,15 @@ use Tests\TestCase;
 class DemoCommandTest extends TestCase
 {
     use LazilyRefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // The 90-day history has its own test with a short history; these
+        // tests look at the salon, the price list and this morning only.
+        config(['demo.history_days' => 0]);
+    }
 
     public function test_seeds_the_demo_staff_accounts(): void
     {
@@ -166,5 +180,33 @@ class DemoCommandTest extends TestCase
             ->expectsConfirmation('This deletes ALL data in the "bizzmag_testing" database. Continue?', 'no')
             ->expectsOutput('Nothing changed.')
             ->assertFailed();
+    }
+
+    public function test_the_history_bills_past_days_through_the_real_rules_once(): void
+    {
+        config(['demo.history_days' => 3]);
+
+        $this->artisan('app:demo')->assertSuccessful();
+        $invoices = Invoice::query()->withoutGlobalScopes()->count();
+        $this->artisan('app:demo')->assertSuccessful();
+
+        $this->assertGreaterThan(10, $invoices);
+        $this->assertSame($invoices, Invoice::query()->withoutGlobalScopes()->count(), 'Running again adds no history.');
+        $this->assertSame(0, (int) InvoiceRevision::query()->withoutGlobalScopes()->sum('tax_kobo'), 'Tax ships switched off.');
+        $this->assertSame(
+            (int) InvoiceLine::query()->where('type', 'service')->whereIn('order_item_id', Execution::query()->withoutGlobalScopes()->whereNotNull('active_item_key')->select('order_item_id'))->sum('net_kobo'),
+            (int) LedgerEntry::query()->withoutGlobalScopes()->whereNull('superseded_at')->sum('allocated_kobo'),
+        );
+        $this->assertSame(0, ServiceOrder::query()->withoutGlobalScopes()->where('opened_business_day', '<', now('Africa/Lagos')->toDateString())->where('status', 'open')->count(), 'Past visits are billed or cancelled.');
+    }
+
+    public function test_the_vat_option_bills_the_history_with_vat(): void
+    {
+        config(['demo.history_days' => 1]);
+
+        $this->artisan('app:demo', ['--vat' => true])->expectsOutputToContain('with VAT at 7.5%')->assertSuccessful();
+
+        $this->assertDatabaseHas('tax_settings', ['enabled' => true, 'rate_bp' => 750, 'mode' => 'exclusive']);
+        $this->assertGreaterThan(0, (int) InvoiceRevision::query()->withoutGlobalScopes()->sum('tax_kobo'));
     }
 }

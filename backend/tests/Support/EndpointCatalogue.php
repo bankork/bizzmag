@@ -88,7 +88,7 @@ final class EndpointCatalogue
         'order-items.approve' => ['POST', 'order-items/{orderItem}/approve', 'additional.decide'],
         'order-items.reject' => ['POST', 'order-items/{orderItem}/reject', 'additional.decide'],
         'order-items.withdraw' => ['POST', 'order-items/{orderItem}/withdraw', 'additional.request|order.item.cancel_unexecuted'],
-        'approvals.index' => ['GET', 'approvals', 'additional.decide'],
+        'approvals.index' => ['GET', 'approvals', 'additional.decide|discount.approve'],
         'customers.orders' => ['GET', 'customers/{customer}/orders', 'order.view_all'],
 
         'executions.store' => ['POST', 'order-items/{orderItem}/executions', 'execution.submit'],
@@ -100,6 +100,21 @@ final class EndpointCatalogue
         'executions.dismiss-dispute' => ['POST', 'executions/{execution}/dismiss-dispute', 'execution.correct'],
         'executions.correct' => ['POST', 'executions/{execution}/correct', 'execution.correct'],
         'executions.cancel' => ['POST', 'executions/{execution}/cancel', 'execution.correct'],
+
+        'orders.reconciliation' => ['GET', 'orders/{order}/reconciliation', 'reconciliation.view'],
+        'orders.invoice-preview' => ['GET', 'orders/{order}/invoice-preview', 'invoice.view'],
+        'orders.discounts.store' => ['POST', 'orders/{order}/discounts', 'discount.apply'],
+        'discounts.remove' => ['POST', 'discounts/{discount}/remove', 'discount.apply'],
+        'order-items.reconciliation-decision' => ['POST', 'order-items/{orderItem}/reconciliation-decision', 'execution.correct'],
+        'orders.finalise' => ['POST', 'orders/{order}/finalise', 'invoice.finalise|invoice.finalise_with_exception'],
+        'approvals.approve' => ['POST', 'approvals/{approvalRequest}/approve', 'discount.approve'],
+        'approvals.reject' => ['POST', 'approvals/{approvalRequest}/reject', 'discount.approve'],
+        'approvals.withdraw' => ['POST', 'approvals/{approvalRequest}/withdraw', 'discount.apply'],
+        'invoices.index' => ['GET', 'invoices', 'invoice.view'],
+        'invoices.show' => ['GET', 'invoices/{invoice}', 'invoice.view'],
+        'invoices.pdf' => ['GET', 'invoices/{invoice}/pdf', 'document.share'],
+        'exceptions.index' => ['GET', 'exceptions', 'dashboard.view'],
+        'exceptions.review' => ['POST', 'exceptions/review', 'dashboard.view'],
 
         'notifications.index' => ['GET', 'notifications', self::SIGNED_IN],
         'notifications.read' => ['POST', 'notifications/read', self::SIGNED_IN],
@@ -113,7 +128,7 @@ final class EndpointCatalogue
      *
      * @var list<string>
      */
-    public const FURTHER_CHECKS = ['order-items.withdraw', 'order-items.cancel', 'executions.contributors', 'executions.dispute'];
+    public const FURTHER_CHECKS = ['order-items.withdraw', 'order-items.cancel', 'executions.contributors', 'executions.dispute', 'orders.finalise', 'approvals.withdraw'];
 
     /**
      * Endpoints that also require the Owner role (`owner` middleware), on

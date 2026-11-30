@@ -5,9 +5,11 @@ namespace App\Domain\Orders\Actions;
 use App\Domain\Identity\Support\SegregationOfDuties;
 use App\Domain\Orders\Events\AdditionalServiceDecided;
 use App\Domain\Orders\Exceptions\AlreadyDecided;
+use App\Domain\Orders\Exceptions\AmendmentRequired;
 use App\Domain\Orders\Exceptions\OrderNotOpen;
 use App\Domain\Orders\Models\ItemStatus;
 use App\Domain\Orders\Models\OrderItem;
+use App\Domain\Orders\Models\OrderStatus;
 use App\Domain\Orders\Support\EloquentOrderLock;
 use App\Domain\Shared\Audit\AuditEntry;
 use App\Domain\Shared\Audit\AuditRecorder;
@@ -18,6 +20,8 @@ use Illuminate\Support\Facades\DB;
  * Approves or rejects an extra-service request (FR-ADD-003 to 006, §6.2).
  * The decider must not be the requester, unless they are the owner, which
  * is flagged (BR-040). A rejection needs a reason. The requester is told.
+ * On a billed visit it can be rejected; approving it needs an amendment
+ * (FR-ADD-011), which arrives in P5.
  */
 final class DecideAdditional
 {
@@ -47,8 +51,12 @@ final class DecideAdditional
                 throw new AlreadyDecided;
             }
 
-            if (! $order->isOpen()) {
+            if ($order->status === OrderStatus::Cancelled) {
                 throw new OrderNotOpen;
+            }
+
+            if ($order->status === OrderStatus::Finalised && $decision === ItemStatus::Approved) {
+                throw new AmendmentRequired;
             }
 
             $exempt = $this->duties->check($actor, [$item->requested_by]);

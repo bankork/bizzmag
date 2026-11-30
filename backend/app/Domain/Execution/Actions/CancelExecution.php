@@ -3,6 +3,7 @@
 namespace App\Domain\Execution\Actions;
 
 use App\Domain\Execution\Events\ExecutionCancelled;
+use App\Domain\Execution\Events\WorkChanged;
 use App\Domain\Execution\Models\Execution;
 use App\Domain\Execution\Models\ExecutionStatus;
 use App\Domain\Execution\Support\WorkRecords;
@@ -46,6 +47,8 @@ final class CancelExecution
 
             $exempt = $this->duties->check($actor, [$execution->submitted_by, $execution->disputed_by]);
             $this->cancel($execution, $actor, $reason);
+
+            WorkChanged::dispatch($execution->order_item_id);
 
             $this->audit->record(new AuditEntry('execution.cancelled', 'execution', $execution->id,
                 after: ['status' => ExecutionStatus::Cancelled->value], reason: $reason,

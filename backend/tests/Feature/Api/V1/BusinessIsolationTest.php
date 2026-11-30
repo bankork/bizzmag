@@ -2,6 +2,9 @@
 
 namespace Tests\Feature\Api\V1;
 
+use App\Domain\Billing\Calculators\DiscountKind;
+use App\Domain\Billing\Models\ApprovalRequest;
+use App\Domain\Billing\Models\Invoice;
 use App\Domain\Business\Models\BusinessSetting;
 use App\Domain\Business\Models\TaxSetting;
 use App\Domain\Catalogue\Models\CatalogueCategory;
@@ -14,7 +17,7 @@ use App\Domain\Notifications\Models\InAppNotification;
 use App\Domain\Orders\Models\ServiceOrder;
 use App\Domain\Shared\Exceptions\BusinessScopeMissing;
 use App\Domain\Shared\Tenancy\CurrentBusiness;
-use Tests\Support\BuildsVisits;
+use Tests\Support\BuildsBills;
 
 /**
  * FR-IAM-007 and SEC-003: with two salons in one database, nobody in one
@@ -22,7 +25,7 @@ use Tests\Support\BuildsVisits;
  */
 class BusinessIsolationTest extends ApiTestCase
 {
-    use BuildsVisits;
+    use BuildsBills;
 
     public function test_the_staff_list_shows_only_this_salon(): void
     {
@@ -172,6 +175,37 @@ class BusinessIsolationTest extends ApiTestCase
         $this->assertSame([], $this->getJson('api/v1/notifications')->json('data'));
         $this->postJson('api/v1/notifications/read', ['all' => true])->assertJsonPath('data.marked', 0);
         $this->assertNotNull($order->id);
+    }
+
+    public function test_bills_invoices_discounts_and_exceptions_of_another_salon_cannot_be_seen_or_changed(): void
+    {
+        $adunni = $this->installSalon('Adunni Hair & Beauty Studio', 'owner@adunni.test');
+        $ivie = $this->installSalon('Ivie\'s Place, Benin', 'owner@ivie.test');
+        $iviesStylist = $this->staffMember($ivie['business'], SystemRole::Employee);
+        $iviesCashier = $this->staffMember($ivie['business'], SystemRole::Cashier, withProfile: false);
+        $service = $this->service($ivie['business'], 'Ivie knotless', 3_000_000);
+        $billed = $this->openVisit($ivie['business'], $ivie['owner'], [['catalogue_item_id' => $service->id]]);
+        $this->record($iviesStylist, $this->firstItem($billed));
+        $invoice = $this->finalise($ivie['owner'], $billed, 'Checked by hand');
+        $open = $this->openVisit($ivie['business'], $ivie['owner'], [['catalogue_item_id' => $service->id]]);
+        $discount = $this->discount($iviesCashier, $open, null, DiscountKind::Percent, 2500);
+        $request = ApprovalRequest::query()->withoutGlobalScopes()->sole();
+        $this->signIn($adunni['owner']);
+
+        $this->assertSame([], $this->getJson('api/v1/invoices')->json('data'));
+        $this->assertSame([], $this->getJson('api/v1/approvals')->json('data'));
+        $this->assertSame([], $this->getJson('api/v1/exceptions')->json('data'));
+        $this->getJson("api/v1/invoices/{$invoice->id}")->assertNotFound();
+        $this->get("api/v1/invoices/{$invoice->id}/pdf")->assertNotFound();
+        $this->getJson("api/v1/orders/{$open->id}/invoice-preview")->assertNotFound();
+        $this->getJson("api/v1/orders/{$open->id}/reconciliation")->assertNotFound();
+        $this->postJson("api/v1/orders/{$open->id}/discounts", ['kind' => 'percent', 'value' => 100, 'reason' => 'Taken over'])->assertNotFound();
+        $this->postJson("api/v1/discounts/{$discount->id}/remove", ['reason' => 'Taken over'])->assertNotFound();
+        $this->postJson("api/v1/approvals/{$request->id}/approve")->assertNotFound();
+        $this->withHeader('Idempotency-Key', 'isolation-0002')->postJson("api/v1/orders/{$open->id}/finalise", ['displayed_total_kobo' => 3_000_000])->assertNotFound();
+
+        $this->assertSame(1, Invoice::query()->withoutGlobalScopes()->count());
+        $this->assertSame('pending', $request->refresh()->status->value);
     }
 
     public function test_business_owned_models_return_nothing_without_a_current_business(): void

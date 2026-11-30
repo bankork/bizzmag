@@ -2,6 +2,7 @@
 
 namespace App\Domain\Execution\Actions;
 
+use App\Domain\Execution\Events\VisitCancelled;
 use App\Domain\Execution\Models\Execution;
 use App\Domain\Orders\Exceptions\OrderNotOpen;
 use App\Domain\Orders\Models\ItemStatus;
@@ -70,6 +71,8 @@ final class CancelOrder
                 'cancelled_by' => $actor->id,
                 'cancel_reason' => $reason,
             ])->save();
+
+            VisitCancelled::dispatch($order->id);
 
             $this->audit->record(new AuditEntry('order.cancelled', 'order', $order->id,
                 before: ['status' => OrderStatus::Open->value],

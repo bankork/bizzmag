@@ -3,13 +3,14 @@
 namespace App\Domain\Execution\Actions;
 
 use App\Domain\Execution\Events\ContributorsChanged;
+use App\Domain\Execution\Events\WorkChanged;
 use App\Domain\Execution\Exceptions\InvalidAllocation;
 use App\Domain\Execution\Models\Execution;
 use App\Domain\Execution\Models\ExecutionStatus;
 use App\Domain\Execution\Models\JoinedVia;
+use App\Domain\Execution\Support\SubmissionWindow;
 use App\Domain\Execution\Support\WorkRecords;
 use App\Domain\Identity\Support\SalonStaff;
-use App\Domain\Orders\Exceptions\OrderNotOpen;
 use App\Domain\Shared\Audit\AuditEntry;
 use App\Domain\Shared\Audit\AuditRecorder;
 use App\Domain\Shared\Exceptions\AccessDenied;
@@ -30,6 +31,7 @@ final class EditContributors
     public function __construct(
         private readonly WorkRecords $work,
         private readonly SalonStaff $staff,
+        private readonly SubmissionWindow $window,
         private readonly AuditRecorder $audit,
     ) {}
 
@@ -47,9 +49,7 @@ final class EditContributors
                 throw AccessDenied::missing(self::SUBMITTER_ONLY);
             }
 
-            if (! $order->isOpen()) {
-                throw new OrderNotOpen;
-            }
+            $this->window->checkPeopleChange($order, $actor);
 
             if ($execution->status !== ExecutionStatus::Confirmed) {
                 throw new InvalidTransition('This record is disputed or replaced. Ask a supervisor to change it.');
@@ -84,6 +84,8 @@ final class EditContributors
             $ordered = [...array_values(array_intersect($current, $employeeIds)), ...$added];
             $this->work->resplit($execution, $ordered, $primaryId, JoinedVia::Edit);
             $execution->load('contributors');
+
+            WorkChanged::dispatch($execution->order_item_id);
 
             $this->audit->record(new AuditEntry('execution.contributors_changed', 'execution', $execution->id,
                 before: ['shares' => $before], after: ['shares' => $execution->shareMap(), 'added' => $added, 'removed' => $removed],

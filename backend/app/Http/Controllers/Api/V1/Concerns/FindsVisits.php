@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Api\V1\Concerns;
 
 use App\Domain\Execution\Models\Execution;
 use App\Domain\Orders\Models\OrderItem;
-use App\Domain\Orders\Models\OrderStatus;
 use App\Domain\Orders\Models\ServiceOrder;
 use App\Domain\Shared\Exceptions\RecordNotFound;
 use App\Http\Presenters\OrderPresenter;
@@ -16,8 +15,8 @@ use Illuminate\Http\Request;
 
 /**
  * Visits, items and records looked up inside the current business only
- * (SEC-003). Staff without order.view_all see open visits only, so a past
- * or cancelled visit answers "not found" for them.
+ * (SEC-003). Staff without order.view_all see open visits and visits billed
+ * within the late window only; anything else answers "not found".
  */
 trait FindsVisits
 {
@@ -25,7 +24,7 @@ trait FindsVisits
     {
         $order = ServiceOrder::query()->whereKey($id)->first() ?? throw new RecordNotFound;
 
-        if ($viewer !== null && ! OrderPresenter::canSeeAll($viewer) && $order->status !== OrderStatus::Open) {
+        if ($viewer !== null && ! OrderPresenter::canSeeAll($viewer) && ! OrderPresenter::staffMayOpen($order)) {
             throw new RecordNotFound;
         }
 

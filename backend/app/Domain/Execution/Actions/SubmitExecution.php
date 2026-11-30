@@ -3,6 +3,8 @@
 namespace App\Domain\Execution\Actions;
 
 use App\Domain\Execution\Events\ContributorsChanged;
+use App\Domain\Execution\Events\LateWorkRecorded;
+use App\Domain\Execution\Events\WorkChanged;
 use App\Domain\Execution\Exceptions\ExecutionExists;
 use App\Domain\Execution\Exceptions\InvalidAllocation;
 use App\Domain\Execution\Models\Execution;
@@ -12,6 +14,7 @@ use App\Domain\Execution\Support\ShareCalculator;
 use App\Domain\Execution\Support\SubmissionWindow;
 use App\Domain\Execution\Support\WorkRecords;
 use App\Domain\Identity\Support\SalonStaff;
+use App\Domain\Orders\Models\ItemStatus;
 use App\Domain\Orders\Models\OrderItem;
 use App\Domain\Shared\Audit\AuditEntry;
 use App\Domain\Shared\Audit\AuditRecorder;
@@ -56,11 +59,13 @@ final class SubmitExecution
                 throw new InvalidTransition('Only services are recorded as work. Products need no record.');
             }
 
-            if (! $item->status->acceptsWork()) {
+            $late = $this->window->check($order, $actor);
+
+            // After the bill, work on a removed or left-off service is still
+            // accepted: it never changes the invoice and shows as R7 (§14.12).
+            if (! $item->status->acceptsWork() && ! ($late && $item->status === ItemStatus::Cancelled)) {
                 throw new InvalidTransition('This service is no longer on the visit.');
             }
-
-            $late = $this->window->check($order, $actor);
             $own = $this->staff->profileFor($actor);
 
             $existing = $this->work->activeFor($item);
@@ -97,6 +102,8 @@ final class SubmitExecution
 
             $this->work->write($execution, $shares, $primaryId, JoinedVia::Submit);
 
+            WorkChanged::dispatch($item->id);
+
             $this->audit->record(new AuditEntry('execution.submitted', 'execution', $execution->id, after: [
                 'order_item_id' => $item->id,
                 'method' => $method->value,
@@ -104,6 +111,10 @@ final class SubmitExecution
                 'shares' => $shares,
                 'late' => $late,
             ], actorId: $actor->id, orderId: $order->id));
+
+            if ($late) {
+                LateWorkRecorded::dispatch($execution->id, $actor->id);
+            }
 
             $named = array_values(array_diff($employeeIds, $own === null ? [] : [$own->id]));
 

@@ -10,6 +10,7 @@ use App\Domain\Orders\Exceptions\OrderNotOpen;
 use App\Domain\Orders\Models\ItemOrigin;
 use App\Domain\Orders\Models\ItemStatus;
 use App\Domain\Orders\Models\OrderItem;
+use App\Domain\Orders\Models\OrderStatus;
 use App\Domain\Orders\Models\ServiceOrder;
 use App\Domain\Orders\Support\EloquentOrderLock;
 use App\Domain\Orders\Support\ItemSnapshot;
@@ -23,8 +24,9 @@ use Illuminate\Support\Facades\DB;
  * 003). It is added at the catalogue price, waits for approval and is not
  * billable until approved. Approvers are notified.
  *
- * Requests on a finalised visit within the late window arrive with
- * amendments in P4 (FR-ADD-011).
+ * On a billed visit a request is still accepted within the late window
+ * (or by someone with execution.submit_late). It shows as R7, and
+ * approving it needs an amendment, which arrives in P5 (FR-ADD-011).
  */
 final class RequestAdditional
 {
@@ -38,9 +40,7 @@ final class RequestAdditional
         return DB::transaction(function () use ($actor, $order, $catalogueItemId, $quantity, $note): OrderItem {
             $order = $this->orders->lock($order->id);
 
-            if (! $order->isOpen()) {
-                throw new OrderNotOpen;
-            }
+            $late = $this->checkWindow($order, $actor);
 
             $catalogueItem = CatalogueItem::query()->whereKey($catalogueItemId)->first() ?? throw new ItemNotOrderable;
 
@@ -58,11 +58,32 @@ final class RequestAdditional
                 'quantity' => $item->quantity,
                 'unit_price_kobo' => $item->unit_price_kobo,
                 'note' => $note,
+                'late' => $late,
             ], actorId: $actor->id, orderId: $order->id));
 
             AdditionalServiceRequested::dispatch($item->id, $actor->id);
 
             return $item;
         });
+    }
+
+    /**
+     * @return bool Whether the visit is already billed.
+     */
+    private function checkWindow(ServiceOrder $order, User $actor): bool
+    {
+        if ($order->isOpen()) {
+            return false;
+        }
+
+        $withinWindow = $order->status === OrderStatus::Finalised
+            && $order->late_window_ends_at !== null
+            && now()->lessThanOrEqualTo($order->late_window_ends_at);
+
+        if ($order->status !== OrderStatus::Finalised || (! $withinWindow && ! $actor->checkPermissionTo('execution.submit_late'))) {
+            throw new OrderNotOpen;
+        }
+
+        return true;
     }
 }

@@ -5,11 +5,13 @@ namespace Tests\Feature\Api\V1\Orders;
 use App\Domain\Business\Models\Business;
 use App\Domain\Customers\Models\Customer;
 use App\Domain\Identity\Models\Role;
+use App\Domain\Orders\Models\OrderItem;
+use App\Domain\Orders\Models\ServiceOrder;
 use App\Domain\Shared\Tenancy\CurrentBusiness;
 use App\Models\User;
 use Illuminate\Testing\TestResponse;
 use Tests\Feature\Api\V1\ApiTestCase;
-use Tests\Support\BuildsVisits;
+use Tests\Support\BuildsBills;
 
 /**
  * Employees never receive prices, customer contact details or bill data
@@ -17,7 +19,7 @@ use Tests\Support\BuildsVisits;
  */
 class EmployeeOrderViewTest extends ApiTestCase
 {
-    use BuildsVisits;
+    use BuildsBills;
 
     private const FORBIDDEN_KEY = '/kobo|price|phone|email|subtotal|invoice|customer_id|taxable/i';
 
@@ -80,6 +82,19 @@ class EmployeeOrderViewTest extends ApiTestCase
         $this->as($salon['ada'])->getJson("api/v1/orders/{$order->id}")->assertNotFound();
         $this->as($salon['ada'])->getJson('api/v1/orders?filter[status]=cancelled')->assertOk()->assertJsonCount(0, 'data');
         $this->as($salon['cashier'])->getJson("api/v1/orders/{$order->id}")->assertOk();
+    }
+
+    public function test_a_visit_billed_within_the_late_window_still_carries_no_bill_data_for_an_employee(): void
+    {
+        $salon = $this->salonWithStaff();
+        [$orderId, $washId] = $this->visitWithWork($salon);
+        $this->record($salon['bisi'], OrderItem::query()->withoutGlobalScopes()->findOrFail($washId));
+        $this->finalise($salon['cashier'], ServiceOrder::query()->withoutGlobalScopes()->findOrFail($orderId));
+
+        $this->assertNoRestrictedKeys($this->as($salon['ada'])->getJson("api/v1/orders/{$orderId}"));
+        $this->assertNoRestrictedKeys($this->as($salon['ada'])->getJson('api/v1/orders?filter[status]=recently_billed'));
+        $this->as($salon['ada'])->getJson("api/v1/orders/{$orderId}/invoice-preview")->assertForbidden();
+        $this->as($salon['ada'])->getJson('api/v1/invoices')->assertForbidden();
     }
 
     public function test_assigned_services_are_marked_for_the_employee(): void

@@ -2,6 +2,7 @@
 
 namespace App\Domain\Execution\Actions;
 
+use App\Domain\Execution\Events\WorkChanged;
 use App\Domain\Execution\Models\Execution;
 use App\Domain\Execution\Models\ExecutionStatus;
 use App\Domain\Execution\Models\JoinedVia;
@@ -40,7 +41,7 @@ final class JoinExecution
                 throw new InvalidTransition('This record is disputed or replaced, so it cannot be joined. Ask a supervisor.');
             }
 
-            $this->window->check($order, $actor);
+            $this->window->checkPeopleChange($order, $actor);
             $own = $this->staff->profileFor($actor) ?? throw new StaffNotEligible('You are not set up to be credited for salon work.');
 
             if (in_array($own->id, $execution->contributorIds(), true)) {
@@ -50,6 +51,8 @@ final class JoinExecution
             $before = $execution->shareMap();
             $this->work->resplit($execution, [...$execution->contributorIds(), $own->id], $execution->primaryEmployeeId(), JoinedVia::Join);
             $execution->load('contributors');
+
+            WorkChanged::dispatch($execution->order_item_id);
 
             $this->audit->record(new AuditEntry('execution.joined', 'execution', $execution->id,
                 before: ['shares' => $before], after: ['shares' => $execution->shareMap(), 'employee_id' => $own->id],

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1\Orders;
 
+use App\Domain\Business\Models\Business;
 use App\Domain\Execution\Actions\CancelOrder;
 use App\Domain\Orders\Actions\AddItem;
 use App\Domain\Orders\Actions\AssociateCustomer;
@@ -9,6 +10,8 @@ use App\Domain\Orders\Actions\CreateOrder;
 use App\Domain\Orders\Actions\RequestAdditional;
 use App\Domain\Orders\Models\OrderStatus;
 use App\Domain\Orders\Models\ServiceOrder;
+use App\Domain\Shared\Tenancy\CurrentBusiness;
+use App\Domain\Shared\Time\BusinessDay;
 use App\Http\Controllers\Api\V1\Concerns\FindsVisits;
 use App\Http\Controllers\Controller;
 use App\Http\Presenters\OrderPresenter;
@@ -32,20 +35,31 @@ class OrderController extends Controller
 
     public const PER_PAGE = 50;
 
+    /** Visits billed on the current business day (the desk's Billed today tab). */
+    public const BILLED_TODAY = 'billed_today';
+
+    /** Visits billed within the late window, which staff may still record work on. */
+    public const RECENTLY_BILLED = 'recently_billed';
+
     public function index(Request $request): JsonResponse
     {
         $filters = $request->validate([
-            'filter.status' => ['nullable', Rule::in([...array_column(OrderStatus::cases(), 'value'), 'all'])],
+            'filter.status' => ['nullable', Rule::in([...array_column(OrderStatus::cases(), 'value'), 'all', self::BILLED_TODAY, self::RECENTLY_BILLED])],
             'filter.q' => ['nullable', 'string', 'max:100'],
             'page' => ['nullable', 'integer', 'min:1'],
         ]);
 
         $viewer = $this->viewer($request);
-        $status = OrderPresenter::canSeeAll($viewer) ? ($filters['filter']['status'] ?? OrderStatus::Open->value) : OrderStatus::Open->value;
+        $requested = $filters['filter']['status'] ?? OrderStatus::Open->value;
+        $status = OrderPresenter::canSeeAll($viewer) || $requested === self::RECENTLY_BILLED ? $requested : OrderStatus::Open->value;
         $search = trim((string) ($filters['filter']['q'] ?? ''));
 
         $orders = ServiceOrder::query()
-            ->when($status !== 'all', fn (Builder $query) => $query->where('status', $status))
+            ->when(in_array($status, array_column(OrderStatus::cases(), 'value'), true), fn (Builder $query) => $query->where('status', $status))
+            ->when($status === self::BILLED_TODAY, fn (Builder $query) => $query->where('status', OrderStatus::Finalised)
+                ->where('finalised_business_day', $this->today()))
+            ->when($status === self::RECENTLY_BILLED, fn (Builder $query) => $query->where('status', OrderStatus::Finalised)
+                ->where('late_window_ends_at', '>=', now()))
             ->when($search !== '', function (Builder $query) use ($search): void {
                 $like = '%'.addcslashes($search, '%_\\').'%';
                 $query->where(fn (Builder $match) => $match->where('reference', 'like', $like)
@@ -53,12 +67,12 @@ class OrderController extends Controller
                     ->orWhereHas('customer', fn (Builder $customer) => $customer->where('name', 'like', $like)));
             })
             ->when($status === OrderStatus::Open->value, fn (Builder $query) => $query->orderBy('opened_at')->orderBy('id'),
-                fn (Builder $query) => $query->orderByDesc('opened_at')->orderByDesc('id'))
+                fn (Builder $query) => $query->orderByDesc('finalised_at')->orderByDesc('opened_at')->orderByDesc('id'))
             ->paginate(self::PER_PAGE, page: (int) ($filters['page'] ?? 1));
 
         $collection = $orders->getCollection();
         $executions = OrderPresenter::load($collection);
-        $presenter = OrderPresenter::for($viewer);
+        $presenter = OrderPresenter::for($viewer)->withInvoices($collection);
 
         return ApiResponse::success(
             $collection->map(fn (ServiceOrder $order) => $presenter->order($order, $executions))->values()->all(),
@@ -116,5 +130,12 @@ class OrderController extends Controller
         $cancel($this->viewer($request), $this->findOrder($order), $request->reason());
 
         return $this->orderResponse($request, $order);
+    }
+
+    private function today(): string
+    {
+        $business = Business::query()->findOrFail(app(CurrentBusiness::class)->require());
+
+        return (string) BusinessDay::fromInstant(now(), $business->timezone);
     }
 }

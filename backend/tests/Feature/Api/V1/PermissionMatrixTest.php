@@ -67,6 +67,11 @@ class PermissionMatrixTest extends ApiTestCase
             '{order}' => (string) $records['order']->id,
             '{orderItem}' => (string) $records['orderItem']->id,
             '{execution}' => (string) $records['execution']->id,
+            // Not created here: the route permission is checked before the
+            // record is looked up, so a missing one still proves the gate.
+            '{discount}' => '999999',
+            '{approvalRequest}' => '999999',
+            '{invoice}' => '999999',
         ]);
         $furtherChecks = in_array($name, EndpointCatalogue::FURTHER_CHECKS, true);
         $ownerOnly = in_array($name, EndpointCatalogue::OWNER_ONLY, true);

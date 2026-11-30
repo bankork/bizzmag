@@ -1,0 +1,79 @@
+<?php
+
+namespace App\Http\Controllers\Api\V1\Billing;
+
+use App\Domain\Billing\Models\Invoice;
+use App\Domain\Documents\Actions\RenderInvoicePdf;
+use App\Domain\Shared\Exceptions\RecordNotFound;
+use App\Http\Controllers\Controller;
+use App\Http\Presenters\BillPresenter;
+use App\Http\Responses\ApiResponse;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+
+/**
+ * Issued invoices (FR-INV-006 to 010): the list with search, one invoice
+ * with its revisions, and the A4 PDF. Read-only: there is no route that
+ * changes an invoice or its lines (FR-INV-012).
+ */
+class InvoiceController extends Controller
+{
+    public const PER_PAGE = 50;
+
+    public function index(Request $request, BillPresenter $bills): JsonResponse
+    {
+        $filters = $request->validate([
+            'filter.q' => ['nullable', 'string', 'max:100'],
+            'filter.from' => ['nullable', 'date_format:Y-m-d'],
+            'filter.to' => ['nullable', 'date_format:Y-m-d'],
+            'page' => ['nullable', 'integer', 'min:1'],
+        ]);
+        $search = trim((string) ($filters['filter']['q'] ?? ''));
+        $from = $filters['filter']['from'] ?? null;
+        $to = $filters['filter']['to'] ?? null;
+
+        $invoices = Invoice::query()
+            ->with(['order.customer', 'currentRevision'])
+            ->when($search !== '', function (Builder $query) use ($search): void {
+                $like = '%'.addcslashes($search, '%_\\').'%';
+                $query->where(fn (Builder $match) => $match->where('number', 'like', $like)
+                    ->orWhereHas('order', fn (Builder $order) => $order->where('reference', 'like', $like)
+                        ->orWhere('guest_name', 'like', $like)
+                        ->orWhereHas('customer', fn (Builder $customer) => $customer->where('name', 'like', $like))));
+            })
+            ->when($from !== null || $to !== null, fn (Builder $query) => $query->whereHas('revisions', fn (Builder $revision) => $revision
+                ->where('revision_no', 1)
+                ->when($from !== null, fn (Builder $day) => $day->where('business_day', '>=', $from))
+                ->when($to !== null, fn (Builder $day) => $day->where('business_day', '<=', $to))))
+            ->orderByDesc('id')
+            ->paginate(self::PER_PAGE, page: (int) ($filters['page'] ?? 1));
+
+        return ApiResponse::success(
+            $invoices->getCollection()->map(fn (Invoice $invoice) => $bills->summary($invoice, $invoice->currentRevision))->values()->all(),
+            ['pagination' => ['page' => $invoices->currentPage(), 'per_page' => $invoices->perPage(), 'total' => $invoices->total(), 'last_page' => $invoices->lastPage()]],
+        );
+    }
+
+    public function show(int $invoice, BillPresenter $bills): JsonResponse
+    {
+        return ApiResponse::success($bills->invoice($this->find($invoice)));
+    }
+
+    public function pdf(int $invoice, RenderInvoicePdf $render): Response
+    {
+        $found = $this->find($invoice);
+
+        return response($render($found), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="'.preg_replace('/[^A-Za-z0-9\-_.]/', '-', $found->number).'.pdf"',
+            'Cache-Control' => 'private, no-store',
+        ]);
+    }
+
+    private function find(int $id): Invoice
+    {
+        return Invoice::query()->whereKey($id)->first() ?? throw new RecordNotFound;
+    }
+}

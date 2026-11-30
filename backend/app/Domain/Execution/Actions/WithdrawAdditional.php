@@ -8,6 +8,7 @@ use App\Domain\Orders\Exceptions\AlreadyDecided;
 use App\Domain\Orders\Exceptions\OrderNotOpen;
 use App\Domain\Orders\Models\ItemStatus;
 use App\Domain\Orders\Models\OrderItem;
+use App\Domain\Orders\Models\OrderStatus;
 use App\Domain\Shared\Audit\AuditEntry;
 use App\Domain\Shared\Audit\AuditRecorder;
 use App\Domain\Shared\Exceptions\AccessDenied;
@@ -40,7 +41,7 @@ final class WithdrawAdditional
                 throw new AlreadyDecided;
             }
 
-            if (! $order->isOpen()) {
+            if ($order->status === OrderStatus::Cancelled) {
                 throw new OrderNotOpen;
             }
 

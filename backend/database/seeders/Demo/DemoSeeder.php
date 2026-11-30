@@ -4,6 +4,7 @@ namespace Database\Seeders\Demo;
 
 use App\Domain\Business\Actions\InstallBusiness;
 use App\Domain\Business\Models\Business;
+use App\Domain\Business\Models\TaxSetting;
 use App\Domain\Catalogue\Models\CatalogueCategory;
 use App\Domain\Catalogue\Models\CatalogueItem;
 use App\Domain\Catalogue\Models\ItemType;
@@ -84,6 +85,7 @@ class DemoSeeder extends Seeder
         private readonly SubmitExecution $submit,
         private readonly RequestAdditional $requestAdditional,
         private readonly DisputeExecution $dispute,
+        private readonly DemoHistory $history,
     ) {}
 
     public function run(): void
@@ -112,8 +114,29 @@ class DemoSeeder extends Seeder
             $this->seedStaff($business, $staff, $salon['demo_password']);
             $this->seedCatalogue();
             $this->seedCustomers();
+            $this->seedTax((bool) config('demo.vat', false));
+            $this->billed = $this->history->seed($business);
             $this->seedTodaysVisits($business);
         });
+    }
+
+    /**
+     * Visits billed by the history step on this run (0 when it already existed).
+     */
+    public int $billed = 0;
+
+    /**
+     * Tax ships switched off (FR-TAX-001). With --vat the demo history is
+     * billed with VAT at 7.5% exclusive instead.
+     */
+    private function seedTax(bool $vat): void
+    {
+        if (! $vat) {
+            return;
+        }
+
+        $setting = TaxSetting::query()->firstOrFail();
+        $setting->fill(['enabled' => true, 'name' => 'VAT', 'rate_bp' => 750, 'mode' => 'exclusive', 'version' => $setting->version + 1])->save();
     }
 
     /**
