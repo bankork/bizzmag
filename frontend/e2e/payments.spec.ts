@@ -1,5 +1,5 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
-import { API, signInAndWait } from "./support";
+import { API, closePeople, personOnOwnDevice, signInAndWait } from "./support";
 
 /**
  * Phase 5 journeys (milestone M5): the complete chain from visit to
@@ -9,12 +9,10 @@ import { API, signInAndWait } from "./support";
 const BROWSER_HEADERS = { Accept: "application/json", Origin: "http://127.0.0.1:3100", Referer: "http://127.0.0.1:3100/" };
 
 async function person(browser: Browser, identifier: string, phone = false): Promise<Page> {
-  const context = await browser.newContext(phone ? { viewport: { width: 412, height: 915 }, isMobile: true, hasTouch: true } : {});
-  const page = await context.newPage();
-  await signInAndWait(page, identifier);
-
-  return page;
+  return personOnOwnDevice(browser, identifier, phone);
 }
+
+test.afterEach(closePeople);
 
 /** The owner tests leave VAT as they like; these journeys use prices without tax. */
 test.beforeAll(async ({ browser }) => {
@@ -27,7 +25,7 @@ test.beforeAll(async ({ browser }) => {
     expect((await owner.request.patch(`${API}/settings/tax`, { headers, data: { version: tax.version, enabled: false, name: tax.name, rate_bp: tax.rate_bp, mode: tax.mode } })).ok()).toBe(true);
   }
 
-  await owner.context().close();
+  await closePeople();
 });
 
 async function openGuestVisit(desk: Page, guest: string, services: string[]): Promise<string> {

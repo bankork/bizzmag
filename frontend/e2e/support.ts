@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Browser, type BrowserContext, type Page } from "@playwright/test";
 
 /** Every demo account uses this password (docs/demo-data.md). */
 export const DEMO_PASSWORD = "Adunni@2026";
@@ -16,6 +16,26 @@ export async function signIn(page: Page, identifier: string, password = DEMO_PAS
 export async function signInAndWait(page: Page, identifier: string, password = DEMO_PASSWORD) {
   await signIn(page, identifier, password);
   await expect(page).not.toHaveURL(/\/login\//);
+}
+
+const people: BrowserContext[] = [];
+
+/**
+ * Someone else on their own device: a separate browser context and session.
+ * Call closePeople() after each test: an open screen keeps polling the API,
+ * and contexts left from earlier tests slow every later one down.
+ */
+export async function personOnOwnDevice(browser: Browser, identifier: string, phone = false): Promise<Page> {
+  const context = await browser.newContext(phone ? { viewport: { width: 412, height: 915 }, isMobile: true, hasTouch: true } : {});
+  people.push(context);
+  const page = await context.newPage();
+  await signInAndWait(page, identifier);
+
+  return page;
+}
+
+export async function closePeople() {
+  await Promise.all(people.splice(0).map((context) => context.close()));
 }
 
 export async function signOut(page: Page) {

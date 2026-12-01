@@ -1,16 +1,13 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
-import { API, signInAndWait } from "./support";
+import { API, closePeople, personOnOwnDevice, signInAndWait } from "./support";
 
 const BROWSER_HEADERS = { Accept: "application/json", Origin: "http://127.0.0.1:3100", Referer: "http://127.0.0.1:3100/" };
 
-/** Each person on their own device: a separate browser context and session. */
 async function person(browser: Browser, identifier: string, phone = false): Promise<Page> {
-  const context = await browser.newContext(phone ? { viewport: { width: 412, height: 915 }, isMobile: true, hasTouch: true } : {});
-  const page = await context.newPage();
-  await signInAndWait(page, identifier);
-
-  return page;
+  return personOnOwnDevice(browser, identifier, phone);
 }
+
+test.afterEach(closePeople);
 
 async function openGuestVisit(desk: Page, guest: string, services: string[]): Promise<string> {
   await desk.goto("/desk/visits/new/");
