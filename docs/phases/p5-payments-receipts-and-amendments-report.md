@@ -3,7 +3,7 @@
 **Date:** 2026-11-30
 **Plan:** [p5-payments-receipts-and-amendments-plan.md](p5-payments-receipts-and-amendments-plan.md) v1.0 (approved with the recommended defaults: A4 receipts only; a discount inside a bill correction stays within the corrector's own cap; refunds by cash, transfer or POS; pilot guests with a first name only; only the Owner confirms transfers)
 **Branch:** `development`
-**Status:** Complete locally. Waiting for your review, the receipt template approval, your push, the GitHub Actions results, and your approval before P6.
+**Status:** Approved by the product owner on 2026-12-01, with the receipt template (commits 4350c65, 55633c8, f6c0a46). The browser-test fix that followed (closing each person's browser session after every test) is a separate test commit.
 
 ---
 
