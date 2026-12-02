@@ -60,7 +60,7 @@ final class IssueRefund
         }
 
         $businessDay = $this->clock->today($order->business_id);
-        $this->closings->ensureOpen($actor, $businessDay);
+        $this->closings->ensureOpen($actor, $order->business_id, $businessDay);
 
         $netPaid = $this->balances->netPaid($order->id);
 

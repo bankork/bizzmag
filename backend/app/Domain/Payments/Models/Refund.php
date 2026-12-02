@@ -2,6 +2,7 @@
 
 namespace App\Domain\Payments\Models;
 
+use App\Domain\Orders\Models\ServiceOrder;
 use App\Domain\Shared\Persistence\AppendOnly;
 use App\Domain\Shared\Tenancy\BelongsToBusiness;
 use App\Models\User;
@@ -25,6 +26,7 @@ use Illuminate\Support\Carbon;
  * @property string $business_day
  * @property Carbon $created_at
  * @property-read User $creator
+ * @property-read ServiceOrder $order
  */
 class Refund extends Model
 {
@@ -49,5 +51,13 @@ class Refund extends Model
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    /**
+     * @return BelongsTo<ServiceOrder, $this>
+     */
+    public function order(): BelongsTo
+    {
+        return $this->belongsTo(ServiceOrder::class, 'service_order_id');
     }
 }

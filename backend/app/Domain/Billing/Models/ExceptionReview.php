@@ -34,7 +34,25 @@ class ExceptionReview extends Model
 
     public const LATE_REQUEST = 'late_request';
 
-    public const SUBJECTS = [self::FINALISATION_EXCEPTION, self::PRICE_OVERRIDE, self::LATE_WORK, self::LATE_REQUEST];
+    public const REVERSAL = 'reversal';
+
+    public const REFUND = 'refund';
+
+    public const ITEM_CANCELLATION = 'item_cancellation';
+
+    public const DISCOUNT_APPROVAL = 'discount_approval';
+
+    public const CLOSING_DISCREPANCY = 'closing_discrepancy';
+
+    public const REJECTED_TRANSFER = 'rejected_transfer';
+
+    /**
+     * The P4 exceptions, then the kinds the P6 Needs attention list adds (FR-DASH-011 to 013).
+     */
+    public const SUBJECTS = [
+        self::FINALISATION_EXCEPTION, self::PRICE_OVERRIDE, self::LATE_WORK, self::LATE_REQUEST,
+        self::REVERSAL, self::REFUND, self::ITEM_CANCELLATION, self::DISCOUNT_APPROVAL, self::CLOSING_DISCREPANCY, self::REJECTED_TRANSFER,
+    ];
 
     protected $fillable = ['business_id', 'subject_type', 'subject_id', 'reviewed_by', 'note'];
 

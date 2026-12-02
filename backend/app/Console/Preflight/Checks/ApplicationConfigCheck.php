@@ -6,7 +6,8 @@ use App\Console\Preflight\CheckResult;
 use App\Console\Preflight\PreflightCheck;
 
 /**
- * Application key, environment safety, timezone and HTTPS.
+ * Application key, environment safety, timezone, HTTPS (the API also sends
+ * HSTS when APP_URL is https) and, in production, log rotation (P6 H4).
  */
 final class ApplicationConfigCheck implements PreflightCheck
 {
@@ -19,6 +20,7 @@ final class ApplicationConfigCheck implements PreflightCheck
             $this->environment($production),
             $this->timezone(),
             $this->https($production),
+            $this->logs($production),
         ];
     }
 
@@ -62,5 +64,27 @@ final class ApplicationConfigCheck implements PreflightCheck
         return $production
             ? CheckResult::fail('HTTPS', 'APP_URL does not use https.', 'Enable SSL (cPanel: AutoSSL, VPS: certbot) and set APP_URL=https://api.your-domain.')
             : CheckResult::warn('HTTPS', 'APP_URL does not use https (acceptable on a development machine).');
+    }
+
+    /**
+     * Production logs rotate daily, are kept for a limited time and leave
+     * out debug detail, so a busy month cannot fill a shared host's disk.
+     */
+    private function logs(bool $production): CheckResult
+    {
+        $default = (string) config('logging.default');
+        $channels = $default === 'stack' ? (array) config('logging.channels.stack.channels') : [$default];
+        $days = (int) config('logging.channels.daily.max_files');
+        $level = (string) config('logging.channels.daily.level');
+
+        if (! $production) {
+            return CheckResult::pass('Logs', 'Any log settings are fine on a development machine');
+        }
+
+        if (! in_array('daily', $channels, true) || $days < 1 || $days > 30 || $level === 'debug') {
+            return CheckResult::warn('Logs', 'Logs are not rotated daily with a limit, or record debug detail.', 'Set LOG_STACK=daily, LOG_DAILY_DAYS=14 and LOG_LEVEL=warning, then run php artisan config:cache.');
+        }
+
+        return CheckResult::pass('Logs', "Daily, kept {$days} days, level {$level}");
     }
 }

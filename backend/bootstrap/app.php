@@ -9,6 +9,7 @@ use App\Http\Middleware\RequireIdempotencyKey;
 use App\Http\Middleware\RequireOwner;
 use App\Http\Middleware\RequirePasswordChange;
 use App\Http\Middleware\RequirePermission;
+use App\Http\Middleware\SecurityHeaders;
 use App\Http\Responses\ApiExceptionRenderer;
 use App\Http\Support\DeniedAttemptRecorder;
 use Illuminate\Foundation\Application;
@@ -25,6 +26,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->prepend(AssignRequestId::class);
+        $middleware->append(SecurityHeaders::class);
 
         // Sanctum SPA cookie sessions for the web app (SEC-023).
         $middleware->statefulApi();

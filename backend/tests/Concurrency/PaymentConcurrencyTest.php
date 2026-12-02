@@ -2,6 +2,8 @@
 
 namespace Tests\Concurrency;
 
+use App\Domain\Closing\Models\CashierClosing;
+use App\Domain\Closing\Models\CashierClosingLine;
 use App\Domain\Identity\Permissions\SystemRole;
 use App\Domain\Payments\Models\Payment;
 use App\Domain\Payments\Models\PaymentReversal;
@@ -81,5 +83,27 @@ class PaymentConcurrencyTest extends ConcurrencyTestCase
         $balance = app(CurrentBusiness::class)->within($salon['business']->id, fn () => app(Balances::class)->of($order->refresh()));
         $this->assertLessThanOrEqual($balance->totalKobo, $balance->netPaidKobo);
         $this->assertSame(2_000_000 + ($outputs[0] === 'done:pay' ? 1_000_000 : 0), $balance->netPaidKobo);
+    }
+
+    public function test_a_payment_racing_the_end_of_day_is_either_counted_in_the_frozen_figures_or_refused(): void
+    {
+        $salon = $this->salonWithStaff();
+        [$first] = $this->thirtyThousandVisit($salon);
+        $this->pay($salon['cashier'], $first, 1_000_000);
+        $closing = CashierClosing::query()->withoutGlobalScopes()->where('user_id', $salon['cashier']->id)->firstOrFail();
+        $order = $this->openVisit($salon['business'], $salon['cashier'], [['catalogue_item_id' => $this->firstItem($first)->catalogue_item_id]], ['guest_name' => 'Yemi']);
+
+        $outputs = $this->runWorkersTogether('money.php', [
+            [(string) $salon['business']->id, (string) $order->id, (string) $salon['cashier']->id, 'pay', '500000'],
+            [(string) $salon['business']->id, (string) $order->id, (string) $salon['cashier']->id, 'submit', (string) $closing->id, (string) $closing->version, '1500000'],
+        ]);
+
+        sort($outputs);
+        $this->assertContains($outputs, [['done:pay', 'done:submit'], ['done:submit', 'refused:CLOSING_SUBMITTED']]);
+
+        $paidToday = (int) Payment::query()->withoutGlobalScopes()->where('recorded_by', $salon['cashier']->id)->sum('amount_kobo');
+        $frozen = CashierClosingLine::query()->where('cashier_closing_id', $closing->id)->where('method', 'cash')->firstOrFail();
+        $this->assertSame($paidToday, $frozen->expected_kobo);
+        $this->assertSame(1_500_000 - $paidToday, $frozen->discrepancy_kobo);
     }
 }

@@ -31,7 +31,28 @@ final class ExceptionsQuery
      */
     public function list(?bool $reviewed = null): array
     {
-        $rows = [...$this->lateWork(), ...$this->lateRequests(), ...$this->priceChanges(), ...$this->finalisedWithException()];
+        return self::reviewed($this->rows(), $reviewed);
+    }
+
+    /**
+     * The rows before reviews are attached, for lists that add kinds of their own.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function rows(): array
+    {
+        return [...$this->lateWork(), ...$this->lateRequests(), ...$this->priceChanges(), ...$this->finalisedWithException()];
+    }
+
+    /**
+     * Attaches each row's review, keeps reviewed or not reviewed ones when asked,
+     * and orders high priority first, then newest.
+     *
+     * @param  list<array<string, mixed>>  $rows
+     * @return list<array<string, mixed>>
+     */
+    public static function reviewed(array $rows, ?bool $reviewed): array
+    {
         $reviews = ExceptionReview::query()->with('reviewer')->get()->keyBy(fn (ExceptionReview $review) => $review->subject_type.':'.$review->subject_id);
 
         $rows = array_map(function (array $row) use ($reviews): array {

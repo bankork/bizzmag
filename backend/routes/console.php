@@ -37,6 +37,17 @@ Schedule::command('model:prune', ['--model' => [InAppNotification::class]])
     ->daily()
     ->name('prune-notifications');
 
+// Each morning: end-of-day closings still in Draft from earlier days (P6, plan Q3).
+Schedule::command('app:remind-closings')->dailyAt('08:00')->timezone(config('bizzmag.scheduler.timezone'))->name('remind-closings');
+
+// Nightly backups (P6 hardening): clean old ones, back up, and check each
+// morning that last night's backup exists and is fresh (alerts by email).
+if (config('bizzmag.backups.enabled')) {
+    Schedule::command('backup:clean')->dailyAt('01:30')->timezone(config('bizzmag.scheduler.timezone'))->name('backup-clean');
+    Schedule::command('backup:run')->dailyAt('02:00')->timezone(config('bizzmag.scheduler.timezone'))->name('backup-run');
+    Schedule::command('backup:monitor')->dailyAt('09:00')->timezone(config('bizzmag.scheduler.timezone'))->name('backup-monitor');
+}
+
 if (filled(config('bizzmag.scheduler.heartbeat_url'))) {
     Schedule::call(function (): void {
         Http::timeout(5)->get(config('bizzmag.scheduler.heartbeat_url'));

@@ -62,7 +62,7 @@ final class RecordPayment
             }
 
             $businessDay = $this->clock->today($order->business_id);
-            $this->closings->ensureOpen($actor, $businessDay);
+            $this->closings->ensureOpen($actor, $order->business_id, $businessDay);
 
             $balance = $this->balances->of($order);
 

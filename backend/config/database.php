@@ -62,6 +62,16 @@ return [
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
             ]) : [],
+            // Nightly backups (config/backup.php): mysqldump in one consistent
+            // transaction. DB_DUMP_BINARY_PATH is the folder holding mysqldump
+            // when it is not on the PATH. --no-tablespaces: a hosting database
+            // user has no PROCESS privilege, which mysqldump 8 needs otherwise.
+            'dump' => [
+                'dump_binary_path' => env('DB_DUMP_BINARY_PATH', ''),
+                'use_single_transaction' => true,
+                'timeout' => 600,
+                'add_extra_option' => env('DB_DUMP_EXTRA_OPTIONS', '--routines --triggers --no-tablespaces'),
+            ],
         ],
 
         'mariadb' => [

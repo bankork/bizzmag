@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Api\V1\Billing;
 
 use App\Domain\Billing\Actions\ReviewException;
-use App\Domain\Billing\Queries\ExceptionsQuery;
+use App\Domain\Reporting\Queries\Attention;
 use App\Domain\Shared\Exceptions\RecordNotFound;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\V1\Billing\ReviewExceptionRequest;
@@ -14,11 +14,14 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 /**
- * The exceptions list (R7, R8, R9) and its review flag (DR-011).
+ * Needs attention (FR-DASH-011 to 013, FR-DASH-016): the P4 exceptions (R7,
+ * R8, R9) and the P6 kinds (approved over-limit discounts, removed items,
+ * reversals, refunds, closing shortfalls, rejected transfers), with the
+ * review flag (DR-011).
  */
 class ExceptionController extends Controller
 {
-    public function index(Request $request, ExceptionsQuery $query): JsonResponse
+    public function index(Request $request, Attention $query): JsonResponse
     {
         $filters = $request->validate(['filter.reviewed' => ['nullable', Rule::in(['yes', 'no'])]]);
         $reviewed = match ($filters['filter']['reviewed'] ?? null) {
@@ -30,7 +33,7 @@ class ExceptionController extends Controller
         return ApiResponse::success($query->list($reviewed));
     }
 
-    public function review(ReviewExceptionRequest $request, ExceptionsQuery $query, ReviewException $review): JsonResponse
+    public function review(ReviewExceptionRequest $request, Attention $query, ReviewException $review): JsonResponse
     {
         $type = (string) $request->validated('subject_type');
         $id = (int) $request->validated('subject_id');

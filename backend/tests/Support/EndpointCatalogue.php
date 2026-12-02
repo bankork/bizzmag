@@ -135,6 +135,29 @@ final class EndpointCatalogue
         'documents.email' => ['POST', 'documents/email', 'document.share'],
         'orders.timeline' => ['GET', 'orders/{order}/timeline', 'order.view_all'],
 
+        'closings.mine' => ['GET', 'closings/mine', 'closing.submit'],
+        'closings.pos-total' => ['GET', 'closings/pos-total', 'closing.approve'],
+        'closings.index' => ['GET', 'closings', 'closing.approve'],
+        'closings.show' => ['GET', 'closings/{closing}', 'closing.submit|closing.approve'],
+        'closings.save' => ['PATCH', 'closings/{closing}', 'closing.submit'],
+        'closings.submit' => ['POST', 'closings/{closing}/submit', 'closing.submit'],
+        'closings.approve' => ['POST', 'closings/{closing}/approve', 'closing.approve'],
+        'closings.return' => ['POST', 'closings/{closing}/return', 'closing.approve'],
+        'closings.reopen' => ['POST', 'closings/{closing}/reopen', 'closing.reopen'],
+
+        'dashboard.show' => ['GET', 'dashboard', 'dashboard.view'],
+        'reports.show' => ['GET', 'reports/{report}', 'report.financial'],
+        'audit.index' => ['GET', 'audit', 'audit.view'],
+        'audit.actions' => ['GET', 'audit/actions', 'audit.view'],
+
+        'imports.template' => ['GET', 'imports/templates/{type}', 'import.run'],
+        'imports.index' => ['GET', 'imports', 'import.run'],
+        'imports.store' => ['POST', 'imports', 'import.run'],
+        'imports.show' => ['GET', 'imports/{import}', 'import.run'],
+        'imports.rows' => ['GET', 'imports/{import}/rows', 'import.run'],
+        'imports.commit' => ['POST', 'imports/{import}/commit', 'import.run'],
+        'imports.discard' => ['POST', 'imports/{import}/discard', 'import.run'],
+
         'notifications.index' => ['GET', 'notifications', self::SIGNED_IN],
         'notifications.read' => ['POST', 'notifications/read', self::SIGNED_IN],
     ];
@@ -155,7 +178,10 @@ final class EndpointCatalogue
      *
      * @var list<string>
      */
-    public const OWNER_ONLY = ['customers.anonymise'];
+    public const OWNER_ONLY = [
+        'customers.anonymise', 'closings.reopen',
+        'imports.template', 'imports.index', 'imports.store', 'imports.show', 'imports.rows', 'imports.commit', 'imports.discard',
+    ];
 
     /**
      * @return array<string, array{0: string, 1: string, 2: string}>

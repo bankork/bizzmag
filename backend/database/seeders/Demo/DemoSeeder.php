@@ -86,6 +86,7 @@ class DemoSeeder extends Seeder
         private readonly RequestAdditional $requestAdditional,
         private readonly DisputeExecution $dispute,
         private readonly DemoHistory $history,
+        private readonly DemoClosings $closings,
     ) {}
 
     public function run(): void
@@ -117,6 +118,7 @@ class DemoSeeder extends Seeder
             $this->seedTax((bool) config('demo.vat', false));
             $this->billed = $this->history->seed($business);
             $this->seedTodaysVisits($business);
+            $this->closings->seed($business->timezone);
         });
     }
 

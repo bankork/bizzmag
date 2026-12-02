@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Console\Preflight\CheckResult;
 use App\Console\Preflight\Checks\ApplicationConfigCheck;
+use App\Console\Preflight\Checks\BackupCheck;
 use App\Console\Preflight\Checks\DatabaseCheck;
 use App\Console\Preflight\Checks\DomainConsistencyCheck;
 use App\Console\Preflight\Checks\FilesystemCheck;
@@ -40,6 +41,7 @@ class PreflightCommand extends Command
         DomainConsistencyCheck::class,
         InstallationCheck::class,
         SchedulerCheck::class,
+        BackupCheck::class,
     ];
 
     public function handle(): int

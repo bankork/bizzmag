@@ -45,7 +45,7 @@ final class ReversePayment
 
             $exempt = $this->duties->check($actor, [$payment->recorded_by]);
             $businessDay = $this->clock->today($order->business_id);
-            $this->closings->ensureOpen($actor, $businessDay);
+            $this->closings->ensureOpen($actor, $order->business_id, $businessDay);
 
             $reversal = $this->reverse($actor, $payment, ReversalKind::Manual, $reason, $businessDay);
 

@@ -21,6 +21,7 @@ use Illuminate\Support\Carbon;
  * @property int $decided_by
  * @property Carbon $created_at
  * @property-read User $decider
+ * @property-read Payment $payment
  */
 class TransferVerification extends Model
 {
@@ -45,5 +46,13 @@ class TransferVerification extends Model
     public function decider(): BelongsTo
     {
         return $this->belongsTo(User::class, 'decided_by');
+    }
+
+    /**
+     * @return BelongsTo<Payment, $this>
+     */
+    public function payment(): BelongsTo
+    {
+        return $this->belongsTo(Payment::class);
     }
 }

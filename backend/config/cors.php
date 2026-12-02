@@ -33,7 +33,7 @@ return [
 
     'allowed_headers' => ['*'],
 
-    'exposed_headers' => ['X-Request-Id', 'Idempotent-Replayed'],
+    'exposed_headers' => ['X-Request-Id', 'Idempotent-Replayed', 'Content-Disposition'],
 
     'max_age' => 600,
 

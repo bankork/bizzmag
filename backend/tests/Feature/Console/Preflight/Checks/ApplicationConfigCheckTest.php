@@ -11,11 +11,11 @@ class ApplicationConfigCheckTest extends TestCase
 {
     public function test_a_correct_production_configuration_passes(): void
     {
-        $this->asProduction(['app.debug' => false, 'app.url' => 'https://api.adunni.test']);
+        $this->asProduction(['app.debug' => false, 'app.url' => 'https://api.adunni.test', 'logging.default' => 'stack', 'logging.channels.stack.channels' => ['daily'], 'logging.channels.daily.max_files' => 14, 'logging.channels.daily.level' => 'warning']);
 
         $statuses = array_map(fn (CheckResult $result) => $result->status, (new ApplicationConfigCheck)->run());
 
-        $this->assertSame([CheckStatus::Pass, CheckStatus::Pass, CheckStatus::Pass, CheckStatus::Pass], $statuses);
+        $this->assertSame([CheckStatus::Pass, CheckStatus::Pass, CheckStatus::Pass, CheckStatus::Pass, CheckStatus::Pass], $statuses);
     }
 
     public function test_fails_when_debug_is_on_in_production(): void
@@ -46,6 +46,18 @@ class ApplicationConfigCheckTest extends TestCase
         $this->asProduction(['app.debug' => false, 'app.url' => 'http://api.adunni.test']);
 
         $this->assertSame(CheckStatus::Fail, $this->find('HTTPS')->status);
+    }
+
+    public function test_warns_in_production_when_logs_keep_debug_detail_or_never_rotate(): void
+    {
+        $this->asProduction(['app.debug' => false, 'logging.default' => 'stack', 'logging.channels.stack.channels' => ['daily'], 'logging.channels.daily.max_files' => 14, 'logging.channels.daily.level' => 'debug']);
+        $this->assertSame(CheckStatus::Warn, $this->find('Logs')->status);
+
+        config(['logging.channels.daily.level' => 'warning', 'logging.channels.stack.channels' => ['single']]);
+        $this->assertSame(CheckStatus::Warn, $this->find('Logs')->status);
+
+        config(['logging.channels.stack.channels' => ['daily'], 'logging.channels.daily.max_files' => 0]);
+        $this->assertSame(CheckStatus::Warn, $this->find('Logs')->status);
     }
 
     /**

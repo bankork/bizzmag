@@ -14,12 +14,16 @@ use App\Domain\Documents\Models\SharedDocumentLink;
 use App\Domain\Execution\Models\Execution;
 use App\Domain\Identity\Models\EmployeeProfile;
 use App\Domain\Identity\Permissions\SystemRole;
+use App\Domain\Imports\Models\ImportBatch;
 use App\Domain\Notifications\Models\InAppNotification;
 use App\Domain\Orders\Models\ServiceOrder;
 use App\Domain\Payments\Models\Payment;
 use App\Domain\Payments\Models\PaymentMethod;
 use App\Domain\Shared\Exceptions\BusinessScopeMissing;
 use App\Domain\Shared\Tenancy\CurrentBusiness;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Tests\Support\BuildsClosings;
 use Tests\Support\BuildsPayments;
 
 /**
@@ -28,7 +32,7 @@ use Tests\Support\BuildsPayments;
  */
 class BusinessIsolationTest extends ApiTestCase
 {
-    use BuildsPayments;
+    use BuildsClosings, BuildsPayments;
 
     public function test_the_staff_list_shows_only_this_salon(): void
     {
@@ -241,6 +245,44 @@ class BusinessIsolationTest extends ApiTestCase
         $this->assertSame(1, Payment::query()->withoutGlobalScopes()->count());
         $this->assertSame(0, SharedDocumentLink::query()->withoutGlobalScopes()->count());
         $this->assertSame(1_000_000, $this->netPaid($order));
+    }
+
+    public function test_closings_figures_reports_and_imports_of_another_salon_cannot_be_seen_or_changed(): void
+    {
+        Storage::fake('local');
+        $adunni = $this->installSalon('Adunni Hair & Beauty Studio', 'owner@adunni.test');
+        $ivie = $this->installSalon('Ivie\'s Place, Benin', 'owner@ivie.test');
+        $iviesStylist = $this->staffMember($ivie['business'], SystemRole::Employee);
+        $iviesCashier = $this->staffMember($ivie['business'], SystemRole::Cashier, withProfile: false);
+        $order = $this->openVisit($ivie['business'], $ivie['owner'], [['catalogue_item_id' => $this->service($ivie['business'], 'Ivie knotless', 3_000_000)->id]]);
+        $this->record($iviesStylist, $this->firstItem($order));
+        $this->finalise($ivie['owner'], $order);
+        $this->pay($iviesCashier, $order, 3_000_000, PaymentMethod::Cash);
+        $closing = $this->closingOf($iviesCashier);
+        $import = $this->as($ivie['owner'])->post('api/v1/imports', ['type' => 'customers', 'file' => UploadedFile::fake()->createWithContent('customers.csv', "name,phone,email,notes\nOsas Igbinedion,0803 555 0101,,\n")], ['Accept' => 'application/json'])
+            ->assertCreated()->json('data.id');
+
+        $this->as($adunni['owner']);
+        $key = fn () => $this->withHeader('Idempotency-Key', $this->idempotencyKey());
+
+        $this->assertSame([], $this->getJson('api/v1/closings')->json('data'));
+        $this->getJson("api/v1/closings/{$closing->id}")->assertNotFound();
+        $this->patchJson("api/v1/closings/{$closing->id}", ['version' => $closing->version, 'declared_cash_kobo' => 0])->assertNotFound();
+        foreach (['submit', 'approve', 'return', 'reopen'] as $action) {
+            $key()->postJson("api/v1/closings/{$closing->id}/{$action}", ['reason' => 'Taken over', 'version' => $closing->version])->assertNotFound();
+        }
+        $this->getJson('api/v1/closings/pos-total')->assertOk()->assertJsonPath('data.expected_kobo', 0);
+        $this->getJson('api/v1/dashboard')->assertOk()->assertJsonPath('data.figures.billed_kobo', 0)->assertJsonPath('data.figures.collected_kobo', 0);
+        $this->getJson('api/v1/reports/payments')->assertOk()->assertJsonPath('data.totals.collected_kobo', 0);
+        $this->assertSame([], $this->getJson('api/v1/imports')->json('data'));
+        $this->getJson("api/v1/imports/{$import}")->assertNotFound();
+        $this->getJson("api/v1/imports/{$import}/rows")->assertNotFound();
+        $this->postJson("api/v1/imports/{$import}/commit")->assertNotFound();
+        $this->postJson("api/v1/imports/{$import}/discard")->assertNotFound();
+
+        $this->assertSame('draft', $closing->refresh()->status->value);
+        $this->assertSame('checked', ImportBatch::query()->withoutGlobalScopes()->findOrFail($import)->status->value);
+        $this->assertSame(0, Customer::query()->withoutGlobalScopes()->count());
     }
 
     public function test_business_owned_models_return_nothing_without_a_current_business(): void

@@ -229,6 +229,10 @@ class DemoCommandTest extends TestCase
     {
         config(['demo.history_days' => 2]);
         $this->artisan('app:demo')->assertSuccessful();
+        // A P4 database had no payments and no end-of-day closings (P6).
+        DB::table('closing_events')->delete();
+        DB::table('cashier_closing_lines')->delete();
+        DB::table('cashier_closings')->delete();
         DB::table('receipts')->delete();
         DB::table('transfer_verifications')->delete();
         DB::table('payment_reversals')->delete();
@@ -242,6 +246,21 @@ class DemoCommandTest extends TestCase
 
         $this->assertGreaterThan(10, $paid);
         $this->assertSame($paid, Payment::query()->withoutGlobalScopes()->count());
+    }
+
+    public function test_the_history_has_its_end_of_day_closings_with_a_shortage_and_a_returned_day(): void
+    {
+        config(['demo.history_days' => 10]);
+
+        $this->artisan('app:demo')->assertSuccessful();
+
+        $closings = DB::table('cashier_closings')->get();
+        $this->assertGreaterThan(5, $closings->where('status', 'approved')->count());
+        $this->assertSame(0, $closings->where('status', 'draft')->where('business_day', '<', now('Africa/Lagos')->toDateString())->count());
+        $yesterday = now('Africa/Lagos')->subDay()->toDateString();
+        $this->assertTrue($closings->where('business_day', $yesterday)->every(fn ($closing) => $closing->status === 'submitted'));
+        $this->assertSame(1, DB::table('cashier_closing_lines')->where('method', 'cash')->where('discrepancy_kobo', -200_000)->count());
+        $this->assertGreaterThan(0, $closings->where('submission_no', 2)->count());
     }
 
     public function test_the_vat_option_bills_the_history_with_vat(): void

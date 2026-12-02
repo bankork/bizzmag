@@ -59,11 +59,19 @@ return [
     |
     */
 
+    'backups' => [
+        // Nightly backups and their monitoring (config/backup.php). Off by
+        // default so development machines do not back up.
+        'enabled' => (bool) env('BACKUP_ENABLED', false),
+    ],
+
     'scheduler' => [
         'heartbeat_cache_key' => 'bizzmag:scheduler:heartbeat',
         'heartbeat_max_age_minutes' => 5,
         'queue_work_via_scheduler' => (bool) env('QUEUE_WORK_VIA_SCHEDULER', true),
         'heartbeat_url' => env('HEARTBEAT_URL'),
+        // Daily jobs (closing reminders, backups) run on the salon's clock.
+        'timezone' => env('SCHEDULE_TIMEZONE', 'Africa/Lagos'),
     ],
 
     /*
