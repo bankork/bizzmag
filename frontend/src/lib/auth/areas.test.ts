@@ -14,13 +14,13 @@ describe("areas and navigation by permission", () => {
   });
 
   it("shows admin links only for the permissions held", () => {
-    expect(navFor("admin", ["settings.manage"]).map((item) => item.label)).toEqual(["Overview", "Settings"]);
-    expect(navFor("admin", ["user.manage", "role.manage", "settings.manage"]).map((item) => item.label)).toEqual(["Overview", "Staff", "Roles", "Settings"]);
+    expect(navFor("admin", ["settings.manage"]).map((item) => item.label)).toEqual(["Dashboard", "Settings"]);
+    expect(navFor("admin", ["user.manage", "role.manage", "settings.manage"]).map((item) => item.label)).toEqual(["Dashboard", "Staff", "Roles", "Settings"]);
     expect(navFor("admin", EMPLOYEE)).toEqual([]);
   });
 
   it("shows the catalogue to the owner and customers to the desk", () => {
-    expect(navFor("admin", ["catalogue.manage", "customer.view"]).map((item) => item.label)).toEqual(["Overview", "Catalogue", "Customers"]);
+    expect(navFor("admin", ["catalogue.manage", "customer.view"]).map((item) => item.label)).toEqual(["Dashboard", "Catalogue", "Customers"]);
     expect(navFor("desk", [...CASHIER, "customer.view"]).map((item) => item.label)).toEqual(["Visits", "New visit", "Customers"]);
     expect(navFor("desk", CASHIER).map((item) => item.label)).toEqual(["Visits", "New visit"]);
   });

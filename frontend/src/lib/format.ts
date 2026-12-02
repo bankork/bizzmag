@@ -52,6 +52,13 @@ export function formatDateTime(iso: string | null, timeZone = "Africa/Lagos"): s
   return new Intl.DateTimeFormat("en-NG", { dateStyle: "medium", timeStyle: "short", timeZone }).format(new Date(iso));
 }
 
+/** A business day (YYYY-MM-DD) as the salon reads it, for example "Mon, 30 Nov 2026". */
+export function formatBusinessDay(day: string): string {
+  const [year, month, date] = day.split("-").map(Number);
+
+  return new Intl.DateTimeFormat("en-NG", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(year, month - 1, date)));
+}
+
 /** "+2348031234567" -> "0803 123 4567" for Nigerian numbers. */
 export function formatPhone(e164: string | null): string {
   if (!e164) {

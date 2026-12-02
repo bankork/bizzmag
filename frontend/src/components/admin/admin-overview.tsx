@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ArrowRight, Settings, ShieldCheck, Users } from "lucide-react";
-import { ComingSoon } from "@/components/shared/coming-soon";
+import { Dashboard } from "@/components/reporting/dashboard";
 import { useAuth } from "@/lib/auth/auth-provider";
 
 const SHORTCUTS = [
@@ -16,7 +16,8 @@ export function AdminOverview() {
   const shortcuts = SHORTCUTS.filter((shortcut) => auth.can(shortcut.permission));
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
+      {auth.can("dashboard.view") ? <Dashboard /> : null}
       {shortcuts.length > 0 ? (
         <ul className="grid gap-3 sm:grid-cols-3">
           {shortcuts.map(({ href, title, description, icon: Icon }) => (
@@ -33,7 +34,6 @@ export function AdminOverview() {
           ))}
         </ul>
       ) : null}
-      <ComingSoon phase="Phase 6" items={["Billed, collected and outstanding revenue", "Exceptions and cashier closings"]} />
     </div>
   );
 }

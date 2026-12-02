@@ -11,10 +11,20 @@ import { billRequests, useBillMutation, useExceptions, type ExceptionFilter } fr
 import { formatDateTime } from "@/lib/format";
 import { formatKobo } from "@/lib/money";
 
+/** A detail ends with a full stop, so what follows it reads as a new sentence. */
+function sentence(text: string | null | undefined): string {
+  const trimmed = (text ?? "").trim();
+
+  return trimmed === "" || /[.!?]$/.test(trimmed) ? trimmed : `${trimmed}.`;
+}
+
 /**
- * Admin › Exceptions (DR-011): late work or extra requests on services not
- * on the bill (R7, high priority), changed prices (R8) and bills finalised
- * with an exception (R9). Marking one reviewed is a flag only.
+ * Admin › Needs attention (DR-011, FR-DASH-011 to 016): late work or extra
+ * requests on services not on the bill (R7, high priority), changed prices
+ * (R8), bills finalised with an exception (R9), and from Phase 6 approved
+ * over-limit discounts, removed items, reversals, refunds, end-of-day
+ * differences and transfers not received. Marking one reviewed is a flag
+ * only; it stays in the reports.
  */
 export function ExceptionsList() {
   const [reviewed, setReviewed] = useState<ExceptionFilter>("no");
@@ -50,14 +60,25 @@ export function ExceptionsList() {
                 </p>
                 <p className="text-sm">
                   {row.item_name ? `${row.item_name}. ` : ""}
-                  {row.detail}
-                  {row.new_price_kobo !== undefined && row.original_price_kobo !== undefined ? ` (${formatKobo(row.original_price_kobo)} to ${formatKobo(row.new_price_kobo)})` : ""}
+                  {sentence(
+                    [
+                      row.detail,
+                      row.new_price_kobo !== undefined && row.original_price_kobo !== undefined ? `(${formatKobo(row.original_price_kobo)} to ${formatKobo(row.new_price_kobo)})` : "",
+                      row.code === "CAN" && typeof row.amount_kobo === "number" ? `(${formatKobo(row.amount_kobo)})` : "",
+                    ]
+                      .filter(Boolean)
+                      .join(" "),
+                  )}
                   {row.invoice_number ? ` Invoice ${row.invoice_number}.` : ""}
                 </p>
                 <p className="text-xs text-muted-foreground">
                   {row.order ? (
                     <Link href={`/desk/visit/?id=${row.order.id}`} className="underline-offset-4 hover:underline">
                       {row.order.customer_name}, {row.order.reference}
+                    </Link>
+                  ) : row.closing_id ? (
+                    <Link href="/admin/closings/" className="underline-offset-4 hover:underline">
+                      End of day
                     </Link>
                   ) : null}
                   {row.by ? ` · ${row.by}` : ""} · {formatDateTime(row.at)}

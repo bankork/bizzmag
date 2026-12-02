@@ -403,10 +403,11 @@ export type Invoice = InvoiceSummary & {
 };
 
 export type ExceptionRow = {
-  code: DiscrepancyCode;
+  /** R7 to R9 from reconciliation; DSC, CAN, REV, REF, CLS and TRF are the Phase 6 kinds. */
+  code: DiscrepancyCode | "DSC" | "CAN" | "REV" | "REF" | "CLS" | "TRF";
   label: string;
   high_priority: boolean;
-  subject_type: "finalisation_exception" | "price_override" | "late_work" | "late_request";
+  subject_type: ExceptionSubject;
   subject_id: number;
   order: { id: number; reference: string; customer_name: string } | null;
   item_name: string | null;
@@ -418,7 +419,21 @@ export type ExceptionRow = {
   new_price_kobo?: number;
   invoice_number?: string | null;
   discrepancies?: DiscrepancyCode[];
+  amount_kobo?: number | null;
+  closing_id?: number;
 };
+
+export type ExceptionSubject =
+  | "finalisation_exception"
+  | "price_override"
+  | "late_work"
+  | "late_request"
+  | "reversal"
+  | "refund"
+  | "item_cancellation"
+  | "discount_approval"
+  | "closing_discrepancy"
+  | "rejected_transfer";
 
 export type MyWork = Execution & {
   item_name: string;
@@ -552,3 +567,145 @@ export type TimelineEvent = {
   reason: string | null;
   sod_exempt: boolean;
 };
+
+/* Phase 6: end of day, dashboard, reports, imports, audit search. */
+
+export type ClosingStatus = "draft" | "submitted" | "approved";
+
+export type ClosingLine = { method: PaymentMethod; label: string; expected_kobo: number; declared_kobo: number; discrepancy_kobo: number };
+
+export type ClosingTransfer = {
+  payment_id: number;
+  order_id: number;
+  reference: string;
+  customer_name: string;
+  amount_kobo: number;
+  external_reference: string | null;
+  status: "unverified" | "verified" | "rejected" | "reversed";
+  reversed: boolean;
+};
+
+export type ClosingBrief = {
+  id: number;
+  business_day: string;
+  status: ClosingStatus;
+  status_label: string;
+  version: number;
+  person: { id: number; name: string };
+  frozen: boolean;
+  lines: ClosingLine[];
+  expected_kobo: number;
+  discrepancy_kobo: number | null;
+  submission_no: number;
+  submitted_at: string | null;
+  approved_by: string | null;
+  approved_at: string | null;
+};
+
+export type Closing = ClosingBrief & {
+  opening_float_kobo: number | null;
+  declared_cash_kobo: number | null;
+  declared_pos_kobo: number | null;
+  transfers_confirmed: boolean;
+  note: string | null;
+  transfers: ClosingTransfer[];
+  event_count: number;
+  submissions: { submission_no: number; lines: ClosingLine[] }[];
+  history: { kind: "submitted" | "returned" | "approved" | "reopened"; label: string; by: string; at: string; reason: string | null; sod_exempt: boolean }[];
+};
+
+export type MyClosing = { business_day: string; closing: Closing | null; earlier_drafts: string[] };
+
+export type Declaration = {
+  version: number;
+  opening_float_kobo: number | null;
+  declared_cash_kobo: number | null;
+  declared_pos_kobo: number | null;
+  transfers_confirmed: boolean;
+  note: string | null;
+};
+
+export type PosDayTotal = { business_day: string; expected_kobo: number; declared_kobo: number; closings_submitted: number; closings_total: number };
+
+export type PeriodPreset = "today" | "week" | "month" | "year";
+
+export type PeriodQuery = { period: PeriodPreset } | { from: string; to: string };
+
+export type MethodFigures = { received_kobo: number; reversed_kobo: number; refunded_kobo: number; collected_kobo: number; payments: number };
+
+export type Dashboard = {
+  period: { from: string; to: string; preset: PeriodPreset | "custom" };
+  today: string;
+  figures: { billed_kobo: number; invoices: number; collected_kobo: number; outstanding_kobo: number; outstanding_invoices: number };
+  by_method: Record<PaymentMethod, MethodFigures>;
+  outstanding_by_age: { age: string; balance_kobo: number; invoices: number }[];
+  activity: { open_visits: { total: number; today: number; yesterday: number; older: number }; performed: number; top_services: { name: string; count: number }[]; waiting: number };
+  discounts_and_tax: { invoices: number; subtotal_kobo: number; line_discount_kobo: number; bill_discount_kobo: number; discount_kobo: number; invoices_with_discount: number; tax_kobo: number; total_kobo: number };
+  closings: {
+    by_status: Record<ClosingStatus, number>;
+    discrepancy_kobo: number;
+    with_discrepancy: { id: number; business_day: string; person: string; status: ClosingStatus; discrepancy_kobo: number }[];
+    overdue_drafts: { id: number; business_day: string; person: string }[];
+  };
+  transfers: {
+    alert_days: number;
+    unverified: number;
+    unverified_kobo: number;
+    oldest: { payment_id: number; order_id: number; reference: string; customer_name: string; amount_kobo: number; external_reference: string | null; recorded_by: string; business_day: string; days_waiting: number }[];
+    rejected: number;
+    rejected_kobo: number;
+  };
+  attention: { count: number; items: ExceptionRow[] };
+  recent_activity: (TimelineEvent & { order_id: number | null })[];
+};
+
+export type ReportName = "revenue" | "payments" | "outstanding" | "transfers" | "discounts-tax";
+
+export type ReportColumn = { key: string; label: string; kind: "money" | "number" | "text" | "date" };
+
+export type Report = {
+  name: ReportName;
+  title: string;
+  period: { from: string; to: string; preset: string };
+  columns: ReportColumn[];
+  rows: Record<string, string | number | null>[];
+  totals: Record<string, number>;
+};
+
+export type ImportType = "customers" | "catalogue";
+
+export type ImportStatus = "checked" | "imported" | "failed" | "discarded";
+
+export type ImportBatch = {
+  id: number;
+  type: ImportType;
+  type_label: string;
+  file_name: string;
+  status: ImportStatus;
+  total_rows: number;
+  valid_rows: number;
+  invalid_rows: number;
+  duplicate_rows: number;
+  created_count: number;
+  skipped_count: number;
+  create_duplicates: boolean | null;
+  checked_by: string;
+  checked_at: string;
+  finished_by: string | null;
+  finished_at: string | null;
+};
+
+export type ImportRow = {
+  row_no: number;
+  outcome: "valid" | "invalid" | "duplicate" | "created" | "skipped";
+  errors: Record<string, string[]>;
+  values: Record<string, string | number | boolean | null>;
+  duplicate_of: string | null;
+  created_id: number | null;
+};
+
+export type AuditItem = TimelineEvent & { subject_type: string | null; subject_id: number | null; order_id: number | null };
+
+export type AuditPage = { items: AuditItem[]; page: number; has_more: boolean };
+
+export type AuditFilters = { from?: string; to?: string; actor_id?: number; action?: string; order_reference?: string; page?: number };

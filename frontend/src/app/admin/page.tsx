@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Owner and admin" };
 
 export default function AdminHome() {
   return (
-    <AreaShell area="admin" title="Overview">
+    <AreaShell area="admin" title="Dashboard">
       <AdminOverview />
     </AreaShell>
   );

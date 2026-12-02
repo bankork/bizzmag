@@ -1,0 +1,114 @@
+"use client";
+
+import Link from "next/link";
+import { Badge } from "@/components/ui/badge";
+import type { Closing, ClosingLine, ClosingStatus, ClosingTransfer } from "@/lib/api/types";
+import { formatDateTime } from "@/lib/format";
+import { formatKobo } from "@/lib/money";
+import { cn } from "cn";
+
+export const CLOSING_STATUS: Record<ClosingStatus, { label: string; variant: "muted" | "warning" | "success" }> = {
+  draft: { label: "Draft", variant: "muted" },
+  submitted: { label: "Waiting for approval", variant: "warning" },
+  approved: { label: "Approved", variant: "success" },
+};
+
+export function ClosingStatusBadge({ status }: { status: ClosingStatus }) {
+  return <Badge variant={CLOSING_STATUS[status].variant}>{CLOSING_STATUS[status].label}</Badge>;
+}
+
+/** "+₦500.00 over", "-₦2,000.00 short" or "Matches". */
+export function Difference({ kobo }: { kobo: number }) {
+  if (kobo === 0) {
+    return <span className="text-emerald-700 dark:text-emerald-400">Matches</span>;
+  }
+
+  return (
+    <span className={cn("font-semibold tabular-nums", kobo < 0 ? "text-destructive" : "text-amber-700 dark:text-amber-400")}>
+      {kobo > 0 ? "+" : ""}
+      {formatKobo(kobo)} {kobo < 0 ? "short" : "over"}
+    </span>
+  );
+}
+
+/**
+ * Expected against declared per method (FR-CASH-004 to 007). Expected comes
+ * from the person's own payments, reversals and refunds of the day.
+ */
+export function ClosingLinesTable({ lines, caption }: { lines: ClosingLine[]; caption: string }) {
+  return (
+    <table className="w-full text-sm" aria-label={caption}>
+      <thead>
+        <tr className="border-b text-left text-xs text-muted-foreground">
+          <th className="py-2 font-medium">Method</th>
+          <th className="py-2 text-right font-medium">Expected</th>
+          <th className="py-2 text-right font-medium">Declared</th>
+          <th className="py-2 text-right font-medium">Difference</th>
+        </tr>
+      </thead>
+      <tbody>
+        {lines.map((line) => (
+          <tr key={line.method} className="border-b last:border-0">
+            <td className="py-2">{line.label}</td>
+            <td className="py-2 text-right tabular-nums">{formatKobo(line.expected_kobo)}</td>
+            <td className="py-2 text-right tabular-nums">{formatKobo(line.declared_kobo)}</td>
+            <td className="py-2 text-right">
+              <Difference kobo={line.discrepancy_kobo} />
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+const TRANSFER_LABEL: Record<ClosingTransfer["status"], string> = {
+  unverified: "Not checked yet",
+  verified: "Confirmed",
+  rejected: "Not received",
+  reversed: "Reversed",
+};
+
+export function ClosingTransfers({ transfers }: { transfers: ClosingTransfer[] }) {
+  if (transfers.length === 0) {
+    return <p className="text-sm text-muted-foreground">No bank transfers today.</p>;
+  }
+
+  return (
+    <ul className="divide-y rounded-lg border" aria-label="Transfers today">
+      {transfers.map((transfer) => (
+        <li key={transfer.payment_id} className="flex flex-wrap items-center justify-between gap-2 p-2 text-sm">
+          <span>
+            <span className="font-medium tabular-nums">{formatKobo(transfer.amount_kobo)}</span>
+            {transfer.external_reference ? <span className="text-muted-foreground">, {transfer.external_reference}</span> : null}
+            <span className="block text-xs text-muted-foreground">
+              {transfer.customer_name},{" "}
+              <Link href={`/desk/visit/?id=${transfer.order_id}`} className="underline-offset-4 hover:underline">
+                {transfer.reference}
+              </Link>
+            </span>
+          </span>
+          <Badge variant={transfer.status === "verified" ? "success" : transfer.status === "unverified" ? "muted" : "warning"}>{TRANSFER_LABEL[transfer.status]}</Badge>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function ClosingHistory({ closing }: { closing: Closing }) {
+  if (closing.history.length === 0) {
+    return null;
+  }
+
+  return (
+    <ol className="space-y-1 text-sm" aria-label="End of day history">
+      {closing.history.map((step, index) => (
+        <li key={`${step.kind}-${index}`}>
+          <span className="font-medium">{step.label}</span> by {step.by}, {formatDateTime(step.at)}
+          {step.sod_exempt ? " (owner, own closing)" : ""}
+          {step.reason ? <span className="text-muted-foreground">: {step.reason}</span> : null}
+        </li>
+      ))}
+    </ol>
+  );
+}

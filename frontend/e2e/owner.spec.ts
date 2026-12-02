@@ -46,7 +46,8 @@ test("the owner turns VAT on and the change appears in the history", async ({ pa
 
   await expect(page.getByText("Tax setting saved and recorded in the history below.")).toBeVisible();
   await expect(page.getByText("On", { exact: true })).toBeVisible();
-  await expect(page.getByText("Switched on: VAT 7.5% added on top")).toBeVisible();
+  // Newest first; billing.spec.ts switched VAT on and off earlier in the run.
+  await expect(page.getByText("Switched on: VAT 7.5% added on top").first()).toBeVisible();
   await expect(page.getByText("Adunni Bakare ·").first()).toBeVisible();
 });
 

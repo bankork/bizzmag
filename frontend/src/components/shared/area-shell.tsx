@@ -96,7 +96,7 @@ function Frame({ area, title, mobileFirst, actions, children }: Omit<AreaShellPr
           </div>
         </div>
         {!mobileFirst && nav.length > 1 ? (
-          <nav aria-label={AREAS[area].title} className="mx-auto mt-3 flex max-w-5xl gap-1 overflow-x-auto">
+          <nav aria-label={AREAS[area].title} className="mx-auto mt-3 flex max-w-5xl gap-1 overflow-x-auto md:flex-wrap md:overflow-visible">
             {navLinks}
           </nav>
         ) : null}

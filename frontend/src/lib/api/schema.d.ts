@@ -68,6 +68,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/audit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.audit.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/audit/actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.audit.actions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/orders/{order}/reconciliation": {
         parameters: {
             query?: never;
@@ -244,6 +276,134 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/closings/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.closings.mine"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/closings/pos-total": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.closings.pos-total"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/closings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.closings.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/closings/{closing}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.closings.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["v1.closings.save"];
+        trace?: never;
+    };
+    "/closings/{closing}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.closings.submit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/closings/{closing}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.closings.approve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/closings/{closing}/return": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.closings.return"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/closings/{closing}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.closings.reopen"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/customers": {
         parameters: {
             query?: never;
@@ -300,6 +460,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["v1.customers.orders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.dashboard.show"];
         put?: never;
         post?: never;
         delete?: never;
@@ -607,6 +783,102 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["v1.executions.cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/imports/templates/{type}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.imports.template"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/imports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.imports.index"];
+        put?: never;
+        post: operations["v1.imports.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/imports/{import}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.imports.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/imports/{import}/rows": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.imports.rows"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/imports/{import}/commit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.imports.commit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/imports/{import}/discard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.imports.discard"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1075,6 +1347,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["v1.orders.refunds.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reports/{report}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.reports.show"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1567,6 +1855,20 @@ export interface components {
             employee_ids: number[];
             primary_employee_id: number;
         };
+        /**
+         * DeclarationRequest
+         * @description The end-of-day declaration (FR-CASH-003), with the version the person
+         *     loaded. Amounts are kobo; empty means not entered yet.
+         */
+        DeclarationRequest: {
+            version: number;
+            opening_float_kobo?: number | null;
+            declared_cash_kobo?: number | null;
+            /** @description A terminal's end-of-day net can be below zero when it refunded more than it took. */
+            declared_pos_kobo?: number | null;
+            transfers_confirmed?: boolean;
+            note?: string | null;
+        };
         /** DisableUserRequest */
         DisableUserRequest: {
             reason?: string | null;
@@ -1619,6 +1921,12 @@ export interface components {
             with_exception?: boolean;
             reason?: string | null;
         };
+        /**
+         * ImportType
+         * @description The two imports (FR-IMP-002): customers and the price list.
+         * @enum {string}
+         */
+        ImportType: "customers" | "catalogue";
         /**
          * ItemType
          * @description What a catalogue entry is (FR-SVC-002).
@@ -1717,10 +2025,15 @@ export interface components {
          */
         ReviewExceptionRequest: {
             /** @enum {string} */
-            subject_type: "finalisation_exception" | "price_override" | "late_work" | "late_request";
+            subject_type: "finalisation_exception" | "price_override" | "late_work" | "late_request" | "reversal" | "refund" | "item_cancellation" | "discount_approval" | "closing_discrepancy" | "rejected_transfer";
             subject_id: number;
             note?: string | null;
         };
+        /**
+         * RowOutcome
+         * @enum {string}
+         */
+        RowOutcome: "valid" | "invalid" | "duplicate" | "created" | "skipped";
         /**
          * SaveRoleRequest
          * @description Create or edit a role. Caps are in basis points (1,000 = 10%) and kobo;
@@ -1900,6 +2213,19 @@ export interface components {
                 job_title?: string | null;
                 is_active?: boolean;
             } | null;
+        };
+        /**
+         * UploadImportRequest
+         * @description An import file (FR-IMP-001): CSV or XLSX, at most 5 MB, checked by its
+         *     content as well as its name.
+         */
+        UploadImportRequest: {
+            type: components["schemas"]["ImportType"];
+            /**
+             * Format: binary
+             * @description Maximum file size: 5120 kilobytes.
+             */
+            file: string;
         };
         /**
          * UploadLogoRequest
@@ -2118,6 +2444,70 @@ export interface operations {
                 };
             };
             422: components["responses"]["ValidationException"];
+        };
+    };
+    "v1.audit.index": {
+        parameters: {
+            query?: {
+                from?: string | null;
+                to?: string | null;
+                actor_id?: number | null;
+                action?: string | null;
+                subject_type?: string | null;
+                subject_id?: number | null;
+                order_reference?: string | null;
+                page?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        data: {
+                            items: unknown[][];
+                            page: number;
+                            has_more: boolean;
+                        };
+                        meta: string;
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "v1.audit.actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        data: {
+                            action: string;
+                            label: string;
+                        }[];
+                        meta: string;
+                    };
+                };
+            };
         };
     };
     "v1.orders.reconciliation": {
@@ -2623,6 +3013,273 @@ export interface operations {
             };
         };
     };
+    "v1.closings.mine": {
+        parameters: {
+            query?: {
+                day?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        data: {
+                            business_day: string;
+                            closing: unknown[] | null;
+                            earlier_drafts: unknown[];
+                        };
+                        meta: string;
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "v1.closings.pos-total": {
+        parameters: {
+            query?: {
+                day?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        data: {
+                            business_day: string;
+                            expected_kobo: number;
+                            /** @constant */
+                            declared_kobo: 0;
+                            closings_submitted: number;
+                            closings_total: number;
+                        };
+                        meta: string;
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "v1.closings.index": {
+        parameters: {
+            query?: {
+                "filter[day]"?: string | null;
+                "filter[from]"?: string | null;
+                "filter[to]"?: string | null;
+                "filter[status]"?: "draft" | "submitted" | "approved" | null;
+                "filter[user_id]"?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        data: {
+                            id: number;
+                            business_day: string;
+                            /** @enum {string} */
+                            status: "draft" | "submitted" | "approved";
+                            /** @enum {string} */
+                            status_label: "Draft" | "Submitted" | "Approved";
+                            version: number;
+                            person: {
+                                id: number;
+                                name: string;
+                            };
+                            frozen: boolean;
+                            lines: unknown[];
+                            expected_kobo: number;
+                            discrepancy_kobo: number | null;
+                            submission_no: number;
+                            submitted_at: string | null;
+                            approved_by: string | null;
+                            approved_at: string | null;
+                        }[];
+                        meta: string;
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "v1.closings.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                closing: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        data: unknown[];
+                        meta: string;
+                    };
+                };
+            };
+        };
+    };
+    "v1.closings.save": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                closing: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeclarationRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        data: unknown[];
+                        meta: string;
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "v1.closings.submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                closing: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeclarationRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "v1.closings.approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                closing: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+        };
+    };
+    "v1.closings.return": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                closing: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasonRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "v1.closings.reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                closing: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasonRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
     "v1.customers.index": {
         parameters: {
             query?: {
@@ -2817,6 +3474,116 @@ export interface operations {
                                 last_page: number;
                             };
                         };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "v1.dashboard.show": {
+        parameters: {
+            query?: {
+                period?: "today" | "week" | "month" | "year" | "custom" | null;
+                from?: string | null;
+                to?: string | null;
+                format?: "json" | "csv" | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        data: {
+                            period: {
+                                from: string;
+                                to: string;
+                                preset: string;
+                            };
+                            today: string;
+                            figures: {
+                                billed_kobo: number;
+                                invoices: number;
+                                collected_kobo: number;
+                                outstanding_kobo: number;
+                                outstanding_invoices: number;
+                            };
+                            by_method: {
+                                [key: string]: {
+                                    received_kobo: number;
+                                    reversed_kobo: number;
+                                    refunded_kobo: number;
+                                    collected_kobo: number;
+                                    payments: number;
+                                };
+                            };
+                            outstanding_by_age: {
+                                age: string;
+                                balance_kobo: number;
+                                invoices: number;
+                            }[];
+                            activity: {
+                                open_visits: {
+                                    total: number;
+                                    today: number;
+                                    yesterday: number;
+                                    older: number;
+                                };
+                                performed: number;
+                                top_services: {
+                                    name: string;
+                                    count: number;
+                                }[];
+                                waiting: number;
+                            };
+                            discounts_and_tax: {
+                                invoices: number;
+                                subtotal_kobo: number;
+                                line_discount_kobo: number;
+                                bill_discount_kobo: number;
+                                discount_kobo: number;
+                                invoices_with_discount: number;
+                                tax_kobo: number;
+                                total_kobo: number;
+                            };
+                            closings: {
+                                by_status: unknown[];
+                                discrepancy_kobo: number;
+                                with_discrepancy: {
+                                    id: string;
+                                    business_day: string;
+                                    person: string;
+                                    status: string;
+                                    discrepancy_kobo: string | 0;
+                                }[];
+                                overdue_drafts: {
+                                    id: number;
+                                    business_day: string;
+                                    person: string;
+                                }[];
+                            };
+                            transfers: {
+                                alert_days: number;
+                                unverified: number;
+                                unverified_kobo: number;
+                                oldest: unknown[];
+                                rejected: number;
+                                rejected_kobo: number;
+                            };
+                            attention: {
+                                count: number;
+                                items: unknown[];
+                            };
+                            recent_activity: unknown[][];
+                        };
+                        meta: string;
                     };
                 };
             };
@@ -4265,6 +5032,318 @@ export interface operations {
                 };
             };
             422: components["responses"]["ValidationException"];
+        };
+    };
+    "v1.imports.template": {
+        parameters: {
+            query?: {
+                format?: "csv" | "xlsx" | null;
+            };
+            header?: never;
+            path: {
+                type: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    /** @example attachment; filename=price-list-template.csv */
+                    "Content-Disposition": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv; charset=UTF-8": string;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "v1.imports.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        data: {
+                            id: number;
+                            /** @enum {string} */
+                            type: "customers" | "catalogue";
+                            /** @enum {string} */
+                            type_label: "Customers" | "Price list";
+                            file_name: string;
+                            /** @enum {string} */
+                            status: "checked" | "imported" | "failed" | "discarded";
+                            total_rows: number;
+                            valid_rows: number;
+                            invalid_rows: number;
+                            duplicate_rows: number;
+                            created_count: number;
+                            skipped_count: number;
+                            create_duplicates: boolean | null;
+                            checked_by: string;
+                            checked_at: string;
+                            finished_by: string | null;
+                            finished_at: string | null;
+                        }[];
+                        meta: string;
+                    };
+                };
+            };
+        };
+    };
+    "v1.imports.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["UploadImportRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        data: {
+                            id: number;
+                            /** @enum {string} */
+                            type: "customers" | "catalogue";
+                            /** @enum {string} */
+                            type_label: "Customers" | "Price list";
+                            file_name: string;
+                            /** @enum {string} */
+                            status: "checked" | "imported" | "failed" | "discarded";
+                            total_rows: number;
+                            valid_rows: number;
+                            invalid_rows: number;
+                            duplicate_rows: number;
+                            created_count: number;
+                            skipped_count: number;
+                            create_duplicates: boolean | null;
+                            checked_by: string;
+                            checked_at: string;
+                            finished_by: string | null;
+                            finished_at: string | null;
+                        };
+                        meta: string;
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "v1.imports.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                import: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        data: {
+                            id: number;
+                            /** @enum {string} */
+                            type: "customers" | "catalogue";
+                            /** @enum {string} */
+                            type_label: "Customers" | "Price list";
+                            file_name: string;
+                            /** @enum {string} */
+                            status: "checked" | "imported" | "failed" | "discarded";
+                            total_rows: number;
+                            valid_rows: number;
+                            invalid_rows: number;
+                            duplicate_rows: number;
+                            created_count: number;
+                            skipped_count: number;
+                            create_duplicates: boolean | null;
+                            checked_by: string;
+                            checked_at: string;
+                            finished_by: string | null;
+                            finished_at: string | null;
+                        };
+                        meta: string;
+                    };
+                };
+            };
+        };
+    };
+    "v1.imports.rows": {
+        parameters: {
+            query?: {
+                "filter[outcome]"?: components["schemas"]["RowOutcome"] | null;
+            };
+            header?: never;
+            path: {
+                import: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        data: {
+                            row_no: number;
+                            /** @enum {string} */
+                            outcome: "valid" | "invalid" | "duplicate" | "created" | "skipped";
+                            errors: {
+                                [key: string]: string[];
+                            } | string;
+                            values: {
+                                [key: string]: unknown;
+                            };
+                            duplicate_of: string | null;
+                            created_id: number | null;
+                        }[];
+                        meta: string;
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "v1.imports.commit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                import: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    create_duplicates?: boolean;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        data: {
+                            id: number;
+                            /** @enum {string} */
+                            type: "customers" | "catalogue";
+                            /** @enum {string} */
+                            type_label: "Customers" | "Price list";
+                            file_name: string;
+                            /** @enum {string} */
+                            status: "checked" | "imported" | "failed" | "discarded";
+                            total_rows: number;
+                            valid_rows: number;
+                            invalid_rows: number;
+                            duplicate_rows: number;
+                            created_count: number;
+                            skipped_count: number;
+                            create_duplicates: boolean | null;
+                            checked_by: string;
+                            checked_at: string;
+                            finished_by: string | null;
+                            finished_at: string | null;
+                        };
+                        meta: string;
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "v1.imports.discard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                import: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        data: {
+                            id: number;
+                            /** @enum {string} */
+                            type: "customers" | "catalogue";
+                            /** @enum {string} */
+                            type_label: "Customers" | "Price list";
+                            file_name: string;
+                            /** @enum {string} */
+                            status: "checked" | "imported" | "failed" | "discarded";
+                            total_rows: number;
+                            valid_rows: number;
+                            invalid_rows: number;
+                            duplicate_rows: number;
+                            created_count: number;
+                            skipped_count: number;
+                            create_duplicates: boolean | null;
+                            checked_by: string;
+                            checked_at: string;
+                            finished_by: string | null;
+                            finished_at: string | null;
+                        };
+                        meta: string;
+                    };
+                };
+            };
         };
     };
     "v1.invoices.index": {
@@ -6678,6 +7757,388 @@ export interface operations {
                 };
                 content: {
                     "application/json": string;
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "v1.reports.show": {
+        parameters: {
+            query?: {
+                period?: "today" | "week" | "month" | "year" | "custom" | null;
+                from?: string | null;
+                to?: string | null;
+                format?: "json" | "csv" | null;
+            };
+            header?: never;
+            path: {
+                report: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    "Content-Disposition"?: string;
+                    "Cache-Control"?: "no-store, private";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv; charset=UTF-8": string;
+                    "application/json": {
+                        success: boolean;
+                        data: {
+                            /** @constant */
+                            name: "revenue";
+                            /** @constant */
+                            title: "Revenue by day";
+                            period: {
+                                from: string;
+                                to: string;
+                                preset: string;
+                            };
+                            columns: [
+                                {
+                                    /** @constant */
+                                    key: "day";
+                                    /** @constant */
+                                    label: "Day";
+                                    /** @constant */
+                                    kind: "date";
+                                },
+                                {
+                                    /** @constant */
+                                    key: "invoices";
+                                    /** @constant */
+                                    label: "Bills";
+                                    /** @constant */
+                                    kind: "number";
+                                },
+                                {
+                                    /** @constant */
+                                    key: "billed_kobo";
+                                    /** @constant */
+                                    label: "Billed";
+                                    /** @constant */
+                                    kind: "money";
+                                },
+                                {
+                                    /** @constant */
+                                    key: "collected_kobo";
+                                    /** @constant */
+                                    label: "Collected";
+                                    /** @constant */
+                                    kind: "money";
+                                }
+                            ];
+                            rows: {
+                                day: string;
+                                invoices: string;
+                                billed_kobo: string;
+                                collected_kobo: number;
+                            }[];
+                            totals: string;
+                        } | {
+                            /** @constant */
+                            name: "payments";
+                            /** @constant */
+                            title: "Payments by method";
+                            period: {
+                                from: string;
+                                to: string;
+                                preset: string;
+                            };
+                            columns: [
+                                {
+                                    /** @constant */
+                                    key: "method";
+                                    /** @constant */
+                                    label: "Method";
+                                    /** @constant */
+                                    kind: "text";
+                                },
+                                {
+                                    /** @constant */
+                                    key: "payments";
+                                    /** @constant */
+                                    label: "Payments";
+                                    /** @constant */
+                                    kind: "number";
+                                },
+                                {
+                                    /** @constant */
+                                    key: "received_kobo";
+                                    /** @constant */
+                                    label: "Received";
+                                    /** @constant */
+                                    kind: "money";
+                                },
+                                {
+                                    /** @constant */
+                                    key: "reversed_kobo";
+                                    /** @constant */
+                                    label: "Reversed";
+                                    /** @constant */
+                                    kind: "money";
+                                },
+                                {
+                                    /** @constant */
+                                    key: "refunded_kobo";
+                                    /** @constant */
+                                    label: "Refunded";
+                                    /** @constant */
+                                    kind: "money";
+                                },
+                                {
+                                    /** @constant */
+                                    key: "collected_kobo";
+                                    /** @constant */
+                                    label: "Collected";
+                                    /** @constant */
+                                    kind: "money";
+                                }
+                            ];
+                            rows: unknown[][];
+                            totals: string;
+                        } | {
+                            /** @constant */
+                            name: "outstanding";
+                            /** @constant */
+                            title: "Outstanding balances today";
+                            period: {
+                                from: string;
+                                to: string;
+                                preset: string;
+                            };
+                            columns: [
+                                {
+                                    /** @constant */
+                                    key: "number";
+                                    /** @constant */
+                                    label: "Invoice";
+                                    /** @constant */
+                                    kind: "text";
+                                },
+                                {
+                                    /** @constant */
+                                    key: "reference";
+                                    /** @constant */
+                                    label: "Visit";
+                                    /** @constant */
+                                    kind: "text";
+                                },
+                                {
+                                    /** @constant */
+                                    key: "customer_name";
+                                    /** @constant */
+                                    label: "Customer";
+                                    /** @constant */
+                                    kind: "text";
+                                },
+                                {
+                                    /** @constant */
+                                    key: "billed_day";
+                                    /** @constant */
+                                    label: "Billed on";
+                                    /** @constant */
+                                    kind: "date";
+                                },
+                                {
+                                    /** @constant */
+                                    key: "age_days";
+                                    /** @constant */
+                                    label: "Days owed";
+                                    /** @constant */
+                                    kind: "text";
+                                },
+                                {
+                                    /** @constant */
+                                    key: "total_kobo";
+                                    /** @constant */
+                                    label: "Total";
+                                    /** @constant */
+                                    kind: "money";
+                                },
+                                {
+                                    /** @constant */
+                                    key: "paid_kobo";
+                                    /** @constant */
+                                    label: "Paid";
+                                    /** @constant */
+                                    kind: "money";
+                                },
+                                {
+                                    /** @constant */
+                                    key: "balance_kobo";
+                                    /** @constant */
+                                    label: "Balance";
+                                    /** @constant */
+                                    kind: "money";
+                                }
+                            ];
+                            rows: unknown[];
+                            totals: string;
+                        } | {
+                            /** @constant */
+                            name: "transfers";
+                            /** @constant */
+                            title: "Transfer exceptions";
+                            period: {
+                                from: string;
+                                to: string;
+                                preset: string;
+                            };
+                            columns: [
+                                {
+                                    /** @constant */
+                                    key: "kind";
+                                    /** @constant */
+                                    label: "Problem";
+                                    /** @constant */
+                                    kind: "text";
+                                },
+                                {
+                                    /** @constant */
+                                    key: "business_day";
+                                    /** @constant */
+                                    label: "Recorded on";
+                                    /** @constant */
+                                    kind: "date";
+                                },
+                                {
+                                    /** @constant */
+                                    key: "reference";
+                                    /** @constant */
+                                    label: "Visit";
+                                    /** @constant */
+                                    kind: "text";
+                                },
+                                {
+                                    /** @constant */
+                                    key: "customer_name";
+                                    /** @constant */
+                                    label: "Customer";
+                                    /** @constant */
+                                    kind: "text";
+                                },
+                                {
+                                    /** @constant */
+                                    key: "external_reference";
+                                    /** @constant */
+                                    label: "Sender or bank reference";
+                                    /** @constant */
+                                    kind: "text";
+                                },
+                                {
+                                    /** @constant */
+                                    key: "recorded_by";
+                                    /** @constant */
+                                    label: "Recorded by";
+                                    /** @constant */
+                                    kind: "text";
+                                },
+                                {
+                                    /** @constant */
+                                    key: "reason";
+                                    /** @constant */
+                                    label: "Reason";
+                                    /** @constant */
+                                    kind: "text";
+                                },
+                                {
+                                    /** @constant */
+                                    key: "amount_kobo";
+                                    /** @constant */
+                                    label: "Amount";
+                                    /** @constant */
+                                    kind: "money";
+                                }
+                            ];
+                            rows: unknown[][];
+                            totals: string;
+                        } | {
+                            /** @constant */
+                            name: "discounts-tax";
+                            /** @constant */
+                            title: "Discounts and tax";
+                            period: {
+                                from: string;
+                                to: string;
+                                preset: string;
+                            };
+                            columns: [
+                                {
+                                    /** @constant */
+                                    key: "billed_day";
+                                    /** @constant */
+                                    label: "Billed on";
+                                    /** @constant */
+                                    kind: "date";
+                                },
+                                {
+                                    /** @constant */
+                                    key: "number";
+                                    /** @constant */
+                                    label: "Invoice";
+                                    /** @constant */
+                                    kind: "text";
+                                },
+                                {
+                                    /** @constant */
+                                    key: "customer_name";
+                                    /** @constant */
+                                    label: "Customer";
+                                    /** @constant */
+                                    kind: "text";
+                                },
+                                {
+                                    /** @constant */
+                                    key: "subtotal_kobo";
+                                    /** @constant */
+                                    label: "Before discounts";
+                                    /** @constant */
+                                    kind: "money";
+                                },
+                                {
+                                    /** @constant */
+                                    key: "discount_kobo";
+                                    /** @constant */
+                                    label: "Discounts";
+                                    /** @constant */
+                                    kind: "money";
+                                },
+                                {
+                                    /** @constant */
+                                    key: "tax_kobo";
+                                    /** @constant */
+                                    label: "Tax";
+                                    /** @constant */
+                                    kind: "money";
+                                },
+                                {
+                                    /** @constant */
+                                    key: "total_kobo";
+                                    /** @constant */
+                                    label: "Total";
+                                    /** @constant */
+                                    kind: "money";
+                                }
+                            ];
+                            rows: {
+                                billed_day: string;
+                                number: string;
+                                customer_name: string;
+                                subtotal_kobo: number;
+                                discount_kobo: number;
+                                tax_kobo: number;
+                                total_kobo: number;
+                                order_id: number;
+                            }[];
+                            totals: string;
+                        };
+                        meta: string;
+                    };
                 };
             };
             422: components["responses"]["ValidationException"];
