@@ -11,7 +11,7 @@ FROM php:8.3-apache
 
 COPY --from=mlocati/php-extension-installer:2 /usr/bin/install-php-extensions /usr/local/bin/
 RUN install-php-extensions pdo_mysql gd zip intl opcache \
-    && apt-get update && apt-get install -y --no-install-recommends rsync \
+    && apt-get update && apt-get install -y --no-install-recommends rsync mariadb-client \
     && rm -rf /var/lib/apt/lists/* \
     && a2enmod rewrite headers deflate mime \
     && useradd --create-home --shell /bin/bash salon

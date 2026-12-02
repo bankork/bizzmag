@@ -52,6 +52,14 @@ contains "Service worker is served" "$sw_headers" "200"
 contains "Service worker is never cached by the browser" "$(tr '[:upper:]' '[:lower:]' <<<"$sw_headers")" "cache-control: no-cache"
 check "Web app manifest is served" "$(status app "$BASE/manifest.webmanifest")" 200
 
+desk_headers="$(app -D - -o /dev/null "$BASE/desk/" | tr '[:upper:]' '[:lower:]')"
+contains "Web app pages are sent with nosniff" "$desk_headers" "x-content-type-options: nosniff"
+contains "Web app pages cannot be framed" "$desk_headers" "x-frame-options: deny"
+api_headers="$(api -D - -o /dev/null "$BASE/api/v1/meta" | tr '[:upper:]' '[:lower:]')"
+contains "API responses are sent with nosniff" "$api_headers" "x-content-type-options: nosniff"
+contains "API responses cannot be framed" "$api_headers" "x-frame-options: deny"
+contains "API responses are never stored by a cache" "$api_headers" "cache-control: no-store, private"
+
 cors="$(api -X OPTIONS -D - -o /dev/null -H "Origin: $APP_ORIGIN" -H "Access-Control-Request-Method: POST" "$BASE/api/v1/meta" | tr -d '\r')"
 contains "CORS allows the web app origin" "$cors" "Access-Control-Allow-Origin: $APP_ORIGIN"
 contains "CORS allows credentials (cookie login)" "$cors" "Access-Control-Allow-Credentials: true"
@@ -88,6 +96,10 @@ xsrf() {
 }
 send() { local method="$1" path="$2" body="$3"; session -X "$method" -H "Content-Type: application/json" -H "X-XSRF-TOKEN: $(xsrf)" -d "$body" "$API/$path"; }
 sign_in() { session -o /dev/null "http://api.bizzmag.test:$PORT/sanctum/csrf-cookie"; send POST auth/login "{\"identifier\":\"$1\",\"password\":\"$2\"}"; }
+
+session -o /dev/null "http://api.bizzmag.test:$PORT/sanctum/csrf-cookie"
+check "A cookie request without the CSRF header is refused (SEC-008)" \
+    "$(session -o /dev/null -w '%{http_code}' -X POST -H "Content-Type: application/json" -d '{"identifier":"owner@bizzmag.test","password":"Verify-owner-2026"}' "$API/auth/login")" 419
 
 login="$(sign_in owner@bizzmag.test Verify-owner-2026)"
 contains "Owner signs in with a cookie session" "$login" '"success":true'

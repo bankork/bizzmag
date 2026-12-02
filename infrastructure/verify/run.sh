@@ -73,6 +73,37 @@ as_user "cd $APP_DIR/current && php artisan app:preflight"
 
 bash "$VERIFY/smoke-test.sh" "$VERSION"
 
+echo "==> Backups: an encrypted backup to the server and to S3-compatible storage"
+as_user "cd $APP_DIR/shared && sed -i \
+    -e 's#^BACKUP_ENABLED=.*#BACKUP_ENABLED=true#' \
+    -e 's#^BACKUP_DISKS=.*#BACKUP_DISKS=backups-local,backups#' \
+    -e 's#^BACKUP_ARCHIVE_PASSWORD=.*#BACKUP_ARCHIVE_PASSWORD=verify-archive-password#' \
+    -e 's#^BACKUP_S3_KEY=.*#BACKUP_S3_KEY=verify-backups#' \
+    -e 's#^BACKUP_S3_SECRET=.*#BACKUP_S3_SECRET=verify-backups-secret#' \
+    -e 's#^BACKUP_S3_REGION=.*#BACKUP_S3_REGION=us-east-1#' \
+    -e 's#^BACKUP_S3_BUCKET=.*#BACKUP_S3_BUCKET=salon-backups#' \
+    -e 's#^BACKUP_S3_ENDPOINT=.*#BACKUP_S3_ENDPOINT=http://storage:9000#' \
+    -e 's#^BACKUP_S3_PATH_STYLE=.*#BACKUP_S3_PATH_STYLE=true#' .env && cd $APP_DIR/current && php artisan config:cache"
+as_user "cd $APP_DIR/current && for attempt in \$(seq 1 30); do php -r 'exit(@file_get_contents(\"http://storage:9000/minio/health/live\") === false ? 1 : 0);' && break; sleep 2; done"
+as_user "cd $APP_DIR/current && php -r 'require \"vendor/autoload.php\"; (new Aws\\S3\\S3Client([\"version\" => \"latest\", \"region\" => \"us-east-1\", \"endpoint\" => \"http://storage:9000\", \"use_path_style_endpoint\" => true, \"credentials\" => [\"key\" => \"verify-backups\", \"secret\" => \"verify-backups-secret\"]]))->createBucket([\"Bucket\" => \"salon-backups\"]);'"
+as_user "cd $APP_DIR/current && php artisan backup:run --disable-notifications"
+as_user "cd $APP_DIR/current && php artisan backup:list"
+
+echo "==> Restore drill: empty the database, restore from S3-compatible storage, compare"
+before="$(as_user "cd $APP_DIR/current && php artisan app:restore-backup --counts")"
+as_user "cd $APP_DIR/current && php artisan db:wipe --force"
+started=$SECONDS
+as_user "cd $APP_DIR/current && php artisan app:restore-backup --disk=backups --force"
+after="$(as_user "cd $APP_DIR/current && php artisan app:restore-backup --counts")"
+if [[ "$before" != "$after" ]]; then
+    echo "Restored record counts differ:" >&2
+    diff <(echo "$before") <(echo "$after") >&2 || true
+    exit 1
+fi
+echo "Restore drill: record counts match, $((SECONDS - started)) seconds."
+as_user "cd $APP_DIR/current && php artisan migrate --force"
+bash "$VERIFY/smoke-test.sh" "$VERSION"
+
 echo "==> Redeploy the same release (migrations must be a no-op), then roll back"
 as_user "bash $WORK/deploy-api.sh install $WORK/bizzmag-api-$VERSION.tar.gz"
 as_user "bash $WORK/deploy-api.sh rollback"
