@@ -86,6 +86,8 @@ A few actions need the **Owner role** on top of a permission, so they cannot be 
 | Action | Permission | Plus |
 |---|---|---|
 | Remove a customer's personal data (SEC-021) | `customer.manage` | Owner role |
+| Reopen an approved end-of-day closing (Phase 6) | `closing.reopen` | Owner role |
+| Import customers or the price list, and see the import history (Phase 6) | `import.run` | Owner role |
 
 ## Rules on top of a permission (Phase 3)
 
@@ -134,6 +136,20 @@ No route changes an issued invoice or adds or removes one of its lines (FR-INV-0
 | Void a bill | `invoice.void` | Owner only by default. Nothing may be paid on it. Not a bill you finalised yourself (the owner may, flagged). |
 | Share or email invoices and receipts | `document.share` | Share links expire after the setting `windows.share_link_days` (7 by default) and open one document only. |
 | See a visit's history | `order.view_all` | |
+
+## Rules on top of a permission (Phase 6)
+
+| Action | Permission | Also |
+|---|---|---|
+| See and fill in your own end of day | `closing.submit` | Only your own closing. It is created automatically the first time you take or give back money that day. |
+| Submit your end of day | `closing.submit` | The cash counted and the POS slip total must be entered (₦0 when there was none), the transfer list confirmed when there were transfers, and any difference needs a note. Once submitted you cannot record a payment, refund or reversal for that day (`CLOSING_SUBMITTED`) until it is returned. Other days are not affected. |
+| See everyone's closings and the day's POS total | `closing.approve` | |
+| Approve or return a closing | `closing.approve` | Only a submitted one. Not your own (the owner may, flagged). Returning needs a reason. |
+| Reopen an approved closing | `closing.reopen` | Owner only, with a reason. The person can then correct and submit again. |
+| See the dashboard and the Needs attention list | `dashboard.view` | Read-only. Marking an item reviewed is a flag only. |
+| See and download reports | `report.financial` | CSV downloads have cells that start with `=`, `+`, `-` or `@` made safe, so a spreadsheet never runs them as formulas. |
+| Search the audit record | `audit.view` | Owner only by default. Results come 50 to a page, newest first. |
+| Import customers or the price list | `import.run` | Owner only. Nothing is saved until the check is clean, and then every row is saved or none. At most 5 MB and 5,000 rows per file, and 10 uploads a minute. |
 
 ## Prices and contact details
 

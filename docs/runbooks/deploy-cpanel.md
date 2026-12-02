@@ -25,7 +25,7 @@ If the web app is hosted on Vercel instead, do Part A here and then follow [depl
 1. **Create the database.** Open cPanel > MySQL Databases.
    1. Create a database, for example `youruser_salon`.
    2. Create a user with a strong password.
-   3. Add the user to the database with **All Privileges**.
+   3. Add the user to the database with these privileges only: **SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX, REFERENCES, LOCK TABLES, CREATE TEMPORARY TABLES**. Not DROP, GRANT or the others: the application never needs them ([production-env.md](production-env.md#database-user)). A restore needs DROP for a moment ([restore.md](restore.md)).
 2. **Create the subdomains.** Open cPanel > Domains and create both subdomains, with these document roots:
    - `api.your-domain`: `/home/youruser/apps/bizzmag-api/current/public`
    - `app.your-domain`: `/home/youruser/app.your-domain`
@@ -97,7 +97,13 @@ MAIL_SCHEME=smtps
 MAIL_USERNAME=receipts@your-domain
 MAIL_PASSWORD=the-mailbox-password
 MAIL_FROM_ADDRESS=receipts@your-domain
+
+BACKUP_ENABLED=true
+BACKUP_ARCHIVE_PASSWORD=a-long-random-password
+BACKUP_NOTIFY_EMAIL=you@your-domain
 ```
+
+Backups must be switched on and encrypted, or the install stops at preflight. Add the off-site bucket (`BACKUP_DISKS` and `BACKUP_S3_*`) when you have it; until then preflight warns and the backups stay on the server. See [backups.md](backups.md) for both, and [production-env.md](production-env.md) for every production setting.
 
 Leave `APP_KEY` empty; the script generates it. Then run the same install command again. This time it will:
 
@@ -147,6 +153,13 @@ Then:
 | Sign in at `https://app.your-domain/login/` as the owner | You land on **Admin > Overview** |
 
 See [preflight.md](preflight.md) for what each preflight check means.
+
+## After the first install
+
+- Set up backups and the off-site bucket: [backups.md](backups.md).
+- Set up uptime and scheduler monitoring: [monitoring.md](monitoring.md).
+- Run restore drill no. 1 on this host: [restore.md](restore.md).
+- Go live with the [go-live checklist](../go-live-checklist.md).
 
 ## Updating to a new release
 

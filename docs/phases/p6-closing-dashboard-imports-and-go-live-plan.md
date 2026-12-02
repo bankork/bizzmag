@@ -2,7 +2,9 @@
 
 **Version:** 1.0
 **Date:** 2026-12-01
-**Status:** Waiting for approval by the product owner.
+**Status:** Approved by the product owner on 2026-12-01.
+
+**Approval notes:** all five questions use the recommended defaults. Q1: the cashier enters an optional opening float each day (₦0 when empty). Q2: a supervisor or the owner approves closings, never the person who submitted it (the owner may approve their own, flagged). Q3: unsubmitted closings are reminded (morning notification and dashboard), not blocked. Q4: no MyCantant export yet, so go-live imports the price list from the template and customers are created as they visit (or imported later from the template). Q5: Backblaze B2 or Cloudflare R2 for off-site backups, go-live on a Monday or Tuesday morning in a week the owner picks.
 
 **Roadmap reference:** Stage 4 v1.2, P6 (**Release 1: production go-live**). **Requirements:** SRS v1.2 §4.16 (FR-CASH-001 to 011), §4.19 (FR-DASH-001 to 005 and 008 to 016), FR-AUD-007, FR-AUD-008, §4.21 (FR-IMP-001 to 008), §7.6.6, BR-025, BR-026, BR-050, §10 (security review), NFR-PERF-001 and 003, the go-live plan in roadmap §5.3. **Scenarios:** §14.8, §14.7 step 4, §14.11 step 6, §14.17 step 2, §14.25 step 7.
 

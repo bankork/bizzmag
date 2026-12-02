@@ -30,7 +30,8 @@ Each problem is printed with its fix.
 | Application key | `APP_KEY` is set | `php artisan key:generate --force` |
 | Environment | Production with debug off | `APP_ENV=production`, `APP_DEBUG=false` |
 | Application timezone | UTC storage | Do not change `config/app.php`. The salon timezone is a business setting. |
-| HTTPS | `APP_URL` is https | AutoSSL or certbot |
+| HTTPS | `APP_URL` is https. The API then also sends HSTS (1 year). | AutoSSL or certbot |
+| Logs | Production logs rotate daily, are kept up to 30 days (14 by default) and leave out debug detail (WARN only) | `LOG_STACK=daily`, `LOG_DAILY_DAYS=14`, `LOG_LEVEL=warning` |
 | CORS origin | The web app may call the API | `FRONTEND_URL` = the exact web app address |
 | Sanctum stateful domain | Login cookies are accepted from the web app | `SANCTUM_STATEFUL_DOMAINS=app.your-domain` |
 | Session cookie domain | Both subdomains share the login cookie | `SESSION_DOMAIN=.your-domain` |
@@ -41,5 +42,6 @@ Each problem is printed with its fix.
 | Permissions | Every permission of this release exists | `php artisan app:permissions:sync` (the deploy script runs it) |
 | Session lifetime | `SESSION_LIFETIME` is at least the employee idle limit set in Settings | Raise `SESSION_LIFETIME` (minutes) or lower the limit in Settings |
 | Scheduler (cron) | Cron ran in the last 5 minutes. WARN right after a first deployment. | Add the cron job ([cron.txt](../../infrastructure/cpanel/cron.txt)) |
+| Backups | Nightly backups switched on, encrypted, copied to the off-site bucket, `mysqldump` found, and the last backup under 26 hours old. In production FAIL when backups are off, unencrypted or `mysqldump` is missing; WARN while there is no off-site bucket yet (go-live waits for it) and before the first night. | [backups.md](backups.md) |
 
 After editing `.env`, run `php artisan config:cache`, then run preflight again.

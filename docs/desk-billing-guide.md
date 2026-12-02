@@ -77,3 +77,21 @@ These need a supervisor or the owner; the desk does not have the buttons.
 - The owner can **Void bill** when nothing has been paid on it: the number stays on record as voided, the visit reopens, and finalising it again gives a new number.
 - A stylist who forgot to record work can still do it for 48 hours. It does not change the invoice; if it was on a service that is not on the bill, the owner is told.
 - Every invoice is listed under **Invoices**, searchable by number, visit reference or name.
+
+## End of day
+
+Everyone who took or gave back money closes their own day. Open **End of day** before you go home.
+
+1. The top shows what you **should have**, worked out from your own payments, reversals and refunds today: **Cash**, **POS** and **Bank transfer** separately. Money someone else took is on their closing, not yours.
+2. **Opening float**: the cash you started with, if any. Leave it empty for ₦0. It is taken off your count.
+3. **Cash counted**: everything in your drawer, float included.
+4. **POS slip total**: the total on the terminal's end-of-day slip, or 0 if you took no POS payments. If the terminal is shared, a supervisor compares the slip with the day's total across everyone.
+5. **Transfers**: check the list against the alerts and tick **This list is right**.
+6. Each method shows **Matches**, or how much you are **over** or **short**, for example **-₦2,000.00 short**. When anything differs, write what happened in the note.
+7. Press **Save for later** to keep your figures and come back, or **Submit end of day** when you are done.
+
+After you submit:
+
+- Your closing is read-only and you cannot record another payment, refund or reversal for that day. The screen says why. Tomorrow works as normal.
+- A supervisor approves it, or **returns** it with a reason. A returned closing shows the reason at the top: correct it and submit again.
+- If you forget, it stays in Draft. You and the supervisor are reminded the next morning, and the owner sees it on the dashboard.

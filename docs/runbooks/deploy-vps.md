@@ -17,7 +17,7 @@ If PHP 8.3 is not in your distribution's repositories, add `ppa:ondrej/php` firs
 ```sql
 CREATE DATABASE salon_live CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 CREATE USER 'salon'@'localhost' IDENTIFIED BY 'a-strong-password';
-GRANT ALL PRIVILEGES ON salon_live.* TO 'salon'@'localhost';
+GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX, REFERENCES, LOCK TABLES, CREATE TEMPORARY TABLES ON salon_live.* TO 'salon'@'localhost';
 ```
 
 ### Folders
@@ -92,6 +92,6 @@ sudo systemctl daemon-reload && sudo systemctl enable --now bizzmag-queue
 
 ## Check, update, roll back
 
-These work the same as on cPanel. See the "Part C", "Updating", "Rolling back" and "If the owner cannot sign in" sections of [deploy-cpanel.md](deploy-cpanel.md).
+These work the same as on cPanel. See the "Part C", "Updating", "Rolling back", "If the owner cannot sign in" and "After the first install" sections of [deploy-cpanel.md](deploy-cpanel.md): backups ([backups.md](backups.md)), monitoring ([monitoring.md](monitoring.md)), the restore drill ([restore.md](restore.md)) and every production setting ([production-env.md](production-env.md)).
 
 Nginx uses `$realpath_root`, so a new release is served as soon as the `current` link switches. No reload is needed.

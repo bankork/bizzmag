@@ -96,6 +96,19 @@ The 90-day history now has its payments: about 60% cash, 30% POS and 10% bank tr
 8. On an unpaid bill, **Void bill** keeps the number as voided and reopens the visit; finalising it again gives a new number.
 9. As **Ngozi**, open any visit and press **Show every step** under **History**.
 
+### Things to try in Phase 6
+
+Every earlier day of the history now has its end-of-day closings: everyone who took or gave back money submits at 20:00, most days with a ₦5,000 float, and Ngozi or Adunni approves the next morning. Six days ago Kemi was ₦2,000 short in cash and said why; nine days ago a closing was returned ("Count the POS slip again"), corrected and approved; yesterday's are submitted and waiting for approval; today's stay in Draft. Needs attention items older than 14 days are already marked reviewed. Run `app:demo --fresh` for the full Phase 6 history.
+
+1. Sign in as **Adunni**. **Admin** opens on the **Dashboard**: billed, collected and owed for today, money by method, end of day, bank transfers, and the **Needs attention** panel. Change the period to **This month**, then pick your own dates.
+2. Open **Reports**. Each figure matches its dashboard tile. **Download CSV** opens in Excel.
+3. Sign in as **Emeka**. Take a cash payment, then open **End of day**. The expected cash includes it. Enter a cash count ₦2,000 lower: the difference shows at once as **-₦2,000.00 short** and **Submit** asks for a note. Submit with a note, then try to record another payment for today: it is refused, with the reason.
+4. As **Ngozi**, open **Closings**. Yesterday's are waiting. Open Emeka's: expected against declared per method, the transfer list and the history. **Return** it with a reason. As Emeka, correct and submit again. As Ngozi, **Approve**. Ngozi cannot approve a closing she submitted herself.
+5. As **Adunni**, open the approved closing and **Reopen** it with a reason. Only the owner sees this button.
+6. Open **Needs attention**: the shortage from 6 days ago, removed items, reversals, refunds, the transfer that never arrived. **Mark as reviewed** with a note.
+7. Open **Imports**, download the customer template, add three rows with one bad phone number and upload it: the check shows the bad row and saves nothing. Fix it, upload again and press **Import**.
+8. Open **Audit** and search for **Refund given** in the last 90 days, or everything Ngozi did yesterday.
+
 ## What is in it, phase by phase
 
 | Phase | Adds |
@@ -105,8 +118,8 @@ The 90-day history now has its payments: about 60% cash, 30% POS and 10% bank tr
 | P2 | The price list in the database (5 service and 2 product categories, variants, products, credit splits) and 150 customers. A few share a phone number, as family members booked on one phone do, and some have no phone |
 | P3 | Today's visits in every state: waiting, done by one, done by three, disputed, and an extra service waiting for approval. Added once per day, so running `app:demo` again tomorrow adds a new morning |
 | P4 | About 90 days of billed visits (around 1,500): about 15 a weekday, about 31 on Saturdays, a few on Sundays; three-person braids; extra services approved and rejected; discounts within and above caps; changed prices; a few cancelled visits; a bill finalised with an exception every 12 days. Added once; `--vat` bills them with VAT at 7.5% |
-| P5 (now) | Payments on that history through the real actions: deposits, cash, POS and transfers (most confirmed, a few still waiting, one not received), a reversal, two refunds, a corrected bill and a voided one |
-| P6 | Cashier closings, including a cash shortage |
+| P5 | Payments on that history through the real actions: deposits, cash, POS and transfers (most confirmed, a few still waiting, one not received), a reversal, two refunds, a corrected bill and a voided one |
+| P6 (now) | End-of-day closings for every earlier day through the real actions: floats, a ₦2,000 cash shortage, a returned and resubmitted closing, yesterday's waiting for approval, today's in Draft; older Needs attention items reviewed |
 | P7 | A month of staff performance and bonus calculations |
 
 ## The price list
