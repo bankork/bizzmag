@@ -6,7 +6,7 @@ test("the owner adds a cashier, who signs in and must choose a new password", as
   await expect(page).toHaveURL(/\/admin\/$/);
 
   await page.getByRole("navigation", { name: "Owner and admin" }).getByRole("link", { name: "Staff" }).click();
-  await expect(page.getByText("Kemi Adeyemi")).toBeVisible();
+  await expect(page.getByText("Kemi Adeyemi", { exact: true }).first()).toBeVisible();
 
   await page.getByRole("button", { name: "Add staff" }).click();
   const dialog = page.getByRole("dialog");

@@ -391,7 +391,13 @@ export type InvoiceSummary = {
   business_day: string | null;
   finalised_at: string | null;
   total_kobo: number;
+  /** In lists only: what has been paid and what is still owed. */
+  paid_kobo?: number;
+  balance_kobo?: number;
+  payment_status?: "paid" | "partially_paid" | "unpaid" | "voided";
 };
+
+export type WorkQueue = Partial<Record<"approvals" | "unpaid_bills" | "closings_to_approve" | "transfers_to_confirm" | "review_queue" | "bonuses_to_approve" | "bonuses_to_pay", number>>;
 
 export type Invoice = InvoiceSummary & {
   void: { reason: string | null; by: string | null; at: string | null } | null;
@@ -448,7 +454,7 @@ export type AppNotification = {
   type: string;
   title: string;
   body: string | null;
-  data: { order_id?: number; order_item_id?: number; execution_id?: number; approval_request_id?: number; reference?: string; approved?: boolean; high_priority?: boolean };
+  data: { order_id?: number; order_item_id?: number; execution_id?: number; approval_request_id?: number; reference?: string; approved?: boolean; high_priority?: boolean; closing_id?: number; business_day?: string; audience?: "self" | "approver" };
   read: boolean;
   created_at: string;
 };
@@ -657,6 +663,8 @@ export type Dashboard = {
   };
   attention: { count: number; items: ExceptionRow[] };
   recent_activity: (TimelineEvent & { order_id: number | null })[];
+  staff: DashboardStaff;
+  bonuses: DashboardBonuses;
 };
 
 export type ReportName = "revenue" | "payments" | "outstanding" | "transfers" | "discounts-tax";
@@ -706,6 +714,178 @@ export type ImportRow = {
 
 export type AuditItem = TimelineEvent & { subject_type: string | null; subject_id: number | null; order_id: number | null };
 
-export type AuditPage = { items: AuditItem[]; page: number; has_more: boolean };
+export type AuditPage = { items: AuditItem[]; page: number; has_more: boolean; pagination: Pagination };
 
-export type AuditFilters = { from?: string; to?: string; actor_id?: number; action?: string; order_reference?: string; page?: number };
+export type AuditFilters = { from?: string; to?: string; actor_id?: number; action?: string; order_reference?: string; page?: number; per_page?: number };
+
+/** Phase 7: staff performance (SRS §4.17) and bonuses (§4.18). */
+export type ProvisionalFigures = { services: number; value_kobo: number; estimated_share_kobo: number };
+
+export type PerformanceSummary = {
+  employee_id: number;
+  name: string;
+  services: number;
+  solo: number;
+  collaborative: number;
+  customers: number;
+  participated_kobo: number;
+  allocated_kobo: number;
+  collected_kobo: number;
+  provisional: ProvisionalFigures;
+};
+
+export type PerformanceBreakdown = { id: number; name: string; services: number; allocated_kobo: number };
+
+export type PersonPerformance = PerformanceSummary & { by_service: PerformanceBreakdown[]; by_category: PerformanceBreakdown[] };
+
+export type MyPerformance = { period: { from: string; to: string; preset: string }; person: PersonPerformance | null };
+
+export type TeamPerformance = {
+  period: { from: string; to: string; preset: string };
+  people: PerformanceSummary[];
+  totals: { services: number; allocated_kobo: number; collected_kobo: number; net_service_kobo: number; without_work_kobo: number; reconciles: boolean };
+};
+
+export type BonusPeriodKind = "weekly" | "monthly";
+export type BonusBasis = "allocated" | "collected" | "count";
+export type BonusTier = { from: number; rate_bp: number };
+export type BonusFormula =
+  | { type: "percentage"; rate_bp: number }
+  | { type: "per_service"; amount_kobo: number }
+  | { type: "threshold"; threshold: number; amount_kobo: number }
+  | { type: "tiered"; tiers: BonusTier[] };
+
+export type BonusRuleDefinition = {
+  schema_version?: number;
+  period: BonusPeriodKind;
+  basis: BonusBasis;
+  formula: BonusFormula;
+  filters: { category_ids: number[]; employee_ids: number[]; role_ids: number[] };
+  minimums: { service_count: number | null; allocated_kobo: number | null };
+};
+
+export type BonusPeriod = { start: string; end: string; label: string };
+
+export type BonusRule = {
+  id: number;
+  name: string;
+  is_active: boolean;
+  version_no: number | null;
+  definition: BonusRuleDefinition | null;
+  updated_at: string;
+  versions?: { version_no: number; definition: BonusRuleDefinition; created_by: string; created_at: string }[];
+  last_finished?: Record<BonusPeriodKind, BonusPeriod>;
+};
+
+export type BonusStatus = "calculated" | "approved" | "paid" | "voided";
+
+export type BonusResult = {
+  basis: number;
+  formula_kobo: number;
+  adjustments_kobo: number;
+  payable_kobo: number;
+  carry_forward_kobo: number;
+  unmet_minimums: { measure: "service_count" | "allocated_kobo"; required: number; actual: number }[];
+  steps: Record<string, number>[];
+};
+
+export type BonusAdjustmentState = "waiting" | "included" | "used";
+
+export type BonusAdjustment = {
+  id: number;
+  employee: { id: number; name: string };
+  rule: { id: number; name: string; is_active: boolean };
+  kind: "correction" | "carry_forward";
+  origin_period: BonusPeriod;
+  origin_calculation_id: number | null;
+  amount_kobo: number;
+  reason: string;
+  state: BonusAdjustmentState;
+  used_in: { calculation_id: number; run_id: number; period: BonusPeriod; status: BonusStatus } | null;
+  created_at: string;
+};
+
+export type BonusInput = {
+  invoice_number: string;
+  order_id: number;
+  visit_reference: string;
+  service: string;
+  share_bp: number;
+  line_net_kobo: number;
+  allocated_kobo: number;
+  collected_kobo: number;
+  paid_kobo: number;
+  total_kobo: number;
+};
+
+export type BonusLine = {
+  id: number;
+  run_id: number;
+  rule: { id: number; name: string };
+  version_no: number;
+  basis: BonusBasis | null;
+  employee: { id: number; name: string };
+  period: BonusPeriod;
+  basis_value: number;
+  formula_kobo: number;
+  adjustments_kobo: number;
+  payable_kobo: number;
+  carry_forward_kobo: number;
+  status: BonusStatus;
+  status_label: string;
+  inputs_changed: boolean;
+  calculated_by_id: number;
+  calculated_at: string;
+  approved_by: string | null;
+  approved_at: string | null;
+  approval_sod_exempt: boolean;
+  voided_by: string | null;
+  voided_at: string | null;
+  void_reason: string | null;
+  paid_at: string | null;
+  payment: { amount_kobo: number; paid_on: string; method: "cash" | "transfer"; method_label: string; reference: string | null; paid_by: string } | null;
+  definition?: BonusRuleDefinition;
+  breakdown?: BonusResult & { figures: { allocated_kobo: number; collected_kobo: number; services: number }; in_scope: boolean };
+  adjustments?: BonusAdjustment[];
+  inputs?: BonusInput[];
+};
+
+export type BonusRunBrief = {
+  id: number;
+  rule: { id: number; name: string };
+  period: BonusPeriod;
+  calculated_by: string;
+  calculated_at: string;
+  lines: number;
+  payable_kobo: number;
+  calculated: number;
+  approved: number;
+  paid: number;
+  inputs_changed: number;
+  not_qualified: number;
+};
+
+export type BonusRun = {
+  id: number;
+  rule: { id: number; name: string; is_active: boolean };
+  version_no: number;
+  definition: BonusRuleDefinition;
+  period: BonusPeriod;
+  calculated_by: string;
+  calculated_by_id: number;
+  calculated_at: string;
+  replaced: boolean;
+  lines: BonusLine[];
+  voided: BonusLine[];
+  not_qualified: { employee_id: number; name: string; basis: number; unmet_minimums: BonusResult["unmet_minimums"] }[];
+  totals: { payable_kobo: number; calculated: number; approved: number; paid: number; inputs_changed: number };
+};
+
+export type DashboardStaff = {
+  people: number;
+  allocated_kobo: number;
+  services: number;
+  top: { employee_id: number; name: string; services: number; allocated_kobo: number; collected_kobo: number }[];
+};
+
+export type DashboardBonuses = Record<"calculated" | "approved" | "paid" | "adjustments_waiting", { count: number; kobo: number }>;

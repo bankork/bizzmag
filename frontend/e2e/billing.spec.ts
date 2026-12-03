@@ -61,7 +61,7 @@ test("an unrecorded service stops the cashier, and a supervisor bills it with an
   await expect(ngozi.getByText(/Billed on invoice INV-/)).toBeVisible();
 
   const owner = await person(browser, "adunni@adunni.test");
-  await owner.goto("/admin/exceptions/");
+  await owner.goto("/admin/review-queue/");
   const row = owner.getByRole("list", { name: "Exceptions" }).getByRole("listitem").filter({ hasText: "Bisola" });
   await expect(row.filter({ hasText: "Billed with an exception" })).toBeVisible();
 });

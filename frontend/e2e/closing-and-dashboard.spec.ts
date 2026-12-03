@@ -98,7 +98,7 @@ test("a cashier closes the day ₦2,000 short with a note, cannot take more mone
   const again = ngozi.getByRole("list", { name: "Closings" }).getByRole("listitem").filter({ hasText: "Emeka" }).filter({ hasText: "-₦2,000.00 short" });
   await again.getByRole("button", { name: "Open" }).click();
   await expect(ngozi.getByTestId("closing-detail")).toContainText("Earlier submissions (1)");
-  await ngozi.getByRole("button", { name: "Approve" }).click();
+  await ngozi.getByTestId("closing-detail").getByRole("button", { name: "Approve", exact: true }).click();
   await ngozi.getByRole("dialog").getByRole("button", { name: "Approve" }).click();
   await expect(again).toHaveCount(0);
 
@@ -106,11 +106,11 @@ test("a cashier closes the day ₦2,000 short with a note, cannot take more mone
   const owner = await person(browser, "adunni@adunni.test");
   await owner.goto("/admin/");
   await expect(owner.getByTestId("billed")).toBeVisible();
-  await expect(owner.getByRole("list", { name: "Needs attention" })).toContainText("End of day does not match");
+  await expect(owner.getByRole("list", { name: "Review queue" })).toContainText("End of day does not match");
   await expect(owner.getByRole("list", { name: "Closings that do not match" })).toContainText("Emeka");
 
   await owner.goto("/admin/closings/");
-  await owner.getByLabel("Show").selectOption("approved");
+  await owner.getByRole("group", { name: "Show" }).getByRole("button", { name: "Approved", exact: true }).click();
   const approved = owner.getByRole("list", { name: "Closings" }).getByRole("listitem").filter({ hasText: "Emeka" }).filter({ hasText: "-₦2,000.00 short" });
   await approved.getByRole("button", { name: "Open" }).click();
   await owner.getByRole("button", { name: "Reopen" }).click();
@@ -139,11 +139,11 @@ test("the owner imports customers: a bad row is shown, the fixed file is importe
   await page.getByRole("button", { name: "Check file" }).click();
   await page.getByRole("button", { name: "Import 2 rows" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Import" }).click();
-  await expect(page.getByRole("list", { name: "Import history" })).toContainText("2 created, 0 skipped");
+  await expect(page.getByRole("table", { name: "Import history" })).toContainText("2 created, 0 skipped");
 
   await page.goto("/desk/customers/");
   await page.getByLabel("Search customers").fill("Oluchi Eze");
-  await page.getByRole("button", { name: "Search" }).click();
+  await page.getByRole("button", { name: "Search", exact: true }).click();
   await expect(page.getByRole("link", { name: /Oluchi Eze/ })).toBeVisible();
 });
 
@@ -159,6 +159,6 @@ test("the owner downloads a report as CSV and finds the end-of-day steps in the 
 
   await page.goto("/admin/audit/");
   await page.getByLabel("Action").selectOption({ label: "End of day reopened" });
-  await page.getByRole("button", { name: "Search" }).click();
-  await expect(page.getByRole("list", { name: "Audit results" })).toContainText("Found the ₦2,000 in the tip jar");
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+  await expect(page.getByRole("table", { name: "Audit results" })).toContainText("Found the ₦2,000 in the tip jar");
 });

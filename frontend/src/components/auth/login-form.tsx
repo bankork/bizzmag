@@ -122,7 +122,7 @@ export function LoginForm() {
         </div>
       </FormField>
 
-      <Button type="submit" size="lg" className="h-11 w-full" disabled={isSubmitting || !hydrated}>
+      <Button type="submit" size="lg" className="h-12 w-full text-[15px] shadow-[0_10px_24px_-12px_rgba(91,42,134,0.7)]" disabled={isSubmitting || !hydrated}>
         {isSubmitting ? "Signing in..." : "Sign in"}
       </Button>
 

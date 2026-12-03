@@ -14,6 +14,7 @@ type ConfirmDialogProps = {
   destructive?: boolean;
   /** The trigger's look; outline (or destructive) when not given. */
   triggerVariant?: "default" | "outline" | "secondary";
+  triggerSize?: "default" | "sm";
   children?: ReactNode;
   onConfirm: () => Promise<void>;
 };
@@ -22,7 +23,7 @@ type ConfirmDialogProps = {
  * Asks before an action that changes someone's access. Shows the server's
  * message if the action is refused.
  */
-export function ConfirmDialog({ trigger, title, description, confirmLabel, destructive = false, triggerVariant, children, onConfirm }: ConfirmDialogProps) {
+export function ConfirmDialog({ trigger, title, description, confirmLabel, destructive = false, triggerVariant, triggerSize = "default", children, onConfirm }: ConfirmDialogProps) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
@@ -49,7 +50,7 @@ export function ConfirmDialog({ trigger, title, description, confirmLabel, destr
         setFailure(null);
       }}
     >
-      <DialogTrigger render={<Button variant={triggerVariant ?? (destructive ? "destructive" : "outline")} />}>{trigger}</DialogTrigger>
+      <DialogTrigger render={<Button variant={triggerVariant ?? (destructive ? "destructive" : "outline")} size={triggerSize} />}>{trigger}</DialogTrigger>
       <DialogContent>
         <DialogTitle>{title}</DialogTitle>
         <DialogDescription>{description}</DialogDescription>

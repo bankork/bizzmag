@@ -1,9 +1,9 @@
 "use client";
 
+import { Pager } from "@/components/shared/data-table";
 import { useState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { ExecutionStatus } from "@/lib/api/types";
 import { useMyWork } from "@/lib/api/visits";
@@ -55,16 +55,7 @@ export function MyWork() {
           </li>
         ))}
       </ul>
-      {pagination && pagination.last_page > 1 ? (
-        <div className="flex justify-between">
-          <Button variant="outline" disabled={page <= 1} onClick={() => setPage(page - 1)}>
-            Newer
-          </Button>
-          <Button variant="outline" disabled={page >= pagination.last_page} onClick={() => setPage(page + 1)}>
-            Older
-          </Button>
-        </div>
-      ) : null}
+      <Pager pagination={pagination} onPage={setPage} noun="service" />
     </div>
   );
 }

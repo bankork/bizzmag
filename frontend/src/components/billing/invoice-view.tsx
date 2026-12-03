@@ -1,5 +1,6 @@
 "use client";
 
+import { Segmented, SegmentedButton } from "@/components/shared/kit";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -9,7 +10,6 @@ import { DocumentActions } from "@/components/payments/document-actions";
 import { ReasonDialog } from "@/components/visits/reason-dialog";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useInvoice } from "@/lib/api/billing";
@@ -19,6 +19,7 @@ import type { Invoice } from "@/lib/api/types";
 import { useAuth } from "@/lib/auth/auth-provider";
 import { formatBasisPoints, formatDateTime } from "@/lib/format";
 import { formatKobo } from "@/lib/money";
+import { useAreaLinks } from "@/lib/area-links";
 
 /**
  * One issued invoice, read-only (FR-INV-004, FR-INV-006): the lines,
@@ -29,6 +30,7 @@ import { formatKobo } from "@/lib/money";
  * FR-INV-015).
  */
 export function InvoiceView() {
+  const links = useAreaLinks();
   const params = useSearchParams();
   const id = Number(params.get("id")) || null;
   const invoice = useInvoice(id);
@@ -55,7 +57,7 @@ export function InvoiceView() {
 
   return (
     <div className="space-y-4">
-      <Link href="/desk/invoices/" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+      <Link href={links.invoices} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-4" aria-hidden />
         Invoices
       </Link>
@@ -67,7 +69,7 @@ export function InvoiceView() {
           </div>
           <p className="text-sm text-muted-foreground">
             {data.order.customer_name} ·{" "}
-            <Link href={`/desk/visit/?id=${data.order.id}`} className="underline-offset-4 hover:underline">
+            <Link href={links.visit(data.order.id)} className="underline-offset-4 hover:underline">
               visit {data.order.reference}
             </Link>{" "}
             · {formatDateTime(data.finalised_at)} by {revision?.created_by}
@@ -87,13 +89,15 @@ export function InvoiceView() {
       ) : null}
 
       {data.revisions.length > 1 ? (
-        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Revisions">
-          <span className="text-sm text-muted-foreground">Revisions:</span>
-          {data.revisions.map((candidate) => (
-            <Button key={candidate.revision_no} type="button" size="sm" variant={candidate.revision_no === revisionNo ? "default" : "outline"} aria-pressed={candidate.revision_no === revisionNo} onClick={() => setShown(candidate.revision_no)}>
-              {candidate.revision_no === 1 ? "Original" : `R${candidate.revision_no}`}
-            </Button>
-          ))}
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="text-[13px] font-semibold text-muted-foreground">Revisions</span>
+          <Segmented label="Revisions">
+            {data.revisions.map((candidate) => (
+              <SegmentedButton key={candidate.revision_no} active={candidate.revision_no === revisionNo} onClick={() => setShown(candidate.revision_no)}>
+                {candidate.revision_no === 1 ? "Original" : `R${candidate.revision_no}`}
+              </SegmentedButton>
+            ))}
+          </Segmented>
         </div>
       ) : null}
 

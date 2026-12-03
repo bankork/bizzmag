@@ -206,12 +206,12 @@ test("the owner rejects a transfer that never arrived and the visit owes the mon
 
   const owner = await person(browser, "adunni@adunni.test");
   await owner.goto("/admin/transfers/");
-  const row = owner.getByRole("list", { name: "Transfers" }).getByRole("listitem").filter({ hasText: "TRF/TEMITOPE/GTB" });
+  const row = owner.getByRole("table", { name: "Transfers" }).getByRole("row").filter({ hasText: "TRF/TEMITOPE/GTB" });
   await row.getByRole("button", { name: "Not received" }).click();
   const dialog = owner.getByRole("dialog");
   await dialog.getByLabel("Reason").fill("Not in the GTBank account");
   await dialog.getByRole("button", { name: "Mark not received" }).click();
-  await expect(owner.getByRole("list", { name: "Transfers" }).getByText("TRF/TEMITOPE/GTB")).toHaveCount(0);
+  await expect(owner.getByText("TRF/TEMITOPE/GTB")).toHaveCount(0);
 
   await page.goto(`/desk/visit/?id=${visitId}`);
   await expect(page.getByTestId("balance")).toHaveText("₦8,000.00");

@@ -1,7 +1,7 @@
 "use client";
 
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { apiFetch } from "./client";
+import { apiFetch, apiFetchPage, type PageQuery } from "./client";
 import type { BillPreview, DiscountKind, ExceptionRow, Invoice, InvoiceSummary, Order, Pagination, RefundChoice } from "./types";
 import { LIVE_REFRESH_MS, visitKeys } from "./visits";
 
@@ -16,10 +16,10 @@ export const billKeys = {
   preview: (orderId: number) => ["bills", "preview", orderId] as const,
   invoices: (filters: InvoiceFilters) => ["bills", "invoices", filters] as const,
   invoice: (id: number) => ["bills", "invoice", id] as const,
-  exceptions: (reviewed: ExceptionFilter) => ["bills", "exceptions", reviewed] as const,
+  exceptions: (reviewed: ExceptionFilter, page: PageQuery = {}) => ["bills", "exceptions", reviewed, page] as const,
 };
 
-export type InvoiceFilters = { q?: string; page?: number };
+export type InvoiceFilters = { q?: string; page?: number; perPage?: number; owed?: boolean };
 
 export type ExceptionFilter = "all" | "no" | "yes";
 
@@ -36,7 +36,7 @@ export function useInvoices(filters: InvoiceFilters) {
   return useQuery({
     queryKey: billKeys.invoices(filters),
     queryFn: async () => {
-      const result = await apiFetch<InvoiceSummary[]>("invoices", { query: { "filter[q]": filters.q || undefined, page: filters.page } });
+      const result = await apiFetch<InvoiceSummary[]>("invoices", { query: { "filter[q]": filters.q || undefined, "filter[payment]": filters.owed ? "owed" : undefined, page: filters.page, per_page: filters.perPage } });
 
       return { invoices: result.data, pagination: result.meta?.pagination as Pagination | undefined };
     },
@@ -52,10 +52,11 @@ export function useInvoice(id: number | null) {
   });
 }
 
-export function useExceptions(reviewed: ExceptionFilter) {
+export function useExceptions(reviewed: ExceptionFilter, page: PageQuery = {}) {
   return useQuery({
-    queryKey: billKeys.exceptions(reviewed),
-    queryFn: async () => (await apiFetch<ExceptionRow[]>("exceptions", { query: { "filter[reviewed]": reviewed === "all" ? undefined : reviewed } })).data,
+    queryKey: billKeys.exceptions(reviewed, page),
+    queryFn: () => apiFetchPage<ExceptionRow>("exceptions", page, { query: { "filter[reviewed]": reviewed === "all" ? undefined : reviewed } }),
+    placeholderData: keepPreviousData,
     refetchInterval: 60_000,
   });
 }

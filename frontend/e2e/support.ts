@@ -39,6 +39,13 @@ export async function closePeople() {
 }
 
 export async function signOut(page: Page) {
-  await page.getByRole("button", { name: "Sign out" }).first().click();
+  const button = page.getByRole("button", { name: "Sign out" }).first();
+
+  // On a phone, and in the Staff area, signing out is in the menu.
+  if (!(await button.isVisible())) {
+    await page.getByRole("button", { name: "Open menu" }).click();
+  }
+
+  await page.getByRole("button", { name: "Sign out" }).filter({ visible: true }).first().click();
   await expect(page).toHaveURL(/\/login\/$/);
 }

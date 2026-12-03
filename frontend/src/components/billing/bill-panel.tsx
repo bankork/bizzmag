@@ -19,6 +19,7 @@ import type { BillPreview, Breakdown, Finding } from "@/lib/api/types";
 import { useAuth } from "@/lib/auth/auth-provider";
 import { formatBasisPoints } from "@/lib/format";
 import { formatKobo } from "@/lib/money";
+import { useAreaLinks } from "@/lib/area-links";
 
 /**
  * The bill on the visit page (SRS §8.3): what stops it, the draft worked
@@ -43,7 +44,7 @@ export function BillPanel({ orderId }: { orderId: number }) {
   }
 
   return (
-    <Card>
+    <Card id="bill" className="scroll-mt-28">
       <CardHeader className="flex flex-row items-center justify-between gap-2">
         <CardTitle>Bill</CardTitle>
         <Badge variant="outline">Draft, no number yet</Badge>
@@ -64,10 +65,11 @@ export function BillPanel({ orderId }: { orderId: number }) {
 }
 
 function BilledSummary({ bill }: { bill: BillPreview }) {
+  const links = useAreaLinks();
   const informational = bill.findings.filter((finding) => !finding.blocking);
 
   return (
-    <Card>
+    <Card id="bill" className="scroll-mt-28">
       <CardHeader>
         <CardTitle>Bill</CardTitle>
       </CardHeader>
@@ -78,7 +80,7 @@ function BilledSummary({ bill }: { bill: BillPreview }) {
               Billed on invoice <span className="font-semibold tabular-nums">{bill.invoice.number}</span>
             </p>
             <div className="flex gap-2">
-              <Link href={`/desk/invoice/?id=${bill.invoice.id}`} className="inline-flex h-8 items-center rounded-lg border px-3 text-sm hover:bg-muted">
+              <Link href={links.invoice(bill.invoice.id)} className="inline-flex h-8 items-center rounded-lg border px-3 text-sm hover:bg-muted">
                 Open invoice
               </Link>
               <DocumentActions type="invoice" id={bill.invoice.id} number={bill.invoice.number} />

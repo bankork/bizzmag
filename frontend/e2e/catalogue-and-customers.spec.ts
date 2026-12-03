@@ -51,7 +51,7 @@ test("the desk adds a customer and is warned when the number is already used", a
   }
 
   await page.getByLabel("Search customers").fill("08170007070");
-  await page.getByRole("button", { name: "Search" }).click();
+  await page.getByRole("button", { name: "Search", exact: true }).click();
   await expect(page.getByRole("link", { name: /Ireti Balogun/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /Ronke Balogun/ })).toBeVisible();
 });

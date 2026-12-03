@@ -1,6 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { MoonStar } from "lucide-react";
+import { cn } from "cn";
+import { Pager, usePaging } from "@/components/shared/data-table";
+import { Avatar, EmptyState, UnderlineTab, UnderlineTabs } from "@/components/shared/kit";
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import { ClosingHistory, ClosingLinesTable, ClosingStatusBadge, ClosingTransfers, Difference } from "@/components/closing/closing-figures";
 import { ReasonDialog } from "@/components/visits/reason-dialog";
@@ -8,7 +12,6 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { NativeSelect } from "@/components/ui/native-select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useIdempotencyKey } from "@/lib/api/idempotency";
 import { closingRequests, useClosing, useClosingMutation, useClosings, usePosTotal, type ClosingFilters } from "@/lib/api/reporting";
@@ -29,59 +32,92 @@ export function ClosingsReview() {
   const [filter, setFilter] = useState<Filter>("submitted");
   const [day, setDay] = useState("");
   const [selected, setSelected] = useState<number | null>(null);
+  const paging = usePaging();
   const filters: ClosingFilters = filter === "day" ? { day: day || undefined } : { status: filter as ClosingStatus };
-  const closings = useClosings(filters);
+  const closings = useClosings(filters, paging.query);
+  const rows = closings.data?.items;
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-end gap-3">
-        <div className="space-y-1">
-          <label htmlFor="closing-filter" className="text-sm">
-            Show
+    <div className="flex flex-col gap-5">
+      <UnderlineTabs label="Show">
+        {FILTERS.map((tab) => (
+          <UnderlineTab
+            key={tab.key}
+            active={filter === tab.key}
+            count={filter === tab.key ? closings.data?.pagination?.total : undefined}
+            onClick={() => {
+              setFilter(tab.key);
+              setSelected(null);
+              paging.reset();
+            }}
+          >
+            {tab.label}
+          </UnderlineTab>
+        ))}
+      </UnderlineTabs>
+
+      {filter === "day" ? (
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="closing-day" className="text-[13px] font-semibold">
+            Day
           </label>
-          <NativeSelect id="closing-filter" value={filter} onChange={(event) => setFilter(event.target.value as Filter)} className="w-56">
-            <option value="submitted">Waiting for approval</option>
-            <option value="draft">Not submitted yet</option>
-            <option value="approved">Approved</option>
-            <option value="day">One day</option>
-          </NativeSelect>
+          <Input
+            id="closing-day"
+            type="date"
+            value={day}
+            onChange={(event) => {
+              setDay(event.target.value);
+              paging.reset();
+            }}
+            className="w-48"
+          />
         </div>
-        {filter === "day" ? (
-          <div className="space-y-1">
-            <label htmlFor="closing-day" className="text-sm">
-              Day
-            </label>
-            <Input id="closing-day" type="date" value={day} onChange={(event) => setDay(event.target.value)} className="w-44" />
-          </div>
-        ) : null}
-      </div>
+      ) : null}
 
       {filter === "day" && day ? <PosTotal day={day} /> : null}
 
-      {closings.isPending ? <Skeleton className="h-40 w-full" /> : null}
+      {closings.isPending ? <Skeleton className="h-40 w-full rounded-[18px]" /> : null}
       {closings.isError ? <Alert variant="destructive">{closings.error.message}</Alert> : null}
-      {closings.data?.length === 0 ? <p className="rounded-xl border bg-card p-6 text-center text-sm text-muted-foreground">Nothing here.</p> : null}
+      {rows?.length === 0 ? (
+        <EmptyState icon={MoonStar} title="Nothing here">
+          {filter === "submitted" ? "No end of day is waiting for approval." : "No end of day in this view."}
+        </EmptyState>
+      ) : null}
 
-      {closings.data && closings.data.length > 0 ? (
-        <ul className="divide-y rounded-xl border bg-card" aria-label="Closings">
-          {closings.data.map((closing) => (
-            <li key={closing.id}>
-              <ClosingRow closing={closing} open={selected === closing.id} onOpen={() => setSelected(selected === closing.id ? null : closing.id)} />
-              {selected === closing.id ? <ClosingDetail id={closing.id} /> : null}
-            </li>
-          ))}
-        </ul>
+      {rows && rows.length > 0 ? (
+        <div className="overflow-hidden rounded-[18px] border bg-card">
+          <ul className={cn("divide-y divide-[#f5f1f7]", closings.isPlaceholderData && "opacity-60")} aria-label="Closings">
+            {rows.map((closing) => (
+              <li key={closing.id}>
+                <ClosingRow closing={closing} open={selected === closing.id} onOpen={() => setSelected(selected === closing.id ? null : closing.id)} />
+                {selected === closing.id ? <ClosingDetail id={closing.id} /> : null}
+              </li>
+            ))}
+          </ul>
+          <div className="border-t px-5 py-3">
+            <Pager pagination={closings.data?.pagination} onPage={paging.onPage} onPageSize={paging.onPageSize} noun="closing" />
+          </div>
+        </div>
       ) : null}
     </div>
   );
 }
 
+const FILTERS: { key: Filter; label: string }[] = [
+  { key: "submitted", label: "Waiting for approval" },
+  { key: "draft", label: "Not submitted yet" },
+  { key: "approved", label: "Approved" },
+  { key: "day", label: "One day" },
+];
+
 function ClosingRow({ closing, open, onOpen }: { closing: ClosingBrief; open: boolean; onOpen: () => void }) {
   return (
-    <div className="flex flex-col gap-2 p-3 sm:flex-row sm:items-center sm:justify-between">
-      <div className="min-w-0 space-y-0.5 text-sm">
+    <div className="flex flex-col gap-2 px-5 py-3.5 hover:bg-[#fbf8fd] sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex min-w-0 items-center gap-3">
+        <Avatar name={closing.person.name} className="hidden sm:flex" />
+        <div className="min-w-0 space-y-0.5 text-sm">
         <p className="flex flex-wrap items-center gap-2">
-          <span className="font-medium">{closing.person.name}</span>
+          <span className="font-semibold">{closing.person.name}</span>
           <span className="text-muted-foreground">{formatBusinessDay(closing.business_day)}</span>
           <ClosingStatusBadge status={closing.status} />
         </p>
@@ -90,6 +126,7 @@ function ClosingRow({ closing, open, onOpen }: { closing: ClosingBrief; open: bo
           {closing.submitted_at ? `. Submitted ${formatDateTime(closing.submitted_at)}` : ""}
           {closing.approved_by ? `. Approved by ${closing.approved_by}` : ""}
         </p>
+        </div>
       </div>
       <div className="flex shrink-0 items-center gap-3">
         {closing.discrepancy_kobo !== null ? <Difference kobo={closing.discrepancy_kobo} /> : <span className="text-xs text-muted-foreground">Not counted yet</span>}
@@ -121,7 +158,7 @@ function ClosingDetail({ id }: { id: number }) {
   const earlier = data.submissions.slice(0, -1);
 
   return (
-    <div className="space-y-4 border-t bg-muted/30 p-3" data-testid="closing-detail">
+    <div className="space-y-4 border-t bg-[#faf8fc] p-5" data-testid="closing-detail">
       {data.event_count === 0 && data.status === "draft" ? <p className="text-sm text-muted-foreground">No money recorded yet.</p> : null}
       <ClosingLinesTable lines={data.lines} caption={`${data.person.name}, ${formatBusinessDay(data.business_day)}`} />
       {data.opening_float_kobo ? <p className="text-sm text-muted-foreground">Opening float {formatKobo(data.opening_float_kobo)}, taken off the cash count.</p> : null}

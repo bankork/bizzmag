@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Download } from "lucide-react";
+import { Download, Upload } from "lucide-react";
+import { DataTable, Pager, usePaging, type Column } from "@/components/shared/data-table";
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -36,7 +37,8 @@ export function ImportsView() {
   const [checked, setChecked] = useState<ImportBatch | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const upload = useImportMutation(importRequests.upload);
-  const history = useImports();
+  const historyPaging = usePaging(10);
+  const history = useImports(historyPaging.query);
 
   async function check() {
     if (!file) {
@@ -126,41 +128,34 @@ export function ImportsView() {
 
       {checked ? <CheckResult key={checked.id} batch={checked} onDone={setChecked} /> : null}
 
-      <section className="space-y-2" aria-labelledby="import-history">
-        <h2 id="import-history" className="font-semibold">
+      <section className="flex flex-col gap-3" aria-labelledby="import-history">
+        <h2 id="import-history" className="font-heading text-lg font-bold">
           Import history
         </h2>
-        {history.isPending ? <Skeleton className="h-24 w-full" /> : null}
-        {history.data?.length === 0 ? <p className="text-sm text-muted-foreground">No imports yet.</p> : null}
-        {history.data && history.data.length > 0 ? (
-          <ul className="divide-y rounded-xl border bg-card text-sm" aria-label="Import history">
-            {history.data.map((batch) => (
-              <li key={batch.id} className="flex flex-col gap-1 p-3 sm:flex-row sm:items-center sm:justify-between">
-                <span>
-                  <span className="font-medium">{batch.type_label}</span>, {batch.file_name}
-                  <span className="block text-xs text-muted-foreground">
-                    {batch.total_rows} rows. {batch.status === "imported" ? `${batch.created_count} created, ${batch.skipped_count} skipped. ` : ""}
-                    Checked by {batch.checked_by}, {formatDateTime(batch.checked_at)}
-                  </span>
-                </span>
-                <Badge variant={STATUS[batch.status].variant}>{STATUS[batch.status].label}</Badge>
-              </li>
-            ))}
-          </ul>
-        ) : null}
+        <DataTable
+          label="Import history"
+          columns={HISTORY_COLUMNS}
+          rows={history.data?.items}
+          rowKey={(batch) => batch.id}
+          loading={history.isPending || history.isPlaceholderData}
+          empty={{ icon: Upload, title: "No imports yet", body: "Files you check and import show here." }}
+          footer={<Pager pagination={history.data?.pagination} onPage={historyPaging.onPage} onPageSize={historyPaging.onPageSize} noun="import" />}
+        />
       </section>
     </div>
   );
 }
 
 function CheckResult({ batch, onDone }: { batch: ImportBatch; onDone: (batch: ImportBatch) => void }) {
-  const rows = useImportRows(batch.id);
+  const rowPaging = usePaging(50);
+  const rows = useImportRows(batch.id, undefined, rowPaging.query);
   const commit = useImportMutation(importRequests.commit);
   const discard = useImportMutation(importRequests.discard);
   const [createDuplicates, setCreateDuplicates] = useState(false);
   const open = batch.status === "checked";
   const toCreate = batch.valid_rows + (createDuplicates && batch.type === "customers" ? batch.duplicate_rows : 0);
-  const problems = (rows.data ?? []).filter((row) => row.outcome === "invalid" || row.outcome === "duplicate");
+  // The server lists rows with errors first, then likely duplicates.
+  const problems = (rows.data?.items ?? []).filter((row) => row.outcome === "invalid" || row.outcome === "duplicate");
 
   return (
     <Card>
@@ -177,11 +172,18 @@ function CheckResult({ batch, onDone }: { batch: ImportBatch; onDone: (batch: Im
         {batch.invalid_rows > 0 && open ? <Alert variant="warning">Fix the rows with errors in your file and upload it again. Nothing has been saved.</Alert> : null}
         {rows.isPending ? <Skeleton className="h-24 w-full" /> : null}
         {problems.length > 0 ? (
-          <ul className="max-h-96 divide-y overflow-y-auto rounded-lg border text-sm" aria-label="Rows to look at">
-            {problems.map((row) => (
-              <ProblemRow key={row.row_no} row={row} />
-            ))}
-          </ul>
+          <div className="overflow-hidden rounded-[14px] border">
+            <ul className="divide-y text-sm" aria-label="Rows to look at">
+              {problems.map((row) => (
+                <ProblemRow key={row.row_no} row={row} />
+              ))}
+            </ul>
+            {(rows.data?.pagination?.last_page ?? 1) > 1 ? (
+              <div className="border-t px-4 py-3">
+                <Pager pagination={rows.data?.pagination} onPage={rowPaging.onPage} onPageSize={rowPaging.onPageSize} noun="row" />
+              </div>
+            ) : null}
+          </div>
         ) : null}
 
         {open && batch.invalid_rows === 0 && batch.duplicate_rows > 0 ? (
@@ -245,3 +247,37 @@ function ProblemRow({ row }: { row: ImportRow }) {
     </li>
   );
 }
+
+const HISTORY_COLUMNS: Column<ImportBatch>[] = [
+  {
+    key: "file",
+    header: "File",
+    cell: (batch) => (
+      <span className="block">
+        <span className="block font-semibold">{batch.file_name}</span>
+        <span className="block text-xs text-muted-foreground">{batch.type_label}</span>
+      </span>
+    ),
+  },
+  {
+    key: "rows",
+    header: "Rows",
+    cell: (batch) => (
+      <span className="text-[13px]">
+        {batch.total_rows} rows{batch.status === "imported" ? `. ${batch.created_count} created, ${batch.skipped_count} skipped` : ""}
+      </span>
+    ),
+  },
+  {
+    key: "checked",
+    header: "Checked",
+    hideBelow: "md",
+    cell: (batch) => (
+      <span className="text-[13px]">
+        {batch.checked_by}
+        <span className="block text-xs text-muted-foreground">{formatDateTime(batch.checked_at)}</span>
+      </span>
+    ),
+  },
+  { key: "status", header: "Status", align: "right", cell: (batch) => <Badge variant={STATUS[batch.status].variant}>{STATUS[batch.status].label}</Badge> },
+];

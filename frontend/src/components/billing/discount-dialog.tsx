@@ -42,6 +42,7 @@ export function DiscountDialog({ bill, lines, defaultLine = null }: { bill: Bill
   return (
     <ConfirmDialog
       trigger={defaultLine === null ? "Discount on the bill" : "Discount"}
+      triggerSize="sm"
       title="Give a discount"
       description={limit ? `Your limit is ${limit}. Above it, a supervisor approves it before it counts.` : "There is no limit on your discounts."}
       confirmLabel={refundStep.refundKobo !== null ? `Give discount and refund ${formatKobo(refundStep.refundKobo)}` : "Give discount"}

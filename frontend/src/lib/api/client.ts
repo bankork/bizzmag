@@ -1,6 +1,7 @@
 import { config } from "@/lib/config";
 import { emitSessionEnded } from "@/lib/auth/session-events";
 import { ApiError, errorFromResponse, networkError } from "./errors";
+import type { Pagination } from "./types";
 
 /**
  * The single way the web app talks to the Laravel API (Stage 3 §5.2).
@@ -162,3 +163,19 @@ function readCookie(name: string): string | null {
 }
 
 export { ApiError };
+
+/** One page of a list, with where it sits in the whole (meta.pagination). */
+export type Paged<T> = { items: T[]; pagination: Pagination | undefined };
+
+/** Page and page size, sent as ?page= and ?per_page=. */
+export type PageQuery = { page?: number; perPage?: number };
+
+/** Fetches one page of a list endpoint. */
+export async function apiFetchPage<T>(path: string, page: PageQuery = {}, options: ApiRequestOptions = {}): Promise<Paged<T>> {
+  const result = await apiFetch<T[]>(path, {
+    ...options,
+    query: { ...(options.query ?? {}), page: page.page && page.page > 1 ? page.page : undefined, per_page: page.perPage },
+  });
+
+  return { items: result.data, pagination: result.meta?.pagination as Pagination | undefined };
+}

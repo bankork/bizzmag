@@ -1,9 +1,9 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient, keepPreviousData } from "@tanstack/react-query";
 import { config } from "@/lib/config";
 import { billKeys } from "./billing";
-import { apiFetch } from "./client";
+import { apiFetch, apiFetchPage, type PageQuery } from "./client";
 import { ApiError } from "./errors";
 import type { AmendmentChanges, AmendmentPreview, Delivery, DocumentType, Invoice, PaymentMethod, Receipt, ShareLink, TimelineEvent, Transfer, TransferStatus, VisitPayments } from "./types";
 import { LIVE_REFRESH_MS, visitKeys } from "./visits";
@@ -19,7 +19,7 @@ import { LIVE_REFRESH_MS, visitKeys } from "./visits";
 export const paymentKeys = {
   all: ["payments"] as const,
   visit: (orderId: number) => ["payments", "visit", orderId] as const,
-  transfers: (status: TransferStatus) => ["payments", "transfers", status] as const,
+  transfers: (status: TransferStatus, page: PageQuery = {}) => ["payments", "transfers", status, page] as const,
   timeline: (orderId: number) => ["payments", "timeline", orderId] as const,
 };
 
@@ -32,10 +32,11 @@ export function useVisitPayments(orderId: number, enabled = true) {
   });
 }
 
-export function useTransfers(status: TransferStatus) {
+export function useTransfers(status: TransferStatus, page: PageQuery = {}) {
   return useQuery({
-    queryKey: paymentKeys.transfers(status),
-    queryFn: async () => (await apiFetch<Transfer[]>("transfers", { query: { "filter[status]": status } })).data,
+    queryKey: paymentKeys.transfers(status, page),
+    queryFn: () => apiFetchPage<Transfer>("transfers", page, { query: { "filter[status]": status } }),
+    placeholderData: keepPreviousData,
     refetchInterval: 60_000,
   });
 }

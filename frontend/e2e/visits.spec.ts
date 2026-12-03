@@ -73,7 +73,7 @@ test("a stylist asks for an extra service, it waits for approval, and a supervis
   await expect(hauwa.getByText("Waiting for approval")).toBeVisible();
 
   await page.reload();
-  await expect(page.getByText("Waiting for approval")).toBeVisible();
+  await expect(page.getByText("Waiting for approval", { exact: true })).toBeVisible();
 
   const ngozi = await personOnOwnPhone(browser, "ngozi@adunni.test");
   await ngozi.goto("/admin/approvals/");

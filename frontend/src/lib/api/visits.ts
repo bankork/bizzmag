@@ -1,7 +1,7 @@
 "use client";
 
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { apiFetch } from "./client";
+import { apiFetch, apiFetchPage } from "./client";
 import type { AllocationMethod, Approval, CustomerVisit, Execution, MyWork, Order, OrderStatus, Pagination, RefundChoice, StaffMember } from "./types";
 
 /**
@@ -13,7 +13,7 @@ import type { AllocationMethod, Approval, CustomerVisit, Execution, MyWork, Orde
 /** How often open visits refresh by themselves while a screen shows them. */
 export const LIVE_REFRESH_MS = 15_000;
 
-export type OrderFilters = { status?: OrderStatus | "all" | "billed_today" | "recently_billed"; q?: string; page?: number };
+export type OrderFilters = { status?: OrderStatus | "all" | "billed_today" | "recently_billed" | "owed"; q?: string; page?: number };
 
 export const visitKeys = {
   all: ["visits"] as const,
@@ -67,11 +67,12 @@ export function useMyWork(page: number) {
   });
 }
 
-export function useCustomerVisits(customerId: number | null, enabled: boolean) {
+export function useCustomerVisits(customerId: number | null, enabled: boolean, page = 1) {
   return useQuery({
-    queryKey: visitKeys.customer(customerId ?? 0),
-    queryFn: async () => (await apiFetch<CustomerVisit[]>(`customers/${customerId}/orders`)).data,
+    queryKey: [...visitKeys.customer(customerId ?? 0), page],
+    queryFn: () => apiFetchPage<CustomerVisit>(`customers/${customerId}/orders`, { page }),
     enabled: enabled && customerId !== null,
+    placeholderData: keepPreviousData,
   });
 }
 

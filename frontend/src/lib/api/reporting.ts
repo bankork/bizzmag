@@ -1,8 +1,8 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient, keepPreviousData } from "@tanstack/react-query";
 import { config } from "@/lib/config";
-import { apiFetch } from "./client";
+import { apiFetch, apiFetchPage, type PageQuery } from "./client";
 import { ApiError } from "./errors";
 import { paymentKeys } from "./payments";
 import type {
@@ -32,13 +32,13 @@ import type {
 export const reportingKeys = {
   all: ["reporting"] as const,
   myClosing: (day?: string) => ["reporting", "closing", "mine", day ?? "today"] as const,
-  closings: (filters: ClosingFilters) => ["reporting", "closings", filters] as const,
+  closings: (filters: ClosingFilters, page: PageQuery = {}) => ["reporting", "closings", filters, page] as const,
   closing: (id: number) => ["reporting", "closing", id] as const,
   posTotal: (day: string) => ["reporting", "pos-total", day] as const,
   dashboard: (period: PeriodQuery) => ["reporting", "dashboard", period] as const,
   report: (name: ReportName, period: PeriodQuery) => ["reporting", "report", name, period] as const,
   imports: ["reporting", "imports"] as const,
-  importRows: (id: number, outcome?: string) => ["reporting", "imports", id, "rows", outcome ?? "all"] as const,
+  importRows: (id: number, outcome?: string, page: PageQuery = {}) => ["reporting", "imports", id, "rows", outcome ?? "all", page] as const,
   audit: (filters: AuditFilters) => ["reporting", "audit", filters] as const,
   auditActions: ["reporting", "audit", "actions"] as const,
 };
@@ -56,7 +56,7 @@ export function useMyClosing(day?: string) {
   });
 }
 
-export function useClosings(filters: ClosingFilters) {
+export function useClosings(filters: ClosingFilters, page: PageQuery = {}) {
   const query: Record<string, string> = {};
 
   for (const [key, value] of Object.entries(filters)) {
@@ -65,7 +65,7 @@ export function useClosings(filters: ClosingFilters) {
     }
   }
 
-  return useQuery({ queryKey: reportingKeys.closings(filters), queryFn: async () => (await apiFetch<ClosingBrief[]>("closings", { query })).data });
+  return useQuery({ queryKey: reportingKeys.closings(filters, page), queryFn: () => apiFetchPage<ClosingBrief>("closings", page, { query }), placeholderData: keepPreviousData });
 }
 
 export function useClosing(id: number | null) {
@@ -154,15 +154,16 @@ export function reportCsv(name: ReportName, period: PeriodQuery) {
   return downloadFile(`reports/${name}`, { ...periodQuery(period), format: "csv" }, `${name}.csv`);
 }
 
-export function useImports() {
-  return useQuery({ queryKey: reportingKeys.imports, queryFn: async () => (await apiFetch<ImportBatch[]>("imports")).data });
+export function useImports(page: PageQuery = {}) {
+  return useQuery({ queryKey: [...reportingKeys.imports, page], queryFn: () => apiFetchPage<ImportBatch>("imports", page), placeholderData: keepPreviousData });
 }
 
-export function useImportRows(id: number | null, outcome?: string) {
+export function useImportRows(id: number | null, outcome?: string, page: PageQuery = {}) {
   return useQuery({
-    queryKey: reportingKeys.importRows(id ?? 0, outcome),
-    queryFn: async () => (await apiFetch<ImportRow[]>(`imports/${id}/rows`, { query: outcome ? { "filter[outcome]": outcome } : {} })).data,
+    queryKey: reportingKeys.importRows(id ?? 0, outcome, page),
+    queryFn: () => apiFetchPage<ImportRow>(`imports/${id}/rows`, page, { query: outcome ? { "filter[outcome]": outcome } : {} }),
     enabled: id !== null,
+    placeholderData: keepPreviousData,
   });
 }
 
@@ -205,7 +206,7 @@ export function useAudit(filters: AuditFilters) {
     }
   }
 
-  return useQuery({ queryKey: reportingKeys.audit(filters), queryFn: async () => (await apiFetch<AuditPage>("audit", { query })).data });
+  return useQuery({ queryKey: reportingKeys.audit(filters), queryFn: async () => (await apiFetch<AuditPage>("audit", { query })).data, placeholderData: keepPreviousData });
 }
 
 export function useAuditActions() {

@@ -1,7 +1,7 @@
 "use client";
 
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { apiFetch } from "./client";
+import { apiFetch, apiFetchPage } from "./client";
 import type { BusinessSettings, HistoryEntry, Pagination, PermissionDefinition, Role, StaffUser, TaxSetting } from "./types";
 
 /**
@@ -9,7 +9,7 @@ import type { BusinessSettings, HistoryEntry, Pagination, PermissionDefinition, 
  * the saved record from the server, which replaces the cached copy.
  */
 
-export type UserFilters = { q?: string; status?: "active" | "disabled" | ""; page?: number };
+export type UserFilters = { q?: string; status?: "active" | "disabled" | ""; page?: number; perPage?: number };
 
 export const adminKeys = {
   users: (filters: UserFilters) => ["users", filters] as const,
@@ -26,7 +26,7 @@ export function useUsers(filters: UserFilters) {
     queryKey: adminKeys.users(filters),
     queryFn: async () => {
       const result = await apiFetch<StaffUser[]>("users", {
-        query: { "filter[q]": filters.q || undefined, "filter[status]": filters.status || undefined, page: filters.page },
+        query: { "filter[q]": filters.q || undefined, "filter[status]": filters.status || undefined, page: filters.page, per_page: filters.perPage },
       });
 
       return { users: result.data, pagination: result.meta?.pagination as Pagination | undefined };
@@ -63,10 +63,11 @@ export function useTax() {
   return useQuery({ queryKey: adminKeys.tax, queryFn: async () => (await apiFetch<TaxSetting>("settings/tax")).data });
 }
 
-export function useSettingsHistory(area?: "tax" | "settings") {
+export function useSettingsHistory(area?: "tax" | "settings", page = 1) {
   return useQuery({
-    queryKey: adminKeys.history(area),
-    queryFn: async () => (await apiFetch<HistoryEntry[]>("settings/history", { query: { "filter[area]": area } })).data,
+    queryKey: [...adminKeys.history(area), page],
+    queryFn: () => apiFetchPage<HistoryEntry>("settings/history", { page }, { query: { "filter[area]": area } }),
+    placeholderData: keepPreviousData,
   });
 }
 

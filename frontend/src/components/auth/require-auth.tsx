@@ -5,7 +5,6 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 import { ShieldAlert } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/lib/auth/auth-provider";
 import { AREAS } from "@/lib/auth/areas";
 import { peekSignOutReason } from "@/lib/auth/session-events";
@@ -53,10 +52,14 @@ export function RequireAuth({ permissions, children }: RequireAuthProps) {
 
 export function PageSkeleton() {
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-4 px-4 py-6" aria-busy="true" aria-label="Loading">
-      <Skeleton className="h-8 w-48" />
-      <Skeleton className="h-32 w-full" />
-      <Skeleton className="h-32 w-full" />
+    <div className="flex min-h-dvh flex-1 flex-col items-center justify-center gap-6 bg-sidebar" role="status" aria-busy="true" aria-label="Loading">
+      <span aria-hidden className="flex size-[72px] animate-pulse items-center justify-center rounded-[20px] bg-gold font-heading text-4xl font-extrabold text-gold-foreground">
+        b
+      </span>
+      <p className="font-heading text-[22px] font-extrabold text-white">bizzmag</p>
+      <span aria-hidden className="relative h-[3px] w-44 overflow-hidden rounded-full bg-white/10">
+        <span className="absolute inset-y-0 left-0 w-2/5 animate-pulse rounded-full bg-gold" />
+      </span>
     </div>
   );
 }

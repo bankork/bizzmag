@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Segmented, SegmentedButton } from "@/components/shared/kit";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { PeriodPreset, PeriodQuery } from "@/lib/api/types";
@@ -20,30 +21,27 @@ export function PeriodPicker({ value, onChange }: { value: PeriodQuery; onChange
 
   return (
     <div className="space-y-2">
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Period">
+      <Segmented label="Period">
         {PRESETS.map((preset) => {
           const active = !custom && "period" in value && value.period === preset.value;
 
           return (
-            <Button
+            <SegmentedButton
               key={preset.value}
-              type="button"
-              size="sm"
-              variant={active ? "default" : "outline"}
-              aria-pressed={active}
+              active={active}
               onClick={() => {
                 setCustom(false);
                 onChange({ period: preset.value });
               }}
             >
               {preset.label}
-            </Button>
+            </SegmentedButton>
           );
         })}
-        <Button type="button" size="sm" variant={custom ? "default" : "outline"} aria-pressed={custom} onClick={() => setCustom(true)}>
+        <SegmentedButton active={custom} onClick={() => setCustom(true)}>
           Choose dates
-        </Button>
-      </div>
+        </SegmentedButton>
+      </Segmented>
       {custom ? (
         <form
           className="flex flex-wrap items-end gap-2"

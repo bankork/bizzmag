@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiFetch } from "./client";
-import type { AppNotification } from "./types";
+import type { AppNotification, WorkQueue } from "./types";
 
 /** FR-NOT-001: refreshed at least every 30 seconds while the app is open. */
 export const NOTIFICATION_REFRESH_MS = 30_000;
@@ -29,5 +29,15 @@ export function useMarkNotificationsRead() {
   return useMutation({
     mutationFn: async (ids: number[] | "all") => (await apiFetch<{ marked: number }>("notifications/read", { method: "POST", body: ids === "all" ? { all: true } : { ids } })).data,
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: notificationKey }),
+  });
+}
+
+/** What is waiting for the signed-in person, as counts (admin shortcuts and menu badges). */
+export function useWorkQueue(enabled = true) {
+  return useQuery({
+    queryKey: ["work-queue"],
+    queryFn: async () => (await apiFetch<WorkQueue>("work-queue")).data,
+    enabled,
+    refetchInterval: 60_000,
   });
 }

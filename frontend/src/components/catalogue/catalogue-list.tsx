@@ -1,5 +1,6 @@
 "use client";
 
+import { Segmented, SegmentedButton } from "@/components/shared/kit";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Plus, Search } from "lucide-react";
@@ -45,25 +46,18 @@ export function CatalogueList() {
 
   return (
     <div className="space-y-4">
-      <div role="tablist" aria-label="Catalogue" className="inline-flex rounded-lg border bg-card p-1">
+      <Segmented label="Catalogue">
         {(
           [
             ["service", "Services"],
             ["product", "Products"],
           ] as const
         ).map(([value, label]) => (
-          <button
-            key={value}
-            type="button"
-            role="tab"
-            aria-selected={type === value}
-            onClick={() => setType(value)}
-            className={cn("rounded-md px-4 py-1.5 text-sm font-medium", type === value ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground")}
-          >
+          <SegmentedButton key={value} active={type === value} onClick={() => setType(value)}>
             {label}
-          </button>
+          </SegmentedButton>
         ))}
-      </div>
+      </Segmented>
 
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-1 items-center gap-3">

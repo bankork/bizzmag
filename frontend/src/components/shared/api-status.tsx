@@ -25,7 +25,7 @@ export function ApiStatus() {
 
   if (meta.isPending) {
     return (
-      <p className="flex items-center gap-2 text-sm text-muted-foreground">
+      <p className="flex items-center gap-2 border-t pt-5 text-xs text-muted-foreground">
         <LoaderCircle aria-hidden className="size-4 animate-spin" /> Checking the API connection...
       </p>
     );
@@ -33,15 +33,15 @@ export function ApiStatus() {
 
   if (meta.isError) {
     return (
-      <p className="flex items-center gap-2 text-sm text-destructive">
+      <p className="flex items-center gap-2 border-t pt-5 text-xs text-destructive">
         <CircleAlert aria-hidden className="size-4" /> Cannot reach the API at {config.apiUrl}. {meta.error.message}
       </p>
     );
   }
 
   return (
-    <p className="flex items-center gap-2 text-sm text-emerald-700">
-      <CircleCheck aria-hidden className="size-4" /> Connected to {meta.data.name} API {meta.data.api_version} (release {meta.data.release}).
+    <p className="flex items-center gap-2 border-t pt-5 text-xs text-success">
+      <CircleCheck aria-hidden className="size-4" /> Connected. API {meta.data.api_version}, release {meta.data.release}.
     </p>
   );
 }

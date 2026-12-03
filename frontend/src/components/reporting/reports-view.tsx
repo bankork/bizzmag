@@ -1,5 +1,6 @@
 "use client";
 
+import { UnderlineTab, UnderlineTabs } from "@/components/shared/kit";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -52,21 +53,13 @@ export function ReportsView() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap gap-2" role="tablist" aria-label="Reports">
+      <UnderlineTabs label="Reports">
         {REPORTS.map((item) => (
-          <Button
-            key={item.name}
-            type="button"
-            size="sm"
-            role="tab"
-            aria-selected={item.name === name}
-            variant={item.name === name ? "default" : "outline"}
-            onClick={() => router.replace(`/admin/reports/?report=${item.name}`)}
-          >
+          <UnderlineTab key={item.name} active={item.name === name} onClick={() => router.replace(`/admin/reports/?report=${item.name}`)}>
             {item.label}
-          </Button>
+          </UnderlineTab>
         ))}
-      </div>
+      </UnderlineTabs>
       <p className="text-sm text-muted-foreground">{REPORTS.find((item) => item.name === name)?.about}</p>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <PeriodPicker value={period} onChange={setPeriod} />

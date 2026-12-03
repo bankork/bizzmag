@@ -4,7 +4,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tansta
 import { apiFetch } from "./client";
 import type { Customer, Pagination } from "./types";
 
-export type CustomerFilters = { q?: string; page?: number };
+export type CustomerFilters = { q?: string; page?: number; perPage?: number };
 
 export const customerKeys = {
   list: (filters: CustomerFilters) => ["customers", filters] as const,
@@ -15,7 +15,7 @@ export function useCustomers(filters: CustomerFilters) {
   return useQuery({
     queryKey: customerKeys.list(filters),
     queryFn: async () => {
-      const result = await apiFetch<Customer[]>("customers", { query: { "filter[q]": filters.q || undefined, page: filters.page } });
+      const result = await apiFetch<Customer[]>("customers", { query: { "filter[q]": filters.q || undefined, page: filters.page, per_page: filters.perPage } });
 
       return { customers: result.data, pagination: result.meta?.pagination as Pagination | undefined };
     },

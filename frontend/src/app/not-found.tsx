@@ -1,13 +1,13 @@
-import Link from "next/link";
+import type { Metadata } from "next";
+import { SearchX } from "lucide-react";
+import { ProblemPage } from "@/components/shared/problem-page";
+
+export const metadata: Metadata = { title: "Page not found" };
 
 export default function NotFound() {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center gap-3 px-4 text-center">
-      <h1 className="text-xl font-semibold">Page not found</h1>
-      <p className="text-sm text-muted-foreground">The page you opened does not exist. It may have moved.</p>
-      <Link href="/" className="text-sm text-primary underline-offset-4 hover:underline">
-        Go to the start page
-      </Link>
-    </main>
+    <ProblemPage code="Error 404" icon={<SearchX />} title="We could not find that page">
+      The address may be mistyped, or the page has moved. Your work is safe; nothing was changed.
+    </ProblemPage>
   );
 }

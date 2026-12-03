@@ -74,6 +74,19 @@ describe("notificationLink", () => {
     expect(notificationLink(base, "desk")).toBe("/desk/visit/?id=7");
     expect(notificationLink({ ...base, type: "additional.pending" }, "admin")).toBe("/admin/approvals/");
     expect(notificationLink({ ...base, data: {} }, "staff")).toBeNull();
+    expect(notificationLink(base, "admin")).toBe("/admin/visit/?id=7");
+  });
+
+  it("opens End of day for the person and Closings for approvers", () => {
+    const closing = { ...base, data: { closing_id: 3, business_day: "2026-12-02" } };
+
+    expect(notificationLink({ ...closing, type: "closing.returned", data: { ...closing.data, audience: "self" } }, "desk")).toBe("/desk/closing/");
+    expect(notificationLink({ ...closing, type: "closing.submitted", data: { ...closing.data, audience: "approver" } }, "desk")).toBe("/admin/closings/");
+    expect(notificationLink({ ...closing, type: "closing.overdue", data: { ...closing.data, audience: "approver" } }, "admin")).toBe("/admin/closings/");
+    expect(notificationLink({ ...closing, type: "closing.overdue", data: { ...closing.data, audience: "self" } }, "admin", true)).toBe("/desk/closing/");
+    // Sent before the audience was recorded: told apart by the title.
+    expect(notificationLink({ ...closing, type: "closing.overdue", title: "Your end of day is not submitted: Wed 2 Dec 2026" }, "admin", true)).toBe("/desk/closing/");
+    expect(notificationLink({ ...closing, type: "closing.overdue", title: "End of day not submitted: Kemi Adeyemi" }, "admin", true)).toBe("/admin/closings/");
   });
 });
 

@@ -2,18 +2,20 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { ArrowLeftRight } from "lucide-react";
+import { DataTable, Pager, usePaging, type Column } from "@/components/shared/data-table";
+import { UnderlineTab, UnderlineTabs } from "@/components/shared/kit";
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import { TransferBadge } from "@/components/payments/payments-panel";
 import { ReasonDialog } from "@/components/visits/reason-dialog";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { useIdempotencyKey } from "@/lib/api/idempotency";
 import { paymentRequests, useMoneyMutation, useTransfers } from "@/lib/api/payments";
 import type { Transfer, TransferStatus } from "@/lib/api/types";
 import { formatDateTime } from "@/lib/format";
 import { formatKobo } from "@/lib/money";
+import { useAreaLinks } from "@/lib/area-links";
 
 const FILTERS: { value: TransferStatus; label: string }[] = [
   { value: "unverified", label: "Waiting" },
@@ -27,64 +29,105 @@ const FILTERS: { value: TransferStatus; label: string }[] = [
  * recorded; "Not received" reverses it and the balance comes back.
  */
 export function TransfersList() {
+  const links = useAreaLinks();
   const [status, setStatus] = useState<TransferStatus>("unverified");
-  const transfers = useTransfers(status);
+  const paging = usePaging();
+  const transfers = useTransfers(status, paging.query);
+  const columns: Column<Transfer>[] = [
+    {
+      key: "amount",
+      header: "Amount",
+      cell: (transfer) => (
+        <span className="block">
+          <span className="block font-bold tabular-nums">{formatKobo(transfer.amount_kobo)}</span>
+          <span className="block text-xs font-normal text-muted-foreground">{transfer.external_reference ?? "No reference"}</span>
+        </span>
+      ),
+    },
+    {
+      key: "visit",
+      header: "Customer and visit",
+      cell: (transfer) => (
+        <span className="block">
+          <span className="block font-semibold">{transfer.order.customer_name}</span>
+          <Link href={links.visit(transfer.order.id)} className="text-xs font-semibold text-primary hover:underline">
+            visit {transfer.order.reference}
+          </Link>
+        </span>
+      ),
+    },
+    {
+      key: "taken",
+      header: "Taken",
+      hideBelow: "md",
+      cell: (transfer) => (
+        <span className="block text-[13px]">
+          {transfer.recorded_by.name}
+          <span className="block text-xs text-muted-foreground">
+            {formatDateTime(transfer.recorded_at)}
+            {transfer.receipt ? `, receipt ${transfer.receipt.number}` : ""}
+          </span>
+          {transfer.verification?.reason ? <span className="block text-xs text-muted-foreground">Note: {transfer.verification.reason}</span> : null}
+        </span>
+      ),
+    },
+    {
+      key: "status",
+      header: "Status",
+      cell: (transfer) => (
+        <span className="flex flex-wrap gap-1.5">
+          {transfer.transfer_status ? <TransferBadge status={transfer.transfer_status} /> : null}
+          {transfer.transfer_status === "unverified" && transfer.days_waiting >= 2 ? <Badge variant="warning">{transfer.days_waiting} days</Badge> : null}
+        </span>
+      ),
+    },
+    { key: "actions", header: <span className="sr-only">Actions</span>, align: "right", cell: (transfer) => <TransferActions transfer={transfer} /> },
+  ];
 
   return (
-    <div className="space-y-4">
-      <p className="text-sm text-muted-foreground">Check each one against the bank app or statement. Ones waiting two days or more are marked.</p>
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Show">
+    <div className="flex flex-col gap-5">
+      <p className="text-muted-foreground">Check each one against the bank app or statement. Ones waiting two days or more are marked.</p>
+      <UnderlineTabs label="Show">
         {FILTERS.map((filter) => (
-          <Button key={filter.value} type="button" size="sm" variant={filter.value === status ? "default" : "outline"} aria-pressed={filter.value === status} onClick={() => setStatus(filter.value)}>
+          <UnderlineTab
+            key={filter.value}
+            active={filter.value === status}
+            count={filter.value === status ? transfers.data?.pagination?.total : undefined}
+            onClick={() => {
+              setStatus(filter.value);
+              paging.reset();
+            }}
+          >
             {filter.label}
-          </Button>
+          </UnderlineTab>
         ))}
-      </div>
-      {transfers.isPending ? <Skeleton className="h-40 w-full" /> : null}
+      </UnderlineTabs>
       {transfers.isError ? <Alert variant="destructive">{transfers.error.message}</Alert> : null}
-      {transfers.data && transfers.data.length === 0 ? <p className="text-sm text-muted-foreground">{status === "unverified" ? "No transfers waiting. Every transfer has been checked." : "None."}</p> : null}
-      {transfers.data && transfers.data.length > 0 ? (
-        <ul className="divide-y rounded-xl border bg-card" aria-label="Transfers">
-          {transfers.data.map((transfer) => (
-            <li key={transfer.id}>
-              <TransferRow transfer={transfer} />
-            </li>
-          ))}
-        </ul>
-      ) : null}
+      <DataTable
+        label="Transfers"
+        columns={columns}
+        rows={transfers.data?.items}
+        rowKey={(transfer) => transfer.id}
+        loading={transfers.isPending || transfers.isPlaceholderData}
+        empty={{ icon: ArrowLeftRight, title: status === "unverified" ? "No transfers waiting" : "None here", body: status === "unverified" ? "Every transfer has been checked." : undefined }}
+        footer={<Pager pagination={transfers.data?.pagination} onPage={paging.onPage} onPageSize={paging.onPageSize} noun="transfer" />}
+      />
     </div>
   );
 }
 
-function TransferRow({ transfer }: { transfer: Transfer }) {
+function TransferActions({ transfer }: { transfer: Transfer }) {
   const verify = useMoneyMutation(paymentRequests.verify);
   const reject = useMoneyMutation(paymentRequests.reject);
   const { key, reset } = useIdempotencyKey();
   const waiting = transfer.transfer_status === "unverified";
 
   return (
-    <div className="flex flex-col gap-2 p-3 sm:flex-row sm:items-center sm:justify-between">
-      <div className="min-w-0 space-y-0.5 text-sm">
-        <p>
-          <span className="font-semibold tabular-nums">{formatKobo(transfer.amount_kobo)}</span>
-          {transfer.external_reference ? <span className="text-muted-foreground">, {transfer.external_reference}</span> : null}
-        </p>
-        <p className="text-xs text-muted-foreground">
-          {transfer.order.customer_name},{" "}
-          <Link href={`/desk/visit/?id=${transfer.order.id}`} className="underline-offset-4 hover:underline">
-            visit {transfer.order.reference}
-          </Link>
-          . Taken by {transfer.recorded_by.name}, {formatDateTime(transfer.recorded_at)}
-          {transfer.receipt ? `. Receipt ${transfer.receipt.number}` : ""}
-        </p>
-        {transfer.verification?.reason ? <p className="text-xs text-muted-foreground">Note: {transfer.verification.reason}</p> : null}
-      </div>
-      <div className="flex shrink-0 flex-wrap items-center gap-2 sm:flex-nowrap">
-        {waiting && transfer.days_waiting >= 2 ? <Badge variant="warning">Waiting {transfer.days_waiting} days</Badge> : null}
-        {transfer.transfer_status ? <TransferBadge status={transfer.transfer_status} /> : null}
+    <div className="relative z-10 flex flex-wrap justify-end gap-2">
         {waiting ? (
           <ConfirmDialog
             trigger="Confirm"
+            triggerSize="sm"
             title={`Confirm ${formatKobo(transfer.amount_kobo)} arrived`}
             description="Only when you can see it in the salon's account."
             confirmLabel="It arrived"
@@ -97,7 +140,7 @@ function TransferRow({ transfer }: { transfer: Transfer }) {
         {transfer.transfer_status !== "rejected" ? (
           <ReasonDialog
             trigger="Not received"
-            triggerSize="default"
+            triggerSize="sm"
             title={`${formatKobo(transfer.amount_kobo)} not received`}
             description="The payment is reversed automatically and the visit owes the money again. The desk sees it on the visit."
             confirmLabel="Mark not received"
@@ -108,7 +151,6 @@ function TransferRow({ transfer }: { transfer: Transfer }) {
             }}
           />
         ) : null}
-      </div>
     </div>
   );
 }

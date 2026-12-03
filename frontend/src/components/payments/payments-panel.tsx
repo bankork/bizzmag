@@ -46,7 +46,7 @@ export function PaymentsPanel({ orderId }: { orderId: number }) {
   const cancelled = data.order_status === "cancelled";
 
   return (
-    <Card>
+    <Card id="payments" className="scroll-mt-28">
       <CardHeader className="flex flex-row items-center justify-between gap-2">
         <CardTitle>Payments</CardTitle>
         <Badge variant={data.payment_status === "paid" ? "success" : data.payment_status === "partially_paid" ? "warning" : "muted"}>{STATUS_LABELS[data.payment_status]}</Badge>

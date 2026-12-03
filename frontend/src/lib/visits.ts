@@ -6,10 +6,10 @@ import type { AppNotification, AreaKey, CatalogueCategory, CatalogueItem, ItemTy
  */
 export type ServiceState = "waiting" | "done" | "disputed" | "awaiting_approval" | "not_approved" | "removed" | "product";
 
-export const SERVICE_STATE: Record<ServiceState, { label: string; tone: "success" | "warning" | "muted" | "outline" | "secondary" }> = {
-  waiting: { label: "Waiting", tone: "outline" },
+export const SERVICE_STATE: Record<ServiceState, { label: string; tone: "success" | "warning" | "danger" | "muted" | "outline" | "secondary" }> = {
+  waiting: { label: "Waiting", tone: "warning" },
   done: { label: "Done", tone: "success" },
-  disputed: { label: "Disputed", tone: "warning" },
+  disputed: { label: "Disputed", tone: "danger" },
   awaiting_approval: { label: "Waiting for approval", tone: "warning" },
   not_approved: { label: "Not approved", tone: "muted" },
   removed: { label: "Removed", tone: "muted" },
@@ -84,13 +84,21 @@ export function forStaff(orders: Order[]): Order[] {
 }
 
 /** Where a notification leads, in the area the person is using. */
-export function notificationLink(notification: AppNotification, area: AreaKey): string | null {
+export function notificationLink(notification: AppNotification, area: AreaKey, canApproveClosings = false): string | null {
   if ((notification.type === "additional.pending" || notification.type === "discount.pending") && area === "admin") {
     return "/admin/approvals/";
   }
 
   if (notification.type === "exception.r7" && area === "admin") {
-    return "/admin/exceptions/";
+    return "/admin/review-queue/";
+  }
+
+  // End of day (navigation review N7): the person's own closing opens End
+  // of day; one waiting for approval opens Closings.
+  if (notification.type.startsWith("closing.")) {
+    const forApprover = notification.data.audience === "approver" || notification.type === "closing.submitted" || (notification.type === "closing.overdue" && notification.data.audience === undefined && canApproveClosings && !notification.title.startsWith("Your "));
+
+    return forApprover ? "/admin/closings/" : "/desk/closing/";
   }
 
   const orderId = notification.data.order_id;
@@ -99,7 +107,11 @@ export function notificationLink(notification: AppNotification, area: AreaKey): 
     return null;
   }
 
-  return area === "staff" ? `/staff/visit/?id=${orderId}` : `/desk/visit/?id=${orderId}`;
+  if (area === "staff") {
+    return `/staff/visit/?id=${orderId}`;
+  }
+
+  return area === "admin" ? `/admin/visit/?id=${orderId}` : `/desk/visit/?id=${orderId}`;
 }
 
 /** Something that can be put on a visit: a priced service or product, or one variant. */

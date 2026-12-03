@@ -1,5 +1,6 @@
 "use client";
 
+import { Pager } from "@/components/shared/data-table";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -441,7 +442,8 @@ function StatusCard({ item }: { item: CatalogueItem }) {
 }
 
 function HistoryCard({ id }: { id: number }) {
-  const history = useCatalogueHistory(id);
+  const [page, setPage] = useState(1);
+  const history = useCatalogueHistory(id, page);
 
   return (
     <Card>
@@ -451,9 +453,9 @@ function HistoryCard({ id }: { id: number }) {
       </CardHeader>
       <CardContent>
         {history.isPending ? <Skeleton className="h-16 w-full" /> : null}
-        {history.data?.length === 0 ? <p className="text-sm text-muted-foreground">No changes recorded yet.</p> : null}
+        {history.data?.items.length === 0 ? <p className="text-sm text-muted-foreground">No changes recorded yet.</p> : null}
         <ol className="space-y-3">
-          {history.data?.map((entry) => (
+          {history.data?.items.map((entry) => (
             <li key={entry.id} className="border-l-2 pl-3 text-sm">
               <p className="font-medium">{describeItemChange(entry)}</p>
               <p className="text-xs text-muted-foreground">
@@ -462,6 +464,7 @@ function HistoryCard({ id }: { id: number }) {
             </li>
           ))}
         </ol>
+        <Pager pagination={history.data?.pagination} onPage={setPage} noun="change" className="mt-4" />
       </CardContent>
     </Card>
   );

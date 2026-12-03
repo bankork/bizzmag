@@ -23,6 +23,8 @@ const DATA: DashboardData = {
     items: [{ code: "CLS", label: "End of day does not match", high_priority: false, subject_type: "closing_discrepancy", subject_id: 3, order: null, item_name: null, detail: "Short by ₦2,000.00 on Tue 1 Dec. Short", by: "Kemi Adeyemi", at: "2026-12-01T19:00:00Z", review: null, closing_id: 3 }],
   },
   recent_activity: [],
+  staff: { people: 2, allocated_kobo: 4_000_000, services: 5, top: [{ employee_id: 1, name: "Chiamaka Eze", services: 3, allocated_kobo: 2_500_000, collected_kobo: 2_000_000 }] },
+  bonuses: { calculated: { count: 3, kobo: 450_000 }, approved: { count: 0, kobo: 0 }, paid: { count: 1, kobo: 100_000 }, adjustments_waiting: { count: 0, kobo: 0 } },
 };
 
 describe("Dashboard", () => {
@@ -33,7 +35,7 @@ describe("Dashboard", () => {
 
   afterEach(() => vi.unstubAllGlobals());
 
-  it("shows billed, collected and outstanding apart, what needs attention, and asks again for another period", async () => {
+  it("shows billed, collected and outstanding apart, what is in the review queue, and asks again for another period", async () => {
     const fetchMock = vi.fn<(url: string) => Promise<Response>>(async () => new Response(JSON.stringify({ success: true, data: DATA }), { status: 200, headers: { "Content-Type": "application/json" } }));
     vi.stubGlobal("fetch", fetchMock);
     renderWithAuth(<Dashboard />, OWNER);
@@ -41,7 +43,7 @@ describe("Dashboard", () => {
     expect((await screen.findByTestId("billed")).textContent).toBe("₦60,000");
     expect(screen.getByTestId("collected").textContent).toBe("₦43,000");
     expect(screen.getByTestId("outstanding").textContent).toBe("₦27,000");
-    expect(screen.getByRole("list", { name: "Needs attention" }).textContent).toContain("End of day does not match");
+    expect(screen.getByRole("list", { name: "Review queue" }).textContent).toContain("End of day does not match");
     expect(screen.getByRole("list", { name: "Closings that do not match" }).textContent).toContain("-₦2,000.00");
 
     fireEvent.click(screen.getByRole("button", { name: "This week" }));

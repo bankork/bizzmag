@@ -13,7 +13,7 @@ test("a cashier signs in with a phone number written the local way", async ({ pa
   await signIn(page, "0806 000 1917");
 
   await expect(page).toHaveURL(/\/desk\/$/);
-  await expect(page.getByRole("heading", { name: "Visits board" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Visits", level: 1 })).toBeVisible();
 });
 
 test("an employee cannot open admin pages, and the API refuses them too", async ({ page }) => {

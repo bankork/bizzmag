@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Receipt, ReceiptText, UserRound } from "lucide-react";
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import { FormField } from "@/components/shared/form-field";
 import { BillPanel } from "@/components/billing/bill-panel";
@@ -16,6 +16,7 @@ import { ReasonDialog } from "@/components/visits/reason-dialog";
 import { ServiceStateBadge } from "@/components/visits/service-state-badge";
 import { StaffPicker } from "@/components/visits/staff-picker";
 import { VisitHistory } from "@/components/visits/visit-history";
+import { initials } from "@/components/shared/kit";
 import { useNow } from "@/components/visits/visit-board";
 import { CorrectDialog, RecordWorkDialog, SplitDialog } from "@/components/visits/work-actions";
 import { Alert } from "@/components/ui/alert";
@@ -31,6 +32,7 @@ import { useAuth } from "@/lib/auth/auth-provider";
 import { formatDateTime, parseNaira } from "@/lib/format";
 import { formatKobo } from "@/lib/money";
 import { acceptsWork, isOnVisit, timeOpen, type VisitChoice } from "@/lib/visits";
+import { useArea, useAreaLinks } from "@/lib/area-links";
 
 /**
  * One visit for the desk and supervisors (SRS §8.3): items with prices,
@@ -39,6 +41,7 @@ import { acceptsWork, isOnVisit, timeOpen, type VisitChoice } from "@/lib/visits
  * shown as they come back.
  */
 export function VisitDetail() {
+  const links = useAreaLinks();
   const params = useSearchParams();
   const id = Number(params.get("id")) || null;
   const order = useOrder(id);
@@ -60,22 +63,23 @@ export function VisitDetail() {
   const visit = order.data;
 
   return (
-    <div className="space-y-4">
-      <Link href="/desk/" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+    <div className="flex flex-col gap-4">
+      <Link href={links.visits} className="inline-flex items-center gap-1 self-start text-[13px] font-semibold text-primary hover:text-accent-foreground">
         <ArrowLeft className="size-4" aria-hidden />
-        Visits board
+        Visits
       </Link>
       <VisitHeader visit={visit} now={now} />
+      <VisitLinks visit={visit} />
       {visit.status === "cancelled" ? <Alert variant="info">Cancelled: {visit.cancel_reason}</Alert> : null}
       <Card>
         <CardHeader className="flex flex-row items-center justify-between gap-2">
           <CardTitle>Services and products</CardTitle>
-          {visit.subtotal_kobo !== undefined ? <span className="text-lg font-semibold tabular-nums">{formatKobo(visit.subtotal_kobo)}</span> : null}
+          {visit.subtotal_kobo !== undefined ? <span className="font-heading text-lg font-extrabold tabular-nums">{formatKobo(visit.subtotal_kobo)}</span> : null}
         </CardHeader>
         <CardContent className="space-y-3">
-          <ul className="divide-y rounded-lg border" aria-label="Items">
+          <ul className="flex flex-col gap-2.5" aria-label="Items">
             {visit.items.map((item) => (
-              <li key={item.id}>
+              <li key={item.id} className="rounded-[14px] border">
                 <ItemRow item={item} open={visit.status === "open"} />
               </li>
             ))}
@@ -90,23 +94,81 @@ export function VisitDetail() {
   );
 }
 
+/**
+ * The visit's invoice, receipts and customer, at the top of the page
+ * (navigation review N5), each shown only to those who can open it.
+ */
+function VisitLinks({ visit }: { visit: Order }) {
+  const auth = useAuth();
+  const links = useAreaLinks();
+  const area = useArea();
+  const customerBase = area === "admin" || !auth.can("order.create") ? "/admin/customers/" : "/desk/customers/";
+  const items: { href: string; label: string; icon: typeof Receipt }[] = [];
+
+  if (visit.status !== "cancelled" && auth.can("invoice.view")) {
+    items.push(visit.invoice ? { href: links.invoice(visit.invoice.id), label: `Invoice ${visit.invoice.number}`, icon: Receipt } : { href: "#bill", label: "Bill", icon: Receipt });
+  }
+
+  if (auth.can("payment.record") || auth.can("order.view_all")) {
+    items.push({ href: "#payments", label: "Payments and receipts", icon: ReceiptText });
+  }
+
+  if (visit.customer_id && auth.can("customer.view")) {
+    items.push({ href: `${customerBase}edit/?id=${visit.customer_id}`, label: "Customer", icon: UserRound });
+  }
+
+  if (items.length === 0) {
+    return null;
+  }
+
+  return (
+    <nav aria-label="On this visit" className="flex flex-wrap gap-2">
+      {items.map((item) => {
+        const className = "inline-flex h-9 items-center gap-2 rounded-[10px] border border-input bg-card px-3.5 text-sm font-semibold text-accent-foreground hover:bg-muted";
+        const content = (
+          <>
+            <item.icon className="size-4" aria-hidden />
+            {item.label}
+          </>
+        );
+
+        // A jump within the page keeps the address (and its ?id=) as it is.
+        return item.href.startsWith("#") ? (
+          <a key={item.href} href={item.href} className={className}>
+            {content}
+          </a>
+        ) : (
+          <Link key={item.href} href={item.href} className={className}>
+            {content}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
 function VisitHeader({ visit, now }: { visit: Order; now: Date }) {
   const auth = useAuth();
   const isOpen = visit.status === "open";
   const cancel = useVisitMutation(visitRequests.cancelVisit);
 
   return (
-    <div className="flex flex-col gap-3 rounded-xl border bg-card p-4 sm:flex-row sm:items-start sm:justify-between">
-      <div className="space-y-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <h2 className="text-xl font-semibold">{visit.customer_name}</h2>
-          <Badge variant={isOpen ? "outline" : "muted"}>{isOpen ? "Open" : visit.status === "cancelled" ? "Cancelled" : visit.invoice ? `Billed, ${visit.invoice.number}` : "Billed"}</Badge>
+    <div className="flex flex-col gap-4 rounded-[18px] border bg-card p-5 sm:flex-row sm:items-start sm:justify-between">
+      <div className="flex min-w-0 items-start gap-3.5">
+        <span aria-hidden className="flex size-[52px] shrink-0 items-center justify-center rounded-full bg-muted text-base font-bold text-primary">
+          {initials(visit.customer_name)}
+        </span>
+        <div className="min-w-0 space-y-1">
+          <p className="text-xs text-muted-foreground tabular-nums">
+            {visit.reference} · opened {formatDateTime(visit.opened_at)} by {visit.opened_by}
+            {isOpen ? ` · open ${timeOpen(visit.opened_at, now)}` : ""}
+          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="font-heading text-[26px] leading-tight font-extrabold tracking-tight">{visit.customer_name}</h1>
+            <Badge variant={isOpen ? "info" : visit.status === "cancelled" ? "danger" : "success"}>{isOpen ? "Open" : visit.status === "cancelled" ? "Cancelled" : visit.invoice ? `Billed, ${visit.invoice.number}` : "Billed"}</Badge>
+          </div>
+          {visit.phone_display ? <p className="text-sm text-muted-foreground tabular-nums">{visit.phone_display}</p> : null}
         </div>
-        <p className="text-sm text-muted-foreground tabular-nums">
-          {visit.reference} · opened {formatDateTime(visit.opened_at)} by {visit.opened_by}
-          {isOpen ? ` · ${timeOpen(visit.opened_at, now)}` : ""}
-        </p>
-        {visit.phone_display ? <p className="text-sm tabular-nums">{visit.phone_display}</p> : null}
       </div>
       {isOpen ? (
         <div className="flex flex-wrap gap-2">
@@ -145,10 +207,10 @@ function ItemRow({ item, open }: { item: OrderItem; open: boolean }) {
   const canRemove = work ? auth.can("execution.correct") : auth.can("order.item.cancel_unexecuted");
 
   return (
-    <div className="space-y-2 p-3">
+    <div className="space-y-2.5 p-3.5">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0 space-y-0.5">
-          <p className="font-medium">
+          <p className="font-semibold">
             {item.name}
             {item.quantity > 1 ? <span className="text-muted-foreground"> × {item.quantity}</span> : null}
           </p>
@@ -160,7 +222,7 @@ function ItemRow({ item, open }: { item: OrderItem; open: boolean }) {
         <div className="flex items-center gap-2">
           <ServiceStateBadge item={item} />
           {item.line_value_kobo !== undefined ? (
-            <span className="text-right text-sm tabular-nums">
+            <span className="text-right text-sm font-semibold tabular-nums">
               {formatKobo(item.line_value_kobo)}
               {item.override_price_kobo !== null && item.override_price_kobo !== undefined && item.unit_price_kobo !== undefined ? (
                 <span className="block text-xs text-muted-foreground">
@@ -173,7 +235,7 @@ function ItemRow({ item, open }: { item: OrderItem; open: boolean }) {
       </div>
 
       {work ? (
-        <div className="rounded-lg bg-muted/40 p-2">
+        <div className="rounded-xl bg-[#faf8fc] p-2.5">
           <PeopleOnWork work={work} />
         </div>
       ) : null}
@@ -194,7 +256,8 @@ function ItemRow({ item, open }: { item: OrderItem; open: boolean }) {
       ) : null}
 
       {open ? (
-        <div className="flex flex-wrap gap-2">
+        // Every action on a line is a small button, as in the design kit.
+        <div className="flex flex-wrap gap-2 [&_[data-slot=button]]:h-9 [&_[data-slot=button]]:rounded-[10px] [&_[data-slot=button]]:px-3.5 [&_[data-slot=button]]:text-[13px]">
           {item.status === "pending_approval" && auth.can("additional.decide") ? (
             <>
               <ConfirmDialog trigger="Approve" title={`Approve ${item.name}?`} description="It becomes part of the bill at the catalogue price." confirmLabel="Approve" onConfirm={async () => void (await approve.mutateAsync({ itemId: item.id }))} />
@@ -218,7 +281,7 @@ function ItemRow({ item, open }: { item: OrderItem; open: boolean }) {
           {live && canRemove ? (
             <ReasonDialog
               trigger="Remove"
-              triggerVariant="ghost"
+              triggerVariant="destructive"
               title={`Remove ${item.name}`}
               description={work ? "This service has been recorded, so its record is cancelled too." : "Nobody has recorded this yet. It comes off the visit and is not charged."}
               confirmLabel={removal.refundKobo !== null ? `Remove and refund ${formatKobo(removal.refundKobo)}` : "Remove"}

@@ -1,7 +1,7 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { apiFetch } from "./client";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { apiFetch, apiFetchPage } from "./client";
 import type { CatalogueCategory, CatalogueHistoryEntry, CatalogueItem, ItemType } from "./types";
 
 /**
@@ -32,11 +32,12 @@ export function useCatalogueItem(id: number | null) {
   });
 }
 
-export function useCatalogueHistory(id: number | null) {
+export function useCatalogueHistory(id: number | null, page = 1) {
   return useQuery({
-    queryKey: catalogueKeys.history(id ?? 0),
-    queryFn: async () => (await apiFetch<CatalogueHistoryEntry[]>(`catalogue/items/${id}/history`)).data,
+    queryKey: [...catalogueKeys.history(id ?? 0), page],
+    queryFn: () => apiFetchPage<CatalogueHistoryEntry>(`catalogue/items/${id}/history`, { page }),
     enabled: id !== null,
+    placeholderData: keepPreviousData,
   });
 }
 

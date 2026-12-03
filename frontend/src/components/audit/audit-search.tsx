@@ -2,15 +2,17 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { FileSearch } from "lucide-react";
+import { DataTable, Pager, type Column } from "@/components/shared/data-table";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
-import { Skeleton } from "@/components/ui/skeleton";
 import { useUsers } from "@/lib/api/admin";
 import { useAudit, useAuditActions } from "@/lib/api/reporting";
-import type { AuditFilters } from "@/lib/api/types";
+import type { AuditFilters, AuditItem } from "@/lib/api/types";
+import { useAreaLinks } from "@/lib/area-links";
 import { formatDateTime } from "@/lib/format";
 
 const GROUPS: { value: string; label: string }[] = [
@@ -31,8 +33,40 @@ export function AuditSearch() {
   const [draft, setDraft] = useState<AuditFilters>({});
   const [filters, setFilters] = useState<AuditFilters>({});
   const audit = useAudit(filters);
+  const links = useAreaLinks();
+  const columns: Column<AuditItem>[] = [
+    {
+      key: "what",
+      header: "What happened",
+      cell: (item) => (
+        <span className="block max-w-xl text-[13px]">
+          <span className="font-semibold">{item.label}</span>
+          {item.sod_exempt ? (
+            <Badge variant="warning" className="ml-2">
+              Owner, own record
+            </Badge>
+          ) : null}
+          {item.detail ? <span className="text-muted-foreground">: {item.detail}</span> : null}
+          {item.reason ? <span className="block text-xs text-muted-foreground">Reason: {item.reason}</span> : null}
+        </span>
+      ),
+    },
+    { key: "who", header: "By", cell: (item) => <span className="text-[13px]">{item.actor ?? "System"}</span> },
+    { key: "when", header: "When", hideBelow: "sm", cell: (item) => <span className="text-xs whitespace-nowrap text-muted-foreground">{formatDateTime(item.at)}</span> },
+    {
+      key: "visit",
+      header: <span className="sr-only">Visit</span>,
+      align: "right",
+      cell: (item) =>
+        item.order_id ? (
+          <Link href={links.visit(item.order_id)} className="text-[13px] font-semibold text-primary hover:underline">
+            Visit
+          </Link>
+        ) : null,
+    },
+  ];
   const actions = useAuditActions();
-  const people = useUsers({});
+  const people = useUsers({ perPage: 100 });
 
   function search(event: React.FormEvent) {
     event.preventDefault();
@@ -101,50 +135,23 @@ export function AuditSearch() {
       </form>
 
       {audit.isError ? <Alert variant="destructive">{audit.error.message}</Alert> : null}
-      {audit.isPending ? <Skeleton className="h-72 w-full" /> : null}
-      {audit.data?.items.length === 0 ? <p className="rounded-xl border bg-card p-6 text-center text-sm text-muted-foreground">Nothing found.</p> : null}
 
-      {audit.data && audit.data.items.length > 0 ? (
-        <>
-          <ul className="divide-y rounded-xl border bg-card text-sm" aria-label="Audit results">
-            {audit.data.items.map((item) => (
-              <li key={item.id} className="flex flex-col gap-0.5 p-3 sm:flex-row sm:justify-between sm:gap-4">
-                <span className="min-w-0">
-                  <span className="font-medium">{item.label}</span>
-                  {item.sod_exempt ? (
-                    <Badge variant="warning" className="ml-2">
-                      Owner, own record
-                    </Badge>
-                  ) : null}
-                  {item.detail ? <span className="text-muted-foreground">: {item.detail}</span> : null}
-                  {item.reason ? <span className="block text-muted-foreground">Reason: {item.reason}</span> : null}
-                </span>
-                <span className="shrink-0 text-xs text-muted-foreground">
-                  {item.actor ?? "System"} · {formatDateTime(item.at)}
-                  {item.order_id ? (
-                    <>
-                      {" "}
-                      ·{" "}
-                      <Link href={`/desk/visit/?id=${item.order_id}`} className="underline-offset-4 hover:underline">
-                        visit
-                      </Link>
-                    </>
-                  ) : null}
-                </span>
-              </li>
-            ))}
-          </ul>
-          <div className="flex items-center justify-between gap-2">
-            <Button type="button" variant="outline" size="sm" disabled={(filters.page ?? 1) <= 1} onClick={() => setFilters({ ...filters, page: (filters.page ?? 1) - 1 })}>
-              Newer
-            </Button>
-            <span className="text-xs text-muted-foreground">Page {audit.data.page}</span>
-            <Button type="button" variant="outline" size="sm" disabled={!audit.data.has_more} onClick={() => setFilters({ ...filters, page: (filters.page ?? 1) + 1 })}>
-              Older
-            </Button>
-          </div>
-        </>
-      ) : null}
+      <DataTable
+        label="Audit results"
+        columns={columns}
+        rows={audit.data?.items}
+        rowKey={(item) => item.id}
+        loading={audit.isPending || audit.isPlaceholderData}
+        empty={{ icon: FileSearch, title: "Nothing found", body: "Try a wider date range or fewer filters." }}
+        footer={
+          <Pager
+            pagination={audit.data?.pagination}
+            onPage={(page) => setFilters({ ...filters, page })}
+            onPageSize={(perPage) => setFilters({ ...filters, per_page: perPage, page: 1 })}
+            noun="record"
+          />
+        }
+      />
     </div>
   );
 }

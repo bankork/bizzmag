@@ -1,5 +1,6 @@
 "use client";
 
+import { Pager } from "@/components/shared/data-table";
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowLeft } from "lucide-react";
@@ -154,7 +155,8 @@ function exampleLine(rateBp: number, mode: "inclusive" | "exclusive"): string {
 }
 
 function TaxHistory() {
-  const history = useSettingsHistory("tax");
+  const [page, setPage] = useState(1);
+  const history = useSettingsHistory("tax", page);
 
   return (
     <Card>
@@ -164,9 +166,9 @@ function TaxHistory() {
       </CardHeader>
       <CardContent>
         {history.isPending ? <Skeleton className="h-16 w-full" /> : null}
-        {history.data?.length === 0 ? <p className="text-sm text-muted-foreground">No changes yet. Tax has been off since the salon was set up.</p> : null}
+        {history.data?.items.length === 0 ? <p className="text-sm text-muted-foreground">No changes yet. Tax has been off since the salon was set up.</p> : null}
         <ol className="space-y-3">
-          {history.data?.map((entry) => (
+          {history.data?.items.map((entry) => (
             <li key={entry.id} className="border-l-2 pl-3 text-sm">
               <p className="font-medium">{describeTaxChange(entry)}</p>
               <p className="text-xs text-muted-foreground">
@@ -175,6 +177,7 @@ function TaxHistory() {
             </li>
           ))}
         </ol>
+        <Pager pagination={history.data?.pagination} onPage={setPage} noun="change" className="mt-4" />
       </CardContent>
     </Card>
   );
