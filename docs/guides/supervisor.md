@@ -24,7 +24,9 @@ Only the owner can reopen an approved closing.
 
 ## Also yours
 
-- **Needs attention** and the **Dashboard**: what the owner sees, so you can deal with it first.
+- **Review queue** and the **Dashboard**: what the owner sees, so you can deal with it first.
 - **Reports**: revenue, payments, amounts owed, transfers, discounts and tax, each as a CSV for Excel.
+- **Performance**: every staff member's figures for a period, with a CSV download.
+- **Bonuses**: after a week or month ends, pick the rule and the period and press **Calculate**. The owner approves and pays. If work in that period changes before approval, the screen asks you to calculate again.
 
 Details: [permissions.md](../permissions.md) lists every rule.

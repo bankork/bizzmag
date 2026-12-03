@@ -98,16 +98,28 @@ The 90-day history now has its payments: about 60% cash, 30% POS and 10% bank tr
 
 ### Things to try in Phase 6
 
-Every earlier day of the history now has its end-of-day closings: everyone who took or gave back money submits at 20:00, most days with a ₦5,000 float, and Ngozi or Adunni approves the next morning. Six days ago Kemi was ₦2,000 short in cash and said why; nine days ago a closing was returned ("Count the POS slip again"), corrected and approved; yesterday's are submitted and waiting for approval; today's stay in Draft. Needs attention items older than 14 days are already marked reviewed. Run `app:demo --fresh` for the full Phase 6 history.
+Every earlier day of the history now has its end-of-day closings: everyone who took or gave back money submits at 20:00, most days with a ₦5,000 float, and Ngozi or Adunni approves the next morning. Six days ago Kemi was ₦2,000 short in cash and said why; nine days ago a closing was returned ("Count the POS slip again"), corrected and approved; yesterday's are submitted and waiting for approval; today's stay in Draft. Review queue items older than 14 days are already marked reviewed. Run `app:demo --fresh` for the full Phase 6 history.
 
-1. Sign in as **Adunni**. **Admin** opens on the **Dashboard**: billed, collected and owed for today, money by method, end of day, bank transfers, and the **Needs attention** panel. Change the period to **This month**, then pick your own dates.
+1. Sign in as **Adunni**. **Admin** opens on the **Dashboard**: billed, collected and owed for today, money by method, end of day, bank transfers, and the **Review queue** panel. Change the period to **This month**, then pick your own dates.
 2. Open **Reports**. Each figure matches its dashboard tile. **Download CSV** opens in Excel.
 3. Sign in as **Emeka**. Take a cash payment, then open **End of day**. The expected cash includes it. Enter a cash count ₦2,000 lower: the difference shows at once as **-₦2,000.00 short** and **Submit** asks for a note. Submit with a note, then try to record another payment for today: it is refused, with the reason.
 4. As **Ngozi**, open **Closings**. Yesterday's are waiting. Open Emeka's: expected against declared per method, the transfer list and the history. **Return** it with a reason. As Emeka, correct and submit again. As Ngozi, **Approve**. Ngozi cannot approve a closing she submitted herself.
 5. As **Adunni**, open the approved closing and **Reopen** it with a reason. Only the owner sees this button.
-6. Open **Needs attention**: the shortage from 6 days ago, removed items, reversals, refunds, the transfer that never arrived. **Mark as reviewed** with a note.
+6. Open **Review queue**: the shortage from 6 days ago, removed items, reversals, refunds, the transfer that never arrived. **Mark as reviewed** with a note.
 7. Open **Imports**, download the customer template, add three rows with one bad phone number and upload it: the check shows the bad row and saves nothing. Fix it, upload again and press **Import**.
 8. Open **Audit** and search for **Refund given** in the last 90 days, or everything Ngozi did yesterday.
+
+### Things to try in Phase 7
+
+The history now has three bonus rules and bonus months: **Stylists 5%** (5% of monthly allocated contribution for employees), **Busy month bonus** (₦10,000 for 60 or more services in a month) and **Tiered example** (switched off). Three months back is paid, two months back is approved, and last month is calculated by Ngozi and waiting for Adunni. Three days after the approved month was approved, Ngozi corrected a shared service from it (60/40): the difference shows as adjustments carried into last month's bonuses. Run `app:demo --fresh` for the full Phase 7 history.
+
+1. Sign in as **Chiamaka** on a phone. **My performance**: this month's services, customers, allocated and collected contribution, each with what it means. Her approved and paid bonuses are underneath.
+2. Sign in as **Adunni**. **Performance**, **This month**: everyone side by side; the line at the top says the staff figures add up to the revenue report. Open a person for their services and categories. **Download CSV**.
+3. **Bonuses › Rules**: open **Stylists 5%**, then **New rule**. Choose tiers, and in **Try it** enter ₦600,000: the tiered example pays ₦11,000.
+4. **Bonuses**: open last month's **Stylists 5%**. Two people carry an adjustment from the correction (one plus, one minus); press **How** to see the bills used and the adjustment. **Approve all**, then **Record payment** for one person.
+5. **Bonuses › Adjustments**: the two adjustments, where they came from and where they were used.
+6. As **Ngozi**, try to approve a period she calculated: she has no approve button (only the owner approves bonuses).
+7. **Dashboard**: the **Staff** and **Bonuses** cards.
 
 ## What is in it, phase by phase
 
@@ -119,8 +131,8 @@ Every earlier day of the history now has its end-of-day closings: everyone who t
 | P3 | Today's visits in every state: waiting, done by one, done by three, disputed, and an extra service waiting for approval. Added once per day, so running `app:demo` again tomorrow adds a new morning |
 | P4 | About 90 days of billed visits (around 1,500): about 15 a weekday, about 31 on Saturdays, a few on Sundays; three-person braids; extra services approved and rejected; discounts within and above caps; changed prices; a few cancelled visits; a bill finalised with an exception every 12 days. Added once; `--vat` bills them with VAT at 7.5% |
 | P5 | Payments on that history through the real actions: deposits, cash, POS and transfers (most confirmed, a few still waiting, one not received), a reversal, two refunds, a corrected bill and a voided one |
-| P6 (now) | End-of-day closings for every earlier day through the real actions: floats, a ₦2,000 cash shortage, a returned and resubmitted closing, yesterday's waiting for approval, today's in Draft; older Needs attention items reviewed |
-| P7 | A month of staff performance and bonus calculations |
+| P6 | End-of-day closings for every earlier day through the real actions: floats, a ₦2,000 cash shortage, a returned and resubmitted closing, yesterday's waiting for approval, today's in Draft; older Review queue items reviewed |
+| P7 (now) | Three bonus rules (one switched off); bonus months on the history through the real actions: one paid, one approved, last month calculated; a correction after approval that becomes adjustments |
 
 ## The price list
 

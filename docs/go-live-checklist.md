@@ -40,7 +40,7 @@ Cutover day (T): ______________
 | ☐ | Employees | Sign in on their own phone, add to home screen, **I did this**, **With colleagues**, **Ask for an extra service** | [guides/employee.md](guides/employee.md) |
 | ☐ | Cashiers | New visit to receipt, deposits, discounts, end of day | [guides/cashier.md](guides/cashier.md) |
 | ☐ | Supervisors | Approvals, corrections, reversals and refunds, Correct bill, Closings | [guides/supervisor.md](guides/supervisor.md) |
-| ☐ | Owner | Dashboard, Needs attention, Transfers, Closings, Reports, Imports, Audit | [guides/owner.md](guides/owner.md) |
+| ☐ | Owner | Dashboard, Review queue, Transfers, Closings, Reports, Imports, Audit | [guides/owner.md](guides/owner.md) |
 
 ## T−1 day: readiness check
 
@@ -78,7 +78,7 @@ If the server or the database is lost: [restore.md](runbooks/restore.md#a-real-r
 
 ## Hypercare: the first two weeks
 
-- Every day: the dashboard's Needs attention, closings, and anything in the log file ([monitoring.md](runbooks/monitoring.md#4-logs)).
+- Every day: the dashboard's Review queue, closings, and anything in the log file ([monitoring.md](runbooks/monitoring.md#4-logs)).
 - Defects are looked at within 1 business day; Critical ones are fixed the same day.
 - A short weekly review with the developer.
 

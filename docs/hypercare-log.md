@@ -14,7 +14,7 @@ Go-live date: ______________
 
 ## Daily check
 
-| Date | Needs attention looked at | Closings all submitted | Monitors green | Backup email (none = fine) | Initials |
+| Date | Review queue looked at | Closings all submitted | Monitors green | Backup email (none = fine) | Initials |
 |---|---|---|---|---|---|
 | | ☐ | ☐ | ☐ | ☐ | |
 

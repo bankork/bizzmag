@@ -146,10 +146,23 @@ No route changes an issued invoice or adds or removes one of its lines (FR-INV-0
 | See everyone's closings and the day's POS total | `closing.approve` | |
 | Approve or return a closing | `closing.approve` | Only a submitted one. Not your own (the owner may, flagged). Returning needs a reason. |
 | Reopen an approved closing | `closing.reopen` | Owner only, with a reason. The person can then correct and submit again. |
-| See the dashboard and the Needs attention list | `dashboard.view` | Read-only. Marking an item reviewed is a flag only. |
+| See the dashboard and the Review queue list | `dashboard.view` | Read-only. Marking an item reviewed is a flag only. |
 | See and download reports | `report.financial` | CSV downloads have cells that start with `=`, `+`, `-` or `@` made safe, so a spreadsheet never runs them as formulas. |
 | Search the audit record | `audit.view` | Owner only by default. Results come 50 to a page, newest first. |
 | Import customers or the price list | `import.run` | Owner only. Nothing is saved until the check is clean, and then every row is saved or none. At most 5 MB and 5,000 rows per file, and 10 uploads a minute. |
+
+## Rules on top of a permission (Phase 7)
+
+| Action | Permission | Also |
+|---|---|---|
+| See your own performance | `report.own` | Only your own figures. An account without a staff profile (a cashier who does no services) has none. |
+| See your own bonuses | `report.own` | Only once Approved or Paid. A bonus still being checked is not shown. |
+| See every staff member's performance | `report.team` | JSON or CSV. Participated value is never added up in a total, because it is not revenue. |
+| Create, edit or switch off a bonus rule | `bonus.configure` | Editing saves a new version; bonuses already calculated keep the version they used. Rules are switched off, never deleted. |
+| Calculate a rule for a period | `bonus.calculate` | Only a period that has ended, and only an active rule. Calculating again replaces the lines still waiting for approval; approved and paid lines stay. |
+| Approve or void a bonus | `bonus.approve` | Not a bonus you calculated (the owner may, flagged). Refused while the period's work has changed since the calculation (`BONUS_INPUTS_CHANGED`): calculate again first. Voiding needs a reason. |
+| Record a bonus payout | `bonus.pay` | Only an approved bonus, the full amount, once (an Idempotency-Key and the row lock make a second press harmless). Cash or transfer, an optional reference, a date not in the future. |
+| See adjustments | `bonus.approve` | |
 
 ## Prices and contact details
 
