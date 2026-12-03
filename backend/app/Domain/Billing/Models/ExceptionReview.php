@@ -47,7 +47,7 @@ class ExceptionReview extends Model
     public const REJECTED_TRANSFER = 'rejected_transfer';
 
     /**
-     * The P4 exceptions, then the kinds the P6 Needs attention list adds (FR-DASH-011 to 013).
+     * The P4 exceptions, then the kinds the P6 Review queue list adds (FR-DASH-011 to 013).
      */
     public const SUBJECTS = [
         self::FINALISATION_EXCEPTION, self::PRICE_OVERRIDE, self::LATE_WORK, self::LATE_REQUEST,

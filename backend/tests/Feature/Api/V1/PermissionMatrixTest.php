@@ -77,6 +77,10 @@ class PermissionMatrixTest extends ApiTestCase
             '{link}' => '999999',
             '{closing}' => '999999',
             '{import}' => '999999',
+            '{employee}' => (string) $records['execution']->contributors()->value('employee_id'),
+            '{rule}' => '999999',
+            '{run}' => '999999',
+            '{calculation}' => '999999',
             '{report}' => 'revenue',
             '{type}' => 'customers',
         ]);

@@ -24,7 +24,8 @@ use Illuminate\Support\Carbon;
  */
 final class ExceptionsQuery
 {
-    public const LIMIT = 200;
+    /** A safety cap on each kind of row; the API pages the combined list. */
+    public const LIMIT = 2000;
 
     /**
      * @return list<array<string, mixed>>
@@ -72,7 +73,7 @@ final class ExceptionsQuery
 
         usort($rows, fn (array $a, array $b) => [$b['high_priority'], $b['at']] <=> [$a['high_priority'], $a['at']]);
 
-        return array_slice($rows, 0, self::LIMIT);
+        return $rows;
     }
 
     public function exists(string $subjectType, int $subjectId): bool

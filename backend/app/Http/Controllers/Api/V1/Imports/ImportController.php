@@ -12,6 +12,7 @@ use App\Domain\Imports\Models\RowOutcome;
 use App\Domain\Imports\Support\Templates;
 use App\Domain\Shared\Exceptions\RecordNotFound;
 use App\Domain\Shared\Tenancy\CurrentBusiness;
+use App\Http\Controllers\Api\V1\Concerns\Paginates;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\V1\Imports\UploadImportRequest;
 use App\Http\Responses\ApiResponse;
@@ -30,7 +31,7 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
  */
 class ImportController extends Controller
 {
-    public const ROW_LIMIT = 1000;
+    use Paginates;
 
     public function template(Request $request, string $type, Templates $templates): Response|BinaryFileResponse
     {
@@ -50,11 +51,11 @@ class ImportController extends Controller
         ]);
     }
 
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        $batches = ImportBatch::query()->with(['creator', 'finisher'])->orderByDesc('id')->limit(50)->get();
+        $page = $this->pageOf(ImportBatch::query()->with(['creator', 'finisher'])->orderByDesc('id'), $request);
 
-        return ApiResponse::success($batches->map(fn (ImportBatch $batch) => $this->batch($batch))->values()->all());
+        return ApiResponse::success(collect($page->items())->map(fn (ImportBatch $batch) => $this->batch($batch))->values()->all(), $this->pageMeta($page));
     }
 
     public function store(UploadImportRequest $request, CheckImport $check, CurrentBusiness $business): JsonResponse
@@ -77,17 +78,17 @@ class ImportController extends Controller
         $batch = $this->find($import);
         $rows = ImportRowResult::query()->where('import_batch_id', $batch->id)
             ->when($filters['filter']['outcome'] ?? null, fn ($query, $outcome) => $query->where('outcome', $outcome))
-            ->orderByRaw("CASE outcome WHEN 'invalid' THEN 0 WHEN 'duplicate' THEN 1 ELSE 2 END")->orderBy('row_no')
-            ->limit(self::ROW_LIMIT)->get();
+            ->orderByRaw("CASE outcome WHEN 'invalid' THEN 0 WHEN 'duplicate' THEN 1 ELSE 2 END")->orderBy('row_no');
+        $page = $this->pageOf($rows, $request, 50);
 
-        return ApiResponse::success($rows->map(fn (ImportRowResult $row) => [
+        return ApiResponse::success(collect($page->items())->map(fn (ImportRowResult $row) => [
             'row_no' => $row->row_no,
             'outcome' => $row->outcome->value,
             'errors' => $row->errors ?? (object) [],
             'values' => $row->values,
             'duplicate_of' => $row->duplicate_of,
             'created_id' => $row->created_id,
-        ])->values()->all());
+        ])->values()->all(), $this->pageMeta($page));
     }
 
     public function commit(Request $request, int $import, CommitImport $commit): JsonResponse

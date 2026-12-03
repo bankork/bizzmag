@@ -28,7 +28,8 @@ class AuditSearchController extends Controller
             'subject_type' => ['nullable', 'string', 'max:100', 'regex:/^[a-z_]+$/'],
             'subject_id' => ['nullable', 'integer', 'min:1'],
             'order_reference' => ['nullable', 'string', 'max:40'],
-            'page' => ['nullable', 'integer', 'min:1', 'max:1000'],
+            'page' => ['nullable', 'integer', 'min:1'],
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
         ]);
         $business = Business::query()->findOrFail($current->require());
         $orderId = null;
@@ -45,7 +46,7 @@ class AuditSearchController extends Controller
             'subject_type' => $filters['subject_type'] ?? null,
             'subject_id' => isset($filters['subject_id']) ? (int) $filters['subject_id'] : null,
             'order_id' => $orderId === null ? null : (int) $orderId,
-        ], (int) ($filters['page'] ?? 1)));
+        ], (int) ($filters['page'] ?? 1), (int) ($filters['per_page'] ?? AuditSearch::PAGE_SIZE)));
     }
 
     public function actions(AuditDescriber $describer): JsonResponse

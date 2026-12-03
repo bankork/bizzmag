@@ -13,6 +13,7 @@ use App\Domain\Shared\Exceptions\RecordNotFound;
 use App\Domain\Shared\Idempotency\IdempotencyGuard;
 use App\Domain\Shared\Idempotency\IdempotentResult;
 use App\Domain\Shared\Tenancy\CurrentBusiness;
+use App\Http\Controllers\Api\V1\Concerns\Paginates;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\RequireIdempotencyKey;
 use App\Http\Presenters\ClosingPresenter;
@@ -30,7 +31,7 @@ use Illuminate\Http\Request;
  */
 class ClosingController extends Controller
 {
-    public const LIMIT = 200;
+    use Paginates;
 
     public function mine(Request $request, ClosingPresenter $presenter, BusinessClock $clock, CurrentBusiness $business): JsonResponse
     {
@@ -64,9 +65,10 @@ class ClosingController extends Controller
             ->when($filter['to'] ?? null, fn ($query, $to) => $query->where('business_day', '<=', $to))
             ->when($filter['status'] ?? null, fn ($query, $status) => $query->where('status', $status))
             ->when($filter['user_id'] ?? null, fn ($query, $userId) => $query->where('user_id', $userId))
-            ->orderByDesc('business_day')->orderBy('id')->limit(self::LIMIT)->get();
+            ->orderByDesc('business_day')->orderBy('id');
+        $page = $this->pageOf($closings, $request);
 
-        return ApiResponse::success($closings->map(fn (CashierClosing $closing) => $presenter->brief($closing))->values()->all());
+        return ApiResponse::success(collect($page->items())->map(fn (CashierClosing $closing) => $presenter->brief($closing))->values()->all(), $this->pageMeta($page));
     }
 
     public function show(Request $request, int $closing, ClosingPresenter $presenter): JsonResponse

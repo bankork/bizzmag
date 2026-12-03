@@ -20,9 +20,9 @@ final class AuditSearch
 
     /**
      * @param  array{from?: ?string, to?: ?string, actor_id?: ?int, action?: ?string, subject_type?: ?string, subject_id?: ?int, order_id?: ?int}  $filters
-     * @return array{items: list<array<string, mixed>>, page: int, has_more: bool}
+     * @return array{items: list<array<string, mixed>>, page: int, has_more: bool, pagination: array{page: int, per_page: int, total: int, last_page: int}}
      */
-    public function search(int $businessId, string $timezone, array $filters, int $page = 1): array
+    public function search(int $businessId, string $timezone, array $filters, int $page = 1, int $perPage = self::PAGE_SIZE): array
     {
         $events = AuditEvent::query()->with('actor')->where('business_id', $businessId)
             ->when($filters['from'] ?? null, fn (Builder $query, string $from) => $query->where('created_at', '>=', CarbonImmutable::parse($from, $timezone)->startOfDay()->utc()))
@@ -35,16 +35,17 @@ final class AuditSearch
             ->when(($filters['subject_id'] ?? null) !== null, fn (Builder $query) => $query->where('subject_id', $filters['subject_id']))
             ->when(($filters['order_id'] ?? null) !== null, fn (Builder $query) => $query->where('order_id', $filters['order_id']))
             ->orderByDesc('created_at')->orderByDesc('id')
-            ->offset(($page - 1) * self::PAGE_SIZE)->limit(self::PAGE_SIZE + 1)->get();
+            ->paginate($perPage, page: $page);
 
         return [
-            'items' => $events->take(self::PAGE_SIZE)->map(fn (AuditEvent $event) => $this->describer->describe($event) + [
+            'items' => collect($events->items())->map(fn (AuditEvent $event) => $this->describer->describe($event) + [
                 'subject_type' => $event->subject_type,
                 'subject_id' => $event->subject_id,
                 'order_id' => $event->order_id,
             ])->values()->all(),
-            'page' => $page,
-            'has_more' => $events->count() > self::PAGE_SIZE,
+            'page' => $events->currentPage(),
+            'has_more' => $events->hasMorePages(),
+            'pagination' => ['page' => $events->currentPage(), 'per_page' => $events->perPage(), 'total' => $events->total(), 'last_page' => $events->lastPage()],
         ];
     }
 }

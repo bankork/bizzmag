@@ -20,7 +20,7 @@ final class SearchCustomers
     /**
      * @return LengthAwarePaginator<int, Customer>
      */
-    public function __invoke(?string $term, bool $byPhone, int $page = 1): LengthAwarePaginator
+    public function __invoke(?string $term, bool $byPhone, int $page = 1, int $perPage = self::PER_PAGE): LengthAwarePaginator
     {
         $term = trim((string) $term);
 
@@ -39,7 +39,7 @@ final class SearchCustomers
             })
             ->orderBy('name')
             ->orderBy('id')
-            ->paginate(self::PER_PAGE, page: $page);
+            ->paginate($perPage, page: $page);
     }
 
     /**

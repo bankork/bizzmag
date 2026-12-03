@@ -20,6 +20,8 @@ use App\Domain\Payments\Support\Balances;
 use App\Domain\Performance\Models\LedgerEntry;
 use App\Domain\Shared\Tenancy\CurrentBusiness;
 use App\Models\User;
+use Carbon\CarbonImmutable;
+use Database\Seeders\Demo\DemoBonuses;
 use Database\Seeders\Demo\DemoSeeder;
 use Database\Seeders\Demo\Support\DemoData;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
@@ -261,6 +263,32 @@ class DemoCommandTest extends TestCase
         $this->assertTrue($closings->where('business_day', $yesterday)->every(fn ($closing) => $closing->status === 'submitted'));
         $this->assertSame(1, DB::table('cashier_closing_lines')->where('method', 'cash')->where('discrepancy_kobo', -200_000)->count());
         $this->assertGreaterThan(0, $closings->where('submission_no', 2)->count());
+    }
+
+    public function test_the_history_has_bonus_rules_an_approved_month_a_month_to_approve_and_a_carried_correction(): void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-12-02 07:00', 'Africa/Lagos'));
+        config(['demo.history_days' => 45]);
+
+        $this->artisan('app:demo')->assertSuccessful();
+
+        $rules = DB::table('bonus_rules')->orderBy('id')->get();
+        $this->assertSame([DemoBonuses::FIVE_PERCENT, DemoBonuses::BUSY_MONTH, DemoBonuses::TIERED], $rules->pluck('name')->all());
+        $this->assertSame([1, 1, 0], $rules->pluck('is_active')->map(fn ($active) => (int) $active)->all());
+
+        $lines = DB::table('bonus_calculations')->where('bonus_rule_id', $rules[0]->id)->where('status', '!=', 'voided')->get();
+        $this->assertTrue($lines->where('period_start', '2026-10-01')->isNotEmpty());
+        $this->assertTrue($lines->where('period_start', '2026-10-01')->every(fn ($line) => $line->status === 'approved'));
+        $this->assertTrue($lines->where('period_start', '2026-11-01')->every(fn ($line) => $line->status === 'calculated'));
+        $this->assertSame(0, $lines->where('period_start', '2026-09-01')->count(), 'September has no billed work in a 45-day history.');
+
+        $corrections = DB::table('bonus_adjustments')->where('kind', 'correction')->get();
+        $this->assertSame(2, $corrections->count(), 'One shared October service moved to 60/40: one person gains, the other loses.');
+        $this->assertSame(0, (int) $corrections->sum('amount_kobo'));
+        $this->assertTrue($corrections->every(fn ($adjustment) => $adjustment->origin_period_start === '2026-10-01' && $adjustment->linked_calculation_id !== null));
+
+        $this->artisan('app:demo')->assertSuccessful();
+        $this->assertSame(3, DB::table('bonus_rules')->count());
     }
 
     public function test_the_vat_option_bills_the_history_with_vat(): void

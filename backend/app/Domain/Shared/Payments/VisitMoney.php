@@ -19,6 +19,14 @@ interface VisitMoney
     public function netPaid(int $orderId): int;
 
     /**
+     * Net paid for many visits at once (staff figures and bonuses).
+     *
+     * @param  list<int>  $orderIds
+     * @return array<int, int> Order ID => net paid.
+     */
+    public function netPaidFor(array $orderIds): array;
+
+    /**
      * Call after a change that may lower the visit's total, inside the same
      * transaction. When the total is now below what was paid, a refund of
      * at least the difference must come with the change and is recorded

@@ -10,6 +10,7 @@ use App\Domain\Payments\Models\TransferVerification;
 use App\Domain\Shared\Exceptions\RecordNotFound;
 use App\Domain\Shared\Idempotency\IdempotencyGuard;
 use App\Domain\Shared\Idempotency\IdempotentResult;
+use App\Http\Controllers\Api\V1\Concerns\Paginates;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\RequireIdempotencyKey;
 use App\Http\Presenters\PaymentPresenter;
@@ -27,7 +28,7 @@ use Illuminate\Http\Request;
  */
 class TransferController extends Controller
 {
-    public const LIMIT = 200;
+    use Paginates;
 
     public function index(Request $request, PaymentPresenter $payments): JsonResponse
     {
@@ -41,10 +42,10 @@ class TransferController extends Controller
             ->when($status === TransferStatus::Unverified,
                 fn (Builder $query) => $query->whereDoesntHave('reversal')->whereNotIn('id', TransferVerification::query()->select('payment_id')),
                 fn (Builder $query) => $query->whereIn('id', TransferVerification::query()->whereIn('id', $latest)->where('status', $status)->select('payment_id')))
-            ->orderBy($status === TransferStatus::Unverified ? 'recorded_at' : 'id', $status === TransferStatus::Unverified ? 'asc' : 'desc')
-            ->limit(self::LIMIT)->get();
+            ->orderBy($status === TransferStatus::Unverified ? 'recorded_at' : 'id', $status === TransferStatus::Unverified ? 'asc' : 'desc');
+        $page = $this->pageOf($transfers, $request);
 
-        return ApiResponse::success($transfers->map(fn (Payment $payment) => $payments->transfer($payment))->values()->all());
+        return ApiResponse::success(collect($page->items())->map(fn (Payment $payment) => $payments->transfer($payment))->values()->all(), $this->pageMeta($page));
     }
 
     public function verify(Request $request, int $payment, DecideTransfer $decide, PaymentPresenter $payments, IdempotencyGuard $guard): JsonResponse

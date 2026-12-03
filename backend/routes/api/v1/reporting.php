@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Route;
 /*
 | The owner dashboard (dashboard.view), the financial reports
 | (report.financial, JSON or CSV) and the audit search (audit.view).
-| Read-only. The Needs attention list and its review flag are in billing.php
+| Read-only. The Review queue list and its review flag are in billing.php
 | (exceptions) for the P4 screen as well.
 */
 

@@ -10,6 +10,7 @@ use App\Domain\Identity\Actions\ResetPassword;
 use App\Domain\Identity\Actions\UpdateUser;
 use App\Domain\Shared\Tenancy\CurrentBusiness;
 use App\Http\Controllers\Api\V1\Concerns\FindsInBusiness;
+use App\Http\Controllers\Api\V1\Concerns\Paginates;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\V1\Identity\AssignRolesRequest;
 use App\Http\Requests\V1\Identity\DisableUserRequest;
@@ -30,6 +31,7 @@ use Illuminate\Validation\ValidationException;
 class UserController extends Controller
 {
     use FindsInBusiness;
+    use Paginates;
 
     private const PER_PAGE = 25;
 
@@ -46,6 +48,8 @@ class UserController extends Controller
         $status = $filters['filter']['status'] ?? null;
         $roleId = $filters['filter']['role_id'] ?? null;
 
+        $page = $this->pageRequest($request, self::PER_PAGE);
+
         $users = User::query()
             ->inBusiness($business->require())
             ->with(['roles', 'employeeProfile'])
@@ -57,7 +61,7 @@ class UserController extends Controller
             ->when($roleId, fn (Builder $query, int|string $roleId) => $query->whereHas('roles', fn (Builder $roles) => $roles->whereKey((int) $roleId)))
             ->orderByDesc('is_active')
             ->orderBy('name')
-            ->paginate(self::PER_PAGE);
+            ->paginate($page['per_page'], page: $page['page']);
 
         return ApiResponse::success(
             UserResource::collection($users->getCollection())->resolve(),

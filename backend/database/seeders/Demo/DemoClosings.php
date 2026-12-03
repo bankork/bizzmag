@@ -28,7 +28,7 @@ use Illuminate\Support\Facades\DB;
  * - yesterday's closings are submitted and still waiting for approval;
  * - today's stay in Draft.
  *
- * Needs attention items older than 14 days are marked reviewed by Adunni,
+ * Review queue items older than 14 days are marked reviewed by Adunni,
  * so the list shows what a salon would really have open.
  */
 final class DemoClosings
@@ -124,7 +124,7 @@ final class DemoClosings
     }
 
     /**
-     * Older Needs attention items are reviewed, as a salon that checks every week would have.
+     * Older Review queue items are reviewed, as a salon that checks every week would have.
      */
     private function reviewOlderItems(User $owner): void
     {

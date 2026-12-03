@@ -8,6 +8,7 @@ use App\Domain\Customers\Actions\SearchCustomers;
 use App\Domain\Customers\Actions\UpdateCustomer;
 use App\Domain\Customers\Models\Customer;
 use App\Domain\Shared\Exceptions\RecordNotFound;
+use App\Http\Controllers\Api\V1\Concerns\Paginates;
 use App\Http\Controllers\Controller;
 use App\Http\Presenters\CustomerPresenter;
 use App\Http\Requests\V1\Customers\AnonymiseCustomerRequest;
@@ -24,6 +25,8 @@ use Illuminate\Http\Request;
  */
 class CustomerController extends Controller
 {
+    use Paginates;
+
     public function index(Request $request, SearchCustomers $search): JsonResponse
     {
         $filters = $request->validate([
@@ -32,7 +35,7 @@ class CustomerController extends Controller
         ]);
 
         $contact = CustomerPresenter::canSeeContact($this->user($request));
-        $customers = $search($filters['filter']['q'] ?? null, byPhone: $contact, page: (int) ($filters['page'] ?? 1));
+        $customers = $search($filters['filter']['q'] ?? null, byPhone: $contact, page: (int) ($filters['page'] ?? 1), perPage: $this->pageRequest($request, SearchCustomers::PER_PAGE)['per_page']);
 
         return ApiResponse::success(
             $customers->getCollection()->map(fn (Customer $customer) => CustomerPresenter::customer($customer, $contact))->values()->all(),

@@ -34,6 +34,11 @@ final class PaymentsVisitMoney implements PaidSoFar, VisitMoney
         return $this->balances->netPaid($orderId);
     }
 
+    public function netPaidFor(array $orderIds): array
+    {
+        return $this->balances->netPaidFor($orderIds);
+    }
+
     public function settle(User $actor, int $orderId, ?RefundIntent $refund, string $reason, ?int $totalKobo = null): ?int
     {
         $order = ServiceOrder::query()->findOrFail($orderId);

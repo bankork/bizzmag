@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1\Orders;
 
+use App\Domain\Billing\Support\OwedInvoices;
 use App\Domain\Business\Models\Business;
 use App\Domain\Execution\Actions\CancelOrder;
 use App\Domain\Orders\Actions\AddItem;
@@ -13,6 +14,7 @@ use App\Domain\Orders\Models\ServiceOrder;
 use App\Domain\Shared\Tenancy\CurrentBusiness;
 use App\Domain\Shared\Time\BusinessDay;
 use App\Http\Controllers\Api\V1\Concerns\FindsVisits;
+use App\Http\Controllers\Api\V1\Concerns\Paginates;
 use App\Http\Controllers\Controller;
 use App\Http\Presenters\OrderPresenter;
 use App\Http\Requests\V1\Orders\AddItemRequest;
@@ -23,6 +25,7 @@ use App\Http\Responses\ApiResponse;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 /**
@@ -32,6 +35,7 @@ use Illuminate\Validation\Rule;
 class OrderController extends Controller
 {
     use FindsVisits;
+    use Paginates;
 
     public const PER_PAGE = 50;
 
@@ -41,10 +45,13 @@ class OrderController extends Controller
     /** Visits billed within the late window, which staff may still record work on. */
     public const RECENTLY_BILLED = 'recently_billed';
 
+    /** Billed visits that still owe money. */
+    public const OWED = 'owed';
+
     public function index(Request $request): JsonResponse
     {
         $filters = $request->validate([
-            'filter.status' => ['nullable', Rule::in([...array_column(OrderStatus::cases(), 'value'), 'all', self::BILLED_TODAY, self::RECENTLY_BILLED])],
+            'filter.status' => ['nullable', Rule::in([...array_column(OrderStatus::cases(), 'value'), 'all', self::BILLED_TODAY, self::RECENTLY_BILLED, self::OWED])],
             'filter.q' => ['nullable', 'string', 'max:100'],
             'page' => ['nullable', 'integer', 'min:1'],
         ]);
@@ -60,6 +67,8 @@ class OrderController extends Controller
                 ->where('finalised_business_day', $this->today()))
             ->when($status === self::RECENTLY_BILLED, fn (Builder $query) => $query->where('status', OrderStatus::Finalised)
                 ->where('late_window_ends_at', '>=', now()))
+            ->when($status === self::OWED, fn (Builder $query) => $query->where('status', OrderStatus::Finalised)
+                ->whereIn('id', DB::table('invoices')->select('invoices.service_order_id')->tap(fn ($invoices) => OwedInvoices::only($invoices))))
             ->when($search !== '', function (Builder $query) use ($search): void {
                 $like = '%'.addcslashes($search, '%_\\').'%';
                 $query->where(fn (Builder $match) => $match->where('reference', 'like', $like)
@@ -68,7 +77,7 @@ class OrderController extends Controller
             })
             ->when($status === OrderStatus::Open->value, fn (Builder $query) => $query->orderBy('opened_at')->orderBy('id'),
                 fn (Builder $query) => $query->orderByDesc('finalised_at')->orderByDesc('opened_at')->orderByDesc('id'))
-            ->paginate(self::PER_PAGE, page: (int) ($filters['page'] ?? 1));
+            ->paginate($this->pageRequest($request, self::PER_PAGE)['per_page'], page: (int) ($filters['page'] ?? 1));
 
         $collection = $orders->getCollection();
         $executions = OrderPresenter::load($collection);

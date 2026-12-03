@@ -29,6 +29,7 @@ final class EndpointCatalogue
         'business.logo' => ['GET', 'businesses/{business}/logo', self::PUBLIC],
 
         'auth.logout' => ['POST', 'auth/logout', self::SIGNED_IN],
+        'system.work-queue' => ['GET', 'work-queue', self::SIGNED_IN],
         'me' => ['GET', 'me', self::SIGNED_IN],
         'me.password' => ['PUT', 'me/password', self::SIGNED_IN],
 
@@ -157,6 +158,28 @@ final class EndpointCatalogue
         'imports.rows' => ['GET', 'imports/{import}/rows', 'import.run'],
         'imports.commit' => ['POST', 'imports/{import}/commit', 'import.run'],
         'imports.discard' => ['POST', 'imports/{import}/discard', 'import.run'],
+
+        'performance.mine' => ['GET', 'performance/mine', 'report.own'],
+        'performance.team' => ['GET', 'performance/team', 'report.team'],
+        'performance.person' => ['GET', 'performance/team/{employee}', 'report.team'],
+        'bonuses.mine' => ['GET', 'bonuses/mine', 'report.own'],
+
+        'bonus-rules.index' => ['GET', 'bonus-rules', 'bonus.configure|bonus.calculate|bonus.approve|bonus.pay'],
+        'bonus-rules.store' => ['POST', 'bonus-rules', 'bonus.configure'],
+        'bonus-rules.preview' => ['POST', 'bonus-rules/preview', 'bonus.configure'],
+        'bonus-rules.show' => ['GET', 'bonus-rules/{rule}', 'bonus.configure|bonus.calculate|bonus.approve|bonus.pay'],
+        'bonus-rules.update' => ['PATCH', 'bonus-rules/{rule}', 'bonus.configure'],
+        'bonus-rules.activate' => ['POST', 'bonus-rules/{rule}/activate', 'bonus.configure'],
+        'bonus-rules.deactivate' => ['POST', 'bonus-rules/{rule}/deactivate', 'bonus.configure'],
+        'bonus-rules.calculate' => ['POST', 'bonus-rules/{rule}/calculate', 'bonus.calculate'],
+        'bonus-runs.index' => ['GET', 'bonus-runs', 'bonus.calculate|bonus.approve|bonus.pay'],
+        'bonus-runs.show' => ['GET', 'bonus-runs/{run}', 'bonus.calculate|bonus.approve|bonus.pay'],
+        'bonus-runs.approve' => ['POST', 'bonus-runs/{run}/approve', 'bonus.approve'],
+        'bonus-calculations.show' => ['GET', 'bonus-calculations/{calculation}', 'bonus.calculate|bonus.approve|bonus.pay'],
+        'bonus-calculations.approve' => ['POST', 'bonus-calculations/{calculation}/approve', 'bonus.approve'],
+        'bonus-calculations.void' => ['POST', 'bonus-calculations/{calculation}/void', 'bonus.approve'],
+        'bonus-calculations.pay' => ['POST', 'bonus-calculations/{calculation}/pay', 'bonus.pay'],
+        'bonus-adjustments.index' => ['GET', 'bonus-adjustments', 'bonus.approve'],
 
         'notifications.index' => ['GET', 'notifications', self::SIGNED_IN],
         'notifications.read' => ['POST', 'notifications/read', self::SIGNED_IN],

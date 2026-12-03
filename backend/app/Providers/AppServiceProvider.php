@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Domain\Audit\DatabaseAuditRecorder;
 use App\Domain\Billing\Listeners\WithdrawRequestsOnCancel;
 use App\Domain\Billing\Support\PaidSoFar;
+use App\Domain\Bonus\Listeners\AdjustmentWriter;
 use App\Domain\Closing\Support\DatabaseClosingGate;
 use App\Domain\Execution\Events\VisitCancelled;
 use App\Domain\Notifications\Listeners\BillingNotifications;
@@ -12,6 +13,7 @@ use App\Domain\Notifications\Listeners\ClosingNotifications;
 use App\Domain\Notifications\Listeners\WorkNotifications;
 use App\Domain\Orders\Support\EloquentOrderLock;
 use App\Domain\Payments\Support\PaymentsVisitMoney;
+use App\Domain\Performance\Events\LedgerChanged;
 use App\Domain\Performance\Listeners\LedgerWriter;
 use App\Domain\Shared\Audit\AuditRecorder;
 use App\Domain\Shared\Closing\ClosingGate;
@@ -64,8 +66,10 @@ class AppServiceProvider extends ServiceProvider
         Event::subscribe(ClosingNotifications::class);
 
         // Effects inside the same transaction (ADR-03): staff credit when a
-        // bill is created or its work changes, and lapsed discount requests.
+        // bill is created or its work changes, bonus adjustments when that
+        // credit belongs to a settled period, and lapsed discount requests.
         Event::subscribe(LedgerWriter::class);
+        Event::listen(LedgerChanged::class, AdjustmentWriter::class);
         Event::listen(VisitCancelled::class, WithdrawRequestsOnCancel::class);
 
         // /up, watched by the uptime monitor (docs/runbooks/monitoring.md),

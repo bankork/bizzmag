@@ -21,7 +21,9 @@ use App\Domain\Payments\Models\Payment;
 use App\Domain\Payments\Models\PaymentMethod;
 use App\Domain\Shared\Exceptions\BusinessScopeMissing;
 use App\Domain\Shared\Tenancy\CurrentBusiness;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Tests\Support\BuildsClosings;
 use Tests\Support\BuildsPayments;
@@ -283,6 +285,44 @@ class BusinessIsolationTest extends ApiTestCase
         $this->assertSame('draft', $closing->refresh()->status->value);
         $this->assertSame('checked', ImportBatch::query()->withoutGlobalScopes()->findOrFail($import)->status->value);
         $this->assertSame(0, Customer::query()->withoutGlobalScopes()->count());
+    }
+
+    public function test_staff_figures_bonus_rules_and_bonuses_of_another_salon_cannot_be_seen_or_changed(): void
+    {
+        $adunni = $this->installSalon('Adunni Hair & Beauty Studio', 'owner@adunni.test');
+        $ivie = $this->installSalon('Ivie\'s Place, Benin', 'owner@ivie.test');
+        $iviesStylist = $this->staffMember($ivie['business'], SystemRole::Employee);
+        $this->travelTo(CarbonImmutable::parse('2026-06-10 10:00', 'Africa/Lagos'));
+        $order = $this->openVisit($ivie['business'], $ivie['owner'], [['catalogue_item_id' => $this->service($ivie['business'], 'Ivie knotless', 3_000_000)->id]]);
+        $this->record($iviesStylist, $this->firstItem($order));
+        $this->finalise($ivie['owner'], $order);
+        $this->travelTo(CarbonImmutable::parse('2026-07-02 10:00', 'Africa/Lagos'));
+        $rule = $this->as($ivie['owner'])->postJson('api/v1/bonus-rules', ['name' => 'Ivie 5%', 'definition' => ['period' => 'monthly', 'basis' => 'allocated', 'formula' => ['type' => 'percentage', 'rate_bp' => 500]]])->json('data.id');
+        $run = $this->as($ivie['owner'])->withHeader('Idempotency-Key', $this->idempotencyKey())->postJson("api/v1/bonus-rules/{$rule}/calculate", ['period_start' => '2026-06-01'])->assertCreated()->json('data');
+        $line = $run['lines'][0]['id'];
+        $stylist = EmployeeProfile::query()->withoutGlobalScopes()->where('user_id', $iviesStylist->id)->value('id');
+
+        $this->as($adunni['owner']);
+        $key = fn () => $this->withHeader('Idempotency-Key', $this->idempotencyKey());
+
+        $this->getJson('api/v1/performance/team?from=2026-06-01&to=2026-06-30')->assertOk()->assertJsonPath('data.people', [])->assertJsonPath('data.totals.net_service_kobo', 0);
+        $this->getJson("api/v1/performance/team/{$stylist}")->assertNotFound();
+        $this->assertSame([], $this->getJson('api/v1/bonus-rules')->json('data'));
+        $this->assertSame([], $this->getJson('api/v1/bonus-runs')->json('data'));
+        $this->assertSame([], $this->getJson('api/v1/bonus-adjustments')->json('data'));
+        $this->getJson("api/v1/bonus-rules/{$rule}")->assertNotFound();
+        $this->patchJson("api/v1/bonus-rules/{$rule}", ['name' => 'Taken', 'definition' => ['period' => 'monthly', 'basis' => 'allocated', 'formula' => ['type' => 'percentage', 'rate_bp' => 100]]])->assertNotFound();
+        $this->postJson("api/v1/bonus-rules/{$rule}/deactivate")->assertNotFound();
+        $key()->postJson("api/v1/bonus-rules/{$rule}/calculate", ['period_start' => '2026-06-01'])->assertNotFound();
+        $this->getJson("api/v1/bonus-runs/{$run['id']}")->assertNotFound();
+        $key()->postJson("api/v1/bonus-runs/{$run['id']}/approve")->assertNotFound();
+        $this->getJson("api/v1/bonus-calculations/{$line}")->assertNotFound();
+        foreach (['approve', 'void', 'pay'] as $action) {
+            $key()->postJson("api/v1/bonus-calculations/{$line}/{$action}", ['reason' => 'Taken over', 'paid_on' => '2026-07-01', 'method' => 'cash'])->assertNotFound();
+        }
+        $this->getJson('api/v1/dashboard?period=month')->assertOk()->assertJsonPath('data.bonuses.calculated.count', 0);
+
+        $this->assertSame('calculated', DB::table('bonus_calculations')->where('id', $line)->value('status'));
     }
 
     public function test_business_owned_models_return_nothing_without_a_current_business(): void

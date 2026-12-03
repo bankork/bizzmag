@@ -22,18 +22,19 @@ use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
 
 /**
- * "Needs attention" (FR-DASH-011 to 013, FR-DASH-016): the P4 exceptions
+ * "Review queue" (FR-DASH-011 to 013, FR-DASH-016): the P4 exceptions
  * (late work and requests, changed prices, bills with an exception) plus
  * over-limit discounts that were approved, removed items, reversals,
  * refunds, closing shortfalls and rejected transfers. Each can be marked
  * reviewed (DR-011); reviewed items leave the list but stay in reports.
  *
- * Each kind looks back at most LOOKBACK_DAYS and at most LIMIT rows, so
- * the list stays quick however long the salon has run.
+ * Each kind looks back at most LOOKBACK_DAYS, with LIMIT rows as a safety
+ * cap, so the list stays quick however long the salon has run. The API
+ * pages the combined list.
  */
 final class Attention
 {
-    public const LIMIT = 200;
+    public const LIMIT = 2000;
 
     public const LOOKBACK_DAYS = 120;
 

@@ -93,6 +93,12 @@ class DashboardTest extends ApiTestCase
             $this->assertSame($collected, $dashboard->json('data.figures.collected_kobo'), $context);
             $this->assertSame($billed, $this->getJson("api/v1/reports/revenue?from={$from}&to={$to}")->json('data.totals.billed_kobo'), $context);
             $this->assertSame($collected, $this->getJson("api/v1/reports/payments?from={$from}&to={$to}")->json('data.totals.collected_kobo'), $context);
+
+            // FR-PERF-010: staff credit adds up to service revenue for the period, and the dashboard agrees with team performance.
+            $team = $this->getJson("api/v1/performance/team?from={$from}&to={$to}")->assertOk()->json('data.totals');
+            $this->assertTrue($team['reconciles'], $context);
+            $this->assertSame($team['allocated_kobo'], $dashboard->json('data.staff.allocated_kobo'), $context);
+            $this->assertSame($team['services'], $dashboard->json('data.staff.services'), $context);
         }
     }
 
@@ -133,7 +139,7 @@ class DashboardTest extends ApiTestCase
             ->assertJsonPath('data.figures.collected_kobo', 300_000);
     }
 
-    public function test_needs_attention_lists_shortfalls_rejected_transfers_refunds_and_reviewing_takes_one_off_the_list(): void
+    public function test_the_review_queue_lists_shortfalls_rejected_transfers_refunds_and_reviewing_takes_one_off_the_list(): void
     {
         $salon = $this->salonWithStaff();
         $order = $this->billedVisit($salon);
@@ -150,6 +156,12 @@ class DashboardTest extends ApiTestCase
         $this->assertContains('closing_discrepancy', $kinds);
         $this->assertContains('rejected_transfer', $kinds);
         $this->assertContains('refund', $kinds);
+
+        // The list is paged: two pages of one hold the first two rows, in the same order.
+        $pageTwo = $this->as($salon['owner'])->getJson('api/v1/exceptions?filter[reviewed]=no&per_page=1&page=2')->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('meta.pagination.total', count($list));
+        $this->assertSame($list[1]['subject_id'], $pageTwo->json('data.0.subject_id'));
 
         $this->as($salon['owner'])->postJson('api/v1/exceptions/review', ['subject_type' => 'closing_discrepancy', 'subject_id' => $closing->id, 'note' => 'Spoke to Kemi'])->assertCreated();
         $this->as($salon['owner'])->getJson('api/v1/dashboard')->assertOk()

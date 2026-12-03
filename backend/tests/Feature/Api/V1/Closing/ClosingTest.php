@@ -8,6 +8,7 @@ use App\Domain\Closing\Models\CashierClosingLine;
 use App\Domain\Identity\Permissions\SystemRole;
 use App\Domain\Notifications\Models\InAppNotification;
 use App\Domain\Payments\Models\PaymentMethod;
+use App\Models\User;
 use Tests\Feature\Api\V1\ApiTestCase;
 use Tests\Support\BuildsClosings;
 
@@ -155,6 +156,25 @@ class ClosingTest extends ApiTestCase
         $this->assertSame(2, CashierClosing::query()->withoutGlobalScopes()->where('user_id', $salon['cashier']->id)->count());
     }
 
+    public function test_the_approvers_list_is_paged_so_no_closing_is_left_out(): void
+    {
+        $salon = $this->salonWithStaff();
+        $second = $this->staffMember($salon['business'], SystemRole::Cashier, ['name' => 'Emeka Cashier'], withProfile: false);
+        $this->pay($salon['cashier'], $this->visitToPay($salon), 1_000_000);
+        $this->pay($second, $this->visitToPay($salon), 2_500_000);
+
+        $first = $this->as($salon['supervisor'])->getJson('api/v1/closings?per_page=1')->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('meta.pagination', ['page' => 1, 'per_page' => 1, 'total' => 2, 'last_page' => 2]);
+        $second = $this->as($salon['supervisor'])->getJson('api/v1/closings?per_page=1&page=2')->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('meta.pagination.page', 2);
+        $this->assertNotSame($first->json('data.0.id'), $second->json('data.0.id'));
+
+        $this->as($salon['supervisor'])->getJson('api/v1/closings?per_page=101')->assertStatus(422);
+        $this->as($salon['supervisor'])->getJson('api/v1/closings')->assertOk()->assertJsonPath('meta.pagination.per_page', 25);
+    }
+
     public function test_people_see_only_their_own_closing_and_approvers_see_the_list_and_the_day_pos_total(): void
     {
         $salon = $this->salonWithStaff();
@@ -198,8 +218,12 @@ class ClosingTest extends ApiTestCase
 
         $this->artisan('app:remind-closings')->assertSuccessful();
 
-        $this->assertSame(1, InAppNotification::query()->withoutGlobalScopes()->where('user_id', $salon['cashier']->id)->where('type', 'closing.overdue')->count());
-        $this->assertSame(1, InAppNotification::query()->withoutGlobalScopes()->where('user_id', $salon['supervisor']->id)->where('type', 'closing.overdue')->count());
+        $overdue = fn (User $user) => InAppNotification::query()->withoutGlobalScopes()->where('user_id', $user->id)->where('type', 'closing.overdue')->get();
+        $this->assertCount(1, $overdue($salon['cashier']));
+        $this->assertCount(1, $overdue($salon['supervisor']));
+        // The app opens End of day for the person and Closings for the approver.
+        $this->assertSame('self', $overdue($salon['cashier'])->first()->data['audience']);
+        $this->assertSame('approver', $overdue($salon['supervisor'])->first()->data['audience']);
         $this->as($salon['cashier'])->getJson('api/v1/closings/mine')->assertOk()->assertJsonCount(1, 'data.earlier_drafts');
     }
 }
