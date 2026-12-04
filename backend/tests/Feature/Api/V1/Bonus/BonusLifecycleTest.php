@@ -54,9 +54,14 @@ class BonusLifecycleTest extends ApiTestCase
         $this->assertSame(1, BonusPayment::query()->withoutGlobalScopes()->count());
         $this->assertSame(['bonus.calculated', 'bonus.approved', 'bonus.paid'], AuditEvent::query()->where('action', 'like', 'bonus.%')->orderBy('id')->pluck('action')->all());
 
-        $detail = $this->as($this->salon['owner'])->getJson("api/v1/bonus-calculations/{$line['id']}")->assertOk()->json('data');
-        $this->assertCount(1, $detail['inputs']);
-        $this->assertSame(40_000_000, $detail['inputs'][0]['allocated_kobo']);
+        $this->as($this->salon['owner'])->getJson("api/v1/bonus-calculations/{$line['id']}")->assertOk()
+            ->assertJsonPath('data.inputs_summary.count', 1)
+            ->assertJsonPath('data.inputs_summary.allocated_kobo', 40_000_000)
+            ->assertJsonMissingPath('data.inputs');
+        $this->as($this->salon['owner'])->getJson("api/v1/bonus-calculations/{$line['id']}/inputs?per_page=10")->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.allocated_kobo', 40_000_000)
+            ->assertJsonPath('meta.pagination.total', 1);
     }
 
     public function test_scenario_14_9_a_calculated_bonus_is_voided_with_a_reason_and_recalculating_replaces_only_calculated_bonuses(): void

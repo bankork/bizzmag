@@ -6,6 +6,7 @@ use App\Domain\Closing\Actions\DecideClosing;
 use App\Domain\Closing\Actions\SaveDeclaration;
 use App\Domain\Closing\Actions\SubmitClosing;
 use App\Domain\Closing\Models\CashierClosing;
+use App\Domain\Closing\Models\CashierClosingLine;
 use App\Domain\Closing\Models\ClosingStatus;
 use App\Domain\Closing\Queries\DayPosTotal;
 use App\Domain\Payments\Support\BusinessClock;
@@ -21,6 +22,7 @@ use App\Http\Requests\V1\Closing\DeclarationRequest;
 use App\Http\Requests\V1\ReasonRequest;
 use App\Http\Responses\ApiResponse;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -68,7 +70,62 @@ class ClosingController extends Controller
             ->orderByDesc('business_day')->orderBy('id');
         $page = $this->pageOf($closings, $request);
 
-        return ApiResponse::success(collect($page->items())->map(fn (CashierClosing $closing) => $presenter->brief($closing))->values()->all(), $this->pageMeta($page));
+        return ApiResponse::success(collect($page->items())->map(fn (CashierClosing $closing) => $presenter->brief($closing))->values()->all(), $this->pageMeta($page) + [
+            'counts' => $this->counts(),
+            'summary' => $this->summary(),
+        ]);
+    }
+
+    /**
+     * How many closings sit in each state, for the tabs; drafts from an
+     * earlier day are overdue.
+     *
+     * @return array{submitted: int, draft: int, overdue: int, approved: int}
+     */
+    private function counts(): array
+    {
+        $byStatus = CashierClosing::query()->selectRaw('status, COUNT(*) AS total')->groupBy('status')->pluck('total', 'status');
+        $today = app(BusinessClock::class)->today(app(CurrentBusiness::class)->require());
+
+        return [
+            'submitted' => (int) ($byStatus[ClosingStatus::Submitted->value] ?? 0),
+            'draft' => (int) ($byStatus[ClosingStatus::Draft->value] ?? 0),
+            'overdue' => CashierClosing::query()->where('status', ClosingStatus::Draft)->where('business_day', '<', $today)->count(),
+            'approved' => (int) ($byStatus[ClosingStatus::Approved->value] ?? 0),
+        ];
+    }
+
+    /**
+     * The figures above the list: the net difference counted over the last
+     * seven days (short and over cancel out, so both are given), and how
+     * many of this month's approved closings matched on the first count.
+     *
+     * @return array{net_difference_kobo: int, short: int, over: int, matched_first_time_percent: int|null}
+     */
+    private function summary(): array
+    {
+        $businessId = app(CurrentBusiness::class)->require();
+        $today = CarbonImmutable::parse(app(BusinessClock::class)->today($businessId));
+        $differences = CashierClosingLine::query()
+            ->join('cashier_closings as closing', function ($join): void {
+                $join->on('closing.id', '=', 'cashier_closing_lines.cashier_closing_id')->whereColumn('closing.submission_no', 'cashier_closing_lines.submission_no');
+            })
+            ->where('closing.business_id', $businessId)
+            ->whereIn('closing.status', [ClosingStatus::Submitted->value, ClosingStatus::Approved->value])
+            ->where('closing.business_day', '>=', $today->subDays(6)->toDateString())
+            ->groupBy('closing.id')
+            ->selectRaw('closing.id, SUM(cashier_closing_lines.discrepancy_kobo) AS difference')
+            ->pluck('difference')
+            ->map(fn ($difference) => (int) $difference);
+        $approved = CashierClosing::query()->where('status', ClosingStatus::Approved)->where('business_day', '>=', $today->startOfMonth()->toDateString())->with('lines')->get();
+        $firstTime = $approved->filter(fn (CashierClosing $closing) => $closing->submission_no === 1 && $closing->lines->where('submission_no', 1)->sum('discrepancy_kobo') === 0)->count();
+
+        return [
+            'net_difference_kobo' => $differences->sum(),
+            'short' => $differences->filter(fn (int $difference) => $difference < 0)->count(),
+            'over' => $differences->filter(fn (int $difference) => $difference > 0)->count(),
+            'matched_first_time_percent' => $approved->isEmpty() ? null : (int) round($firstTime * 100 / $approved->count()),
+        ];
     }
 
     public function show(Request $request, int $closing, ClosingPresenter $presenter): JsonResponse

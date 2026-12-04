@@ -35,6 +35,24 @@ class AuditSearchTest extends ApiTestCase
         $this->as($salon['owner'])->getJson('api/v1/audit/actions')->assertOk()->assertJsonFragment(['action' => 'closing.submitted', 'label' => 'End of day submitted']);
     }
 
+    public function test_entries_are_found_by_kind_or_by_a_name_or_visit_and_carry_the_visit_and_where_from(): void
+    {
+        $salon = $this->salonWithStaff();
+        $order = $this->visitToPay($salon);
+        $this->pay($salon['cashier'], $order, 100_000);
+
+        $money = $this->as($salon['owner'])->getJson('api/v1/audit?kind=money')->assertOk();
+        $this->assertNotEmpty($money->json('data.items'));
+        $this->assertSame(['money'], array_values(array_unique(array_column($money->json('data.items'), 'kind'))));
+        $money->assertJsonPath('data.items.0.order_reference', $order->reference);
+        $this->assertArrayHasKey('ip_address', $money->json('data.items.0'));
+        $this->assertArrayHasKey('after', $money->json('data.items.0'));
+
+        $this->as($salon['owner'])->getJson('api/v1/audit?q=Kemi')->assertOk()->assertJsonPath('data.items.0.actor', 'Kemi Cashier');
+        $this->as($salon['owner'])->getJson('api/v1/audit?q='.urlencode($order->reference))->assertOk()->assertJsonPath('data.items.0.order_id', $order->id);
+        $this->as($salon['owner'])->getJson('api/v1/audit?kind=everything')->assertStatus(422);
+    }
+
     public function test_another_salons_records_never_appear_and_only_the_owner_searches(): void
     {
         $salon = $this->salonWithStaff();

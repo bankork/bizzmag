@@ -121,7 +121,11 @@ class PaymentTest extends ApiTestCase
             ->assertJsonPath('data.payments.0.external_reference', 'Funke Adeyemi, GTBank');
 
         $this->as($salon['owner'])->getJson('api/v1/transfers')->assertOk()->assertJsonCount(1, 'data')
-            ->assertJsonPath('data.0.order.reference', $order->reference)->assertJsonPath('data.0.days_waiting', 0);
+            ->assertJsonPath('data.0.order.reference', $order->reference)->assertJsonPath('data.0.days_waiting', 0)
+            ->assertJsonPath('meta.counts', ['unverified' => 1, 'verified' => 0, 'rejected' => 0])
+            ->assertJsonPath('meta.summary.waiting_kobo', 3_000_000)
+            ->assertJsonPath('meta.summary.oldest.amount_kobo', 3_000_000)
+            ->assertJsonPath('meta.summary.received_week', 0);
     }
 
     public function test_the_bill_panel_and_visits_board_show_what_was_paid(): void

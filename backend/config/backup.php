@@ -13,7 +13,8 @@ use Spatie\Backup\Tasks\Monitor\HealthChecks\MaximumStorageInMegabytes;
 | Backups (P6 hardening, H1; restore: docs/runbooks/restore.md)
 |--------------------------------------------------------------------------
 |
-| Every night at 02:00 (salon time) the database and the uploaded logos are
+| Every night at 02:00 (salon time) the database, the uploaded logos and
+| the proofs of payment are
 | zipped, encrypted with BACKUP_ARCHIVE_PASSWORD (AES-256) and written to
 | each disk in BACKUP_DISKS: "backups-local" (storage/app/backups, outside
 | the web root) and "backups" (an S3-compatible bucket such as Backblaze B2
@@ -34,6 +35,7 @@ return [
             'files' => [
                 'include' => [
                     storage_path('app/private/logos'),
+                    storage_path('app/private/payment-proofs'),
                 ],
                 'exclude' => [],
                 'follow_links' => false,

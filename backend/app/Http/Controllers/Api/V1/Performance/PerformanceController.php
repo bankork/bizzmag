@@ -29,7 +29,10 @@ class PerformanceController extends Controller
 
         return ApiResponse::success([
             'period' => $period->toArray(),
-            'person' => $profile === null ? null : $performance->person($request->businessId(), $profile->id, $period->from, $period->to, $period->timezone),
+            'person' => $profile === null ? null : $performance->person($request->businessId(), $profile->id, $period->from, $period->to, $period->timezone) + [
+                'weeks' => $performance->weeks($request->businessId(), $profile->id, $period->to),
+                'previous' => $performance->previous($request->businessId(), $profile->id, $period->from, $period->to),
+            ],
         ]);
     }
 
@@ -71,7 +74,9 @@ class PerformanceController extends Controller
 
         return ApiResponse::success([
             'period' => $period->toArray(),
-            'person' => $performance->person($request->businessId(), $profile->id, $period->from, $period->to, $period->timezone),
+            'person' => $performance->person($request->businessId(), $profile->id, $period->from, $period->to, $period->timezone) + [
+                'weeks' => $performance->weeks($request->businessId(), $profile->id, $period->to, 8),
+            ],
         ]);
     }
 }

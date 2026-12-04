@@ -30,6 +30,7 @@ Route::middleware('signed-in')->group(function (): void {
     Route::post('bonus-runs/{run}/approve', [BonusRunController::class, 'approve'])->whereNumber('run')->middleware(['permission:bonus.approve', 'idempotent'])->name('bonus-runs.approve');
 
     Route::get('bonus-calculations/{calculation}', [BonusCalculationController::class, 'show'])->whereNumber('calculation')->middleware($reviewer)->name('bonus-calculations.show');
+    Route::get('bonus-calculations/{calculation}/inputs', [BonusCalculationController::class, 'inputs'])->whereNumber('calculation')->middleware($reviewer)->name('bonus-calculations.inputs');
     Route::post('bonus-calculations/{calculation}/approve', [BonusCalculationController::class, 'approve'])->whereNumber('calculation')->middleware(['permission:bonus.approve', 'idempotent'])->name('bonus-calculations.approve');
     Route::post('bonus-calculations/{calculation}/void', [BonusCalculationController::class, 'void'])->whereNumber('calculation')->middleware(['permission:bonus.approve', 'idempotent'])->name('bonus-calculations.void');
     Route::post('bonus-calculations/{calculation}/pay', [BonusCalculationController::class, 'pay'])->whereNumber('calculation')->middleware(['permission:bonus.pay', 'idempotent'])->name('bonus-calculations.pay');

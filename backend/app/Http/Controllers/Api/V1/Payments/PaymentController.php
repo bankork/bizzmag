@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers\Api\V1\Payments;
 
+use App\Domain\Payments\Actions\AttachPaymentProof;
 use App\Domain\Payments\Actions\IssueRefund;
 use App\Domain\Payments\Actions\RecordPayment;
 use App\Domain\Payments\Actions\ReversePayment;
 use App\Domain\Payments\Models\Payment;
+use App\Domain\Payments\Models\PaymentProof;
 use App\Domain\Shared\Exceptions\RecordNotFound;
 use App\Domain\Shared\Idempotency\IdempotencyGuard;
 use App\Domain\Shared\Idempotency\IdempotentResult;
@@ -19,6 +21,9 @@ use App\Http\Requests\V1\ReasonRequest;
 use App\Http\Responses\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Money on one visit (SRS §4.13, §4.15): the payments panel, recording a
@@ -43,7 +48,7 @@ class PaymentController extends Controller
         return $this->idempotent($request, $guard, $payload, function () use ($request, $visit, $record, $payments): IdempotentResult {
             $payment = $record($this->viewer($request), $visit, $request->paymentMethod(), $request->amount(), $request->reference());
 
-            return IdempotentResult::fresh(201, $payments->visit($visit->refresh()) + ['recorded' => $payments->payment($payment->load(['receipt', 'reversal', 'latestVerification', 'recorder']))]);
+            return IdempotentResult::fresh(201, $payments->visit($visit->refresh()) + ['recorded' => $payments->payment($payment->load(['receipt', 'reversal', 'latestVerification', 'recorder', 'proof.uploader']))]);
         });
     }
 
@@ -57,6 +62,40 @@ class PaymentController extends Controller
 
             return IdempotentResult::fresh(200, $payments->visit($this->findOrder($found->service_order_id)));
         });
+    }
+
+    /**
+     * Adds the optional proof of a payment: a photo (JPG or PNG) or a PDF,
+     * up to 5 MB. Once only; it is never replaced.
+     */
+    public function attachProof(Request $request, int $payment, AttachPaymentProof $attach, PaymentPresenter $payments): JsonResponse
+    {
+        $request->validate(['proof' => ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:5120']]);
+        $found = $this->findPayment($payment);
+        /** @var UploadedFile $file */
+        $file = $request->file('proof');
+        $attach($this->viewer($request), $found, $file);
+
+        return ApiResponse::success($payments->visit($this->findOrder($found->service_order_id)), status: 201);
+    }
+
+    /**
+     * The proof of a payment, for people who may see the visit's payments.
+     */
+    public function proof(int $payment): StreamedResponse
+    {
+        $proof = PaymentProof::query()->where('payment_id', $this->findPayment($payment)->id)->first();
+
+        if ($proof === null || ! Storage::disk(PaymentProof::DISK)->exists($proof->path)) {
+            throw new RecordNotFound;
+        }
+
+        return Storage::disk(PaymentProof::DISK)->response($proof->path, $proof->original_name, [
+            'Content-Type' => $proof->mime_type,
+            'Cache-Control' => 'private, no-store',
+            'X-Content-Type-Options' => 'nosniff',
+            'Content-Disposition' => 'inline; filename="'.preg_replace('/[^A-Za-z0-9\-_.]/', '-', $proof->original_name).'"',
+        ]);
     }
 
     public function refund(RefundRequest $request, int $order, IssueRefund $refund, PaymentPresenter $payments, IdempotencyGuard $guard): JsonResponse

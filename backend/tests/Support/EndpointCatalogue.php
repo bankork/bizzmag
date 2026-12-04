@@ -71,6 +71,7 @@ final class EndpointCatalogue
 
         'customers.index' => ['GET', 'customers', 'customer.view'],
         'customers.show' => ['GET', 'customers/{customer}', 'customer.view'],
+        'customers.profile' => ['GET', 'customers/{customer}/profile', 'customer.view'],
         'customers.store' => ['POST', 'customers', 'customer.manage'],
         'customers.update' => ['PATCH', 'customers/{customer}', 'customer.manage'],
         'customers.anonymise' => ['POST', 'customers/{customer}/anonymise', 'customer.manage'],
@@ -90,6 +91,7 @@ final class EndpointCatalogue
         'order-items.reject' => ['POST', 'order-items/{orderItem}/reject', 'additional.decide'],
         'order-items.withdraw' => ['POST', 'order-items/{orderItem}/withdraw', 'additional.request|order.item.cancel_unexecuted'],
         'approvals.index' => ['GET', 'approvals', 'additional.decide|discount.approve'],
+        'approvals.decided' => ['GET', 'approvals/decided', 'additional.decide|discount.approve'],
         'customers.orders' => ['GET', 'customers/{customer}/orders', 'order.view_all'],
 
         'executions.store' => ['POST', 'order-items/{orderItem}/executions', 'execution.submit'],
@@ -123,6 +125,8 @@ final class EndpointCatalogue
         'orders.payments.index' => ['GET', 'orders/{order}/payments', 'payment.record|order.view_all'],
         'orders.payments.store' => ['POST', 'orders/{order}/payments', 'payment.record'],
         'payments.reverse' => ['POST', 'payments/{payment}/reverse', 'payment.reverse'],
+        'payments.proof.store' => ['POST', 'payments/{payment}/proof', 'payment.record'],
+        'payments.proof.show' => ['GET', 'payments/{payment}/proof', 'payment.record|order.view_all'],
         'orders.refunds.store' => ['POST', 'orders/{order}/refunds', 'refund.issue'],
         'transfers.index' => ['GET', 'transfers', 'transfer.verify'],
         'payments.verify' => ['POST', 'payments/{payment}/verify', 'transfer.verify'],
@@ -162,6 +166,7 @@ final class EndpointCatalogue
         'performance.mine' => ['GET', 'performance/mine', 'report.own'],
         'performance.team' => ['GET', 'performance/team', 'report.team'],
         'performance.person' => ['GET', 'performance/team/{employee}', 'report.team'],
+        'performance.person.work' => ['GET', 'performance/team/{employee}/work', 'report.team'],
         'bonuses.mine' => ['GET', 'bonuses/mine', 'report.own'],
 
         'bonus-rules.index' => ['GET', 'bonus-rules', 'bonus.configure|bonus.calculate|bonus.approve|bonus.pay'],
@@ -176,6 +181,7 @@ final class EndpointCatalogue
         'bonus-runs.show' => ['GET', 'bonus-runs/{run}', 'bonus.calculate|bonus.approve|bonus.pay'],
         'bonus-runs.approve' => ['POST', 'bonus-runs/{run}/approve', 'bonus.approve'],
         'bonus-calculations.show' => ['GET', 'bonus-calculations/{calculation}', 'bonus.calculate|bonus.approve|bonus.pay'],
+        'bonus-calculations.inputs' => ['GET', 'bonus-calculations/{calculation}/inputs', 'bonus.calculate|bonus.approve|bonus.pay'],
         'bonus-calculations.approve' => ['POST', 'bonus-calculations/{calculation}/approve', 'bonus.approve'],
         'bonus-calculations.void' => ['POST', 'bonus-calculations/{calculation}/void', 'bonus.approve'],
         'bonus-calculations.pay' => ['POST', 'bonus-calculations/{calculation}/pay', 'bonus.pay'],

@@ -36,6 +36,18 @@ class BonusCalculationController extends Controller
         return ApiResponse::success($presenter->calculation($this->find($calculation), full: true));
     }
 
+    /**
+     * The bills a bonus used, a page at a time, so a busy month does not
+     * load thousands of rows at once.
+     */
+    public function inputs(Request $request, int $calculation, BonusPresenter $presenter): JsonResponse
+    {
+        $page = $this->pageRequest($request, 25);
+        $rows = $presenter->inputsPage($this->find($calculation), $page['page'], $page['per_page']);
+
+        return ApiResponse::success(collect($rows->items())->values()->all(), $this->pageMeta($rows));
+    }
+
     public function approve(Request $request, int $calculation, DecideBonus $decide, BonusPresenter $presenter, IdempotencyGuard $guard): JsonResponse
     {
         $found = $this->find($calculation);

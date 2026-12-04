@@ -48,6 +48,7 @@ final class AuditDescriber
         'invoice.voided' => 'Bill voided',
         'payment.recorded' => 'Payment received',
         'payment.reversed' => 'Payment reversed',
+        'payment.proof_added' => 'Proof of payment added',
         'transfer.verified' => 'Transfer confirmed',
         'transfer.rejected' => 'Transfer not received',
         'refund.issued' => 'Refund given',

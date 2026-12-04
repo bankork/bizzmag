@@ -164,6 +164,18 @@ class DashboardTest extends ApiTestCase
         $this->assertSame($list[1]['subject_id'], $pageTwo->json('data.0.subject_id'));
 
         $this->as($salon['owner'])->postJson('api/v1/exceptions/review', ['subject_type' => 'closing_discrepancy', 'subject_id' => $closing->id, 'note' => 'Spoke to Kemi'])->assertCreated();
+
+        // Each tab's size comes with any page, and the money tab holds only money and closings.
+        $money = $this->as($salon['owner'])->getJson('api/v1/exceptions?filter[reviewed]=no&filter[group]=money')->assertOk();
+        $money->assertJsonPath('meta.counts.to_review', count($list) - 1)
+            ->assertJsonPath('meta.counts.reviewed', 1)
+            ->assertJsonPath('meta.summary.reviewed_this_week', 1)
+            ->assertJsonPath('meta.summary.reviewers', [$salon['owner']->name]);
+        $this->assertNotContains('closing_discrepancy', array_column($money->json('data'), 'subject_type'));
+        $this->assertContains('refund', array_column($money->json('data'), 'subject_type'));
+        $this->assertSame($money->json('meta.counts.money'), $money->json('meta.pagination.total'));
+        $this->as($salon['owner'])->getJson('api/v1/exceptions?filter[group]=other')->assertUnprocessable();
+
         $this->as($salon['owner'])->getJson('api/v1/dashboard')->assertOk()
             ->assertJsonPath('data.attention.count', count($list) - 1)
             ->assertJsonPath('data.closings.discrepancy_kobo', -200_000)

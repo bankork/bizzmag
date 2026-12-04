@@ -11,6 +11,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Responses\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 /**
  * Audit search (FR-AUD-007) for users with audit.view. A visit can be given
@@ -28,6 +29,8 @@ class AuditSearchController extends Controller
             'subject_type' => ['nullable', 'string', 'max:100', 'regex:/^[a-z_]+$/'],
             'subject_id' => ['nullable', 'integer', 'min:1'],
             'order_reference' => ['nullable', 'string', 'max:40'],
+            'kind' => ['nullable', Rule::in(array_keys(AuditSearch::KINDS))],
+            'q' => ['nullable', 'string', 'max:100'],
             'page' => ['nullable', 'integer', 'min:1'],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
         ]);
@@ -46,6 +49,8 @@ class AuditSearchController extends Controller
             'subject_type' => $filters['subject_type'] ?? null,
             'subject_id' => isset($filters['subject_id']) ? (int) $filters['subject_id'] : null,
             'order_id' => $orderId === null ? null : (int) $orderId,
+            'kind' => $filters['kind'] ?? null,
+            'q' => $filters['q'] ?? null,
         ], (int) ($filters['page'] ?? 1), (int) ($filters['per_page'] ?? AuditSearch::PAGE_SIZE)));
     }
 

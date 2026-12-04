@@ -30,6 +30,7 @@ use Illuminate\Support\Carbon;
  * @property-read User $recorder
  * @property-read ?Receipt $receipt
  * @property-read ?PaymentReversal $reversal
+ * @property-read ?PaymentProof $proof
  * @property-read ?TransferVerification $latestVerification
  */
 class Payment extends Model
@@ -76,6 +77,14 @@ class Payment extends Model
     public function receipt(): HasOne
     {
         return $this->hasOne(Receipt::class);
+    }
+
+    /**
+     * @return HasOne<PaymentProof, $this>
+     */
+    public function proof(): HasOne
+    {
+        return $this->hasOne(PaymentProof::class);
     }
 
     /**

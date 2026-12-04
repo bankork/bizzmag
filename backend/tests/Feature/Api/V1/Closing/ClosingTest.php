@@ -129,6 +129,30 @@ class ClosingTest extends ApiTestCase
             ->assertJsonPath('data.history.1.reason', 'Count the drawer again');
     }
 
+    public function test_the_list_counts_each_state_and_says_how_often_a_count_matched_first_time(): void
+    {
+        $salon = $this->salonWithStaff();
+        $this->pay($salon['cashier'], $this->visitToPay($salon), 1_000_000);
+        $closing = $this->closingOf($salon['cashier']);
+        $this->submitClosing($salon['cashier'], $closing, ['declared_cash_kobo' => 900_000, 'declared_pos_kobo' => 0, 'note' => 'Short'])->assertOk();
+
+        $waiting = $this->as($salon['owner'])->getJson('api/v1/closings?filter[status]=submitted')->assertOk();
+        $waiting->assertJsonPath('meta.counts.submitted', 1)
+            ->assertJsonPath('meta.summary.net_difference_kobo', -100_000)
+            ->assertJsonPath('meta.summary.short', 1)
+            ->assertJsonPath('meta.summary.matched_first_time_percent', null);
+
+        $this->decideClosing($salon['supervisor'], $closing, 'return', 'Count the drawer again')->assertOk();
+        $this->submitClosing($salon['cashier'], $closing, ['declared_cash_kobo' => 1_000_000, 'declared_pos_kobo' => 0])->assertOk();
+        $this->decideClosing($salon['supervisor'], $closing, 'approve')->assertOk();
+
+        $this->as($salon['owner'])->getJson('api/v1/closings')->assertOk()
+            ->assertJsonPath('meta.counts.approved', 1)
+            ->assertJsonPath('meta.counts.submitted', 0)
+            ->assertJsonPath('meta.summary.net_difference_kobo', 0)
+            ->assertJsonPath('meta.summary.matched_first_time_percent', 0);
+    }
+
     public function test_nobody_approves_their_own_closing_except_the_owner_who_is_flagged(): void
     {
         $salon = $this->salonWithStaff();

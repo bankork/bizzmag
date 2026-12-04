@@ -35,5 +35,6 @@ Route::middleware('signed-in')->group(function (): void {
     Route::post('order-items/{orderItem}/withdraw', [OrderItemController::class, 'withdraw'])->whereNumber('orderItem')->middleware('permission:additional.request|order.item.cancel_unexecuted')->name('order-items.withdraw');
 
     Route::get('approvals', [ApprovalController::class, 'index'])->middleware('permission:additional.decide|discount.approve')->name('approvals.index');
+    Route::get('approvals/decided', [ApprovalController::class, 'decided'])->middleware('permission:additional.decide|discount.approve')->name('approvals.decided');
     Route::get('customers/{customer}/orders', CustomerOrdersController::class)->whereNumber('customer')->middleware('permission:order.view_all')->name('customers.orders');
 });

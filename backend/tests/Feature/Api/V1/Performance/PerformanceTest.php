@@ -38,6 +38,8 @@ class PerformanceTest extends ApiTestCase
         $this->assertSame([2_000_000, 2_000_000], [$people['Bisi']['participated_kobo'], $people['Chi']['participated_kobo']]);
         $this->assertSame([2, 1, 1, 2], [$people['Ada']['services'], $people['Ada']['solo'], $people['Ada']['collaborative'], $people['Ada']['customers']]);
         $this->assertSame([2_500_000, 2_500_000, 0, true], [$team['totals']['allocated_kobo'], $team['totals']['net_service_kobo'], $team['totals']['without_work_kobo'], $team['totals']['reconciles']]);
+        $this->assertSame(['day' => 'Tue', 'services' => 2], $team['by_weekday'][1], '10 November 2026 is a Tuesday; the shared service counts once.');
+        $this->assertSame(2, array_sum(array_column($team['by_weekday'], 'services')));
     }
 
     public function test_an_employee_sees_only_their_own_figures(): void
@@ -55,6 +57,29 @@ class PerformanceTest extends ApiTestCase
         $this->as($this->salon['ada'])->getJson("api/v1/performance/team/{$bisi}")->assertForbidden();
         $this->as($this->salon['supervisor'])->getJson("api/v1/performance/team/{$bisi}?period=today")->assertOk()->assertJsonPath('data.person.allocated_kobo', 3_000_000);
         $this->as($this->salon['cashier'])->getJson('api/v1/performance/mine')->assertOk()->assertJsonPath('data.person', null);
+    }
+
+    public function test_my_performance_has_the_last_five_weeks_and_the_same_days_of_the_month_before(): void
+    {
+        $this->onDay('2026-10-05');
+        $this->billedService($this->salon, 1_000_000, [$this->salon['ada']]);
+        $this->onDay('2026-10-20');
+        $this->billedService($this->salon, 1_000_000, [$this->salon['ada']]);
+        $this->onDay('2026-11-02');
+        $this->billedService($this->salon, 1_000_000, [$this->salon['ada']]);
+        $this->onDay('2026-11-10');
+        $this->billedService($this->salon, 1_000_000, [$this->salon['ada']]);
+        $this->billedService($this->salon, 1_000_000, [$this->salon['ada'], $this->salon['bisi']]);
+        $this->onDay('2026-11-11');
+
+        $mine = $this->as($this->salon['ada'])->getJson('api/v1/performance/mine?period=month')->assertOk()->json('data.person');
+
+        $this->assertSame(['2026-10-12', '2026-10-19', '2026-10-26', '2026-11-02', '2026-11-09'], array_column($mine['weeks'], 'start'));
+        $this->assertSame([0, 1, 0, 1, 2], array_column($mine['weeks'], 'services'));
+        $this->assertSame(['from' => '2026-10-01', 'to' => '2026-10-11', 'services' => 1], $mine['previous'], 'November so far is compared with the same days of October.');
+
+        $october = $this->as($this->salon['ada'])->getJson('api/v1/performance/mine?from=2026-10-01&to=2026-10-31')->json('data.person.previous');
+        $this->assertSame(['from' => '2026-09-01', 'to' => '2026-09-30', 'services' => 0], $october, 'A whole month is compared with the whole month before.');
     }
 
     public function test_collected_contribution_follows_what_has_been_paid_on_the_bill(): void

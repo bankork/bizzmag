@@ -24,18 +24,60 @@ class ExceptionController extends Controller
 {
     use Paginates;
 
+    /** Kinds about a bill; the rest are about money and closings. */
+    public const BILL_CODES = ['R7', 'R8', 'R9', 'DSC', 'CAN'];
+
+    /**
+     * filter[reviewed]=yes|no, and filter[group]=high|bills|money for the
+     * tabs. meta.counts has each tab's size so the tabs show them all at
+     * once; meta.summary the figures above the list.
+     */
     public function index(Request $request, Attention $query): JsonResponse
     {
-        $filters = $request->validate(['filter.reviewed' => ['nullable', Rule::in(['yes', 'no'])]]);
+        $filters = $request->validate([
+            'filter.reviewed' => ['nullable', Rule::in(['yes', 'no'])],
+            'filter.group' => ['nullable', Rule::in(['high', 'bills', 'money'])],
+        ]);
         $reviewed = match ($filters['filter']['reviewed'] ?? null) {
             'yes' => true,
             'no' => false,
             default => null,
         };
+        $group = $filters['filter']['group'] ?? null;
+        $all = $query->list();
+        $open = array_values(array_filter($all, fn (array $row) => $row['review'] === null));
+        $done = array_values(array_filter($all, fn (array $row) => $row['review'] !== null));
+        $inGroup = fn (array $row) => match ($group) {
+            'high' => (bool) $row['high_priority'],
+            'bills' => in_array($row['code'], self::BILL_CODES, true),
+            'money' => ! in_array($row['code'], self::BILL_CODES, true),
+            default => true,
+        };
+        $rows = array_values(array_filter(match ($reviewed) {
+            true => $done,
+            false => $open,
+            null => $all,
+        }, $inGroup));
+        $oldest = $open === [] ? null : array_reduce($open, fn (?array $carry, array $row) => $carry === null || $row['at'] < $carry['at'] ? $row : $carry);
+        $weekAgo = now()->subDays(7)->toIso8601String();
 
-        $page = $this->pageOfArray($query->list($reviewed), $request);
+        $page = $this->pageOfArray($rows, $request);
 
-        return ApiResponse::success($page->items(), $this->pageMeta($page));
+        return ApiResponse::success($page->items(), $this->pageMeta($page) + [
+            'counts' => [
+                'to_review' => count($open),
+                'high' => count(array_filter($open, fn (array $row) => (bool) $row['high_priority'])),
+                'bills' => count(array_filter($open, fn (array $row) => in_array($row['code'], self::BILL_CODES, true))),
+                'money' => count(array_filter($open, fn (array $row) => ! in_array($row['code'], self::BILL_CODES, true))),
+                'reviewed' => count($done),
+            ],
+            'summary' => [
+                'money_kobo' => array_sum(array_map(fn (array $row) => in_array($row['code'], self::BILL_CODES, true) ? 0 : abs((int) ($row['amount_kobo'] ?? 0)), $open)),
+                'oldest' => $oldest === null ? null : ['at' => $oldest['at'], 'label' => $oldest['label']],
+                'reviewed_this_week' => count(array_filter($done, fn (array $row) => $row['review']['at'] >= $weekAgo)),
+                'reviewers' => array_values(array_unique(array_map(fn (array $row) => $row['review']['by'], array_filter($done, fn (array $row) => $row['review']['at'] >= $weekAgo)))),
+            ],
+        ]);
     }
 
     public function review(ReviewExceptionRequest $request, Attention $query, ReviewException $review): JsonResponse

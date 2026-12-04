@@ -4,6 +4,7 @@ namespace App\Http\Presenters;
 
 use App\Domain\Customers\Models\Customer;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 
 /**
  * API view of a customer. Phone and email are left out entirely for users
@@ -41,6 +42,23 @@ final class CustomerPresenter
             'removed_at' => $customer->anonymised_at?->toIso8601String(),
             'version' => $customer->version,
             'created_at' => $customer->created_at?->toIso8601String(),
+        ];
+    }
+
+    /**
+     * Visits, last visit, spend and balance, when the list query added them.
+     *
+     * @return array{visits: int, last_visit_at: ?string, spent_kobo: int, owes_kobo: int}
+     */
+    public static function figures(Customer $customer): array
+    {
+        $last = $customer->getAttribute('last_visit_at');
+
+        return [
+            'visits' => (int) $customer->getAttribute('visits'),
+            'last_visit_at' => $last === null ? null : CarbonImmutable::parse((string) $last, 'UTC')->toIso8601String(),
+            'spent_kobo' => (int) $customer->getAttribute('spent_kobo'),
+            'owes_kobo' => (int) $customer->getAttribute('owes_kobo'),
         ];
     }
 

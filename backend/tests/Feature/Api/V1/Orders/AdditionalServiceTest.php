@@ -73,6 +73,27 @@ class AdditionalServiceTest extends ApiTestCase
         $this->as($this->salon['supervisor'])->postJson("api/v1/order-items/{$item->id}/approve")->assertStatus(409)->assertJsonPath('code', 'ALREADY_DECIDED');
     }
 
+    public function test_decided_today_lists_each_answer_with_who_gave_it_and_the_average_wait(): void
+    {
+        $this->travelTo(now()->setTime(10, 0));
+        $item = $this->pendingItem();
+        $this->travel(20)->minutes();
+        $this->as($this->salon['supervisor'])->postJson("api/v1/order-items/{$item->id}/reject", ['reason' => 'Not on the menu yet'])->assertOk();
+
+        $decided = $this->as($this->salon['owner'])->getJson('api/v1/approvals/decided')->assertOk();
+
+        $decided->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.title', 'Hair wash')
+            ->assertJsonPath('data.0.approved', false)
+            ->assertJsonPath('data.0.reason', 'Not on the menu yet')
+            ->assertJsonPath('data.0.decided_by', $this->salon['supervisor']->name)
+            ->assertJsonPath('data.0.order.reference', $this->order->reference)
+            ->assertJsonPath('meta.average_wait_minutes', 20)
+            ->assertJsonPath('meta.pagination.total', 1);
+
+        $this->as($this->salon['ada'])->getJson('api/v1/approvals/decided')->assertForbidden();
+    }
+
     public function test_a_rejection_needs_a_reason_and_is_never_billable(): void
     {
         $item = $this->pendingItem();

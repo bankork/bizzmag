@@ -55,8 +55,16 @@ final class StaffPerformance
         $revenue = $this->rows->serviceRevenue($businessId, $from, $to);
         $allocated = (int) $rows->sum('allocatedKobo');
 
+        $work = $rows->unique('executionId');
+        $byWeekday = [];
+
+        foreach (['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as $index => $day) {
+            $byWeekday[] = ['day' => $day, 'services' => $work->filter(fn (ContributionRow $row) => CarbonImmutable::parse($row->billedDay)->dayOfWeekIso === $index + 1)->count()];
+        }
+
         return [
             'people' => $people,
+            'by_weekday' => $byWeekday,
             'totals' => [
                 'services' => $rows->pluck('executionId')->unique()->count(),
                 'allocated_kobo' => $allocated,
@@ -86,6 +94,56 @@ final class StaffPerformance
             'provisional' => $this->provisional($businessId, $from, $to, $timezone, [$employeeId])[$employeeId]
                 ?? ['services' => 0, 'value_kobo' => 0, 'estimated_share_kobo' => 0],
         ];
+    }
+
+    /**
+     * Services credited in each of the last few weeks (Monday to Sunday)
+     * up to the week holding $to, oldest first, for the bars on My
+     * performance. Counted by bill day, like every other staff figure.
+     *
+     * @return list<array{start: string, end: string, services: int}>
+     */
+    public function weeks(int $businessId, int $employeeId, string $to, int $count = 5): array
+    {
+        $last = CarbonImmutable::parse($to)->startOfWeek(CarbonImmutable::MONDAY);
+        $first = $last->subWeeks($count - 1);
+        $rows = $this->rows->for($businessId, $first->toDateString(), $last->addDays(6)->toDateString(), [$employeeId])->unique('executionId');
+        $weeks = [];
+
+        for ($week = $first; $week->lte($last); $week = $week->addWeek()) {
+            $start = $week->toDateString();
+            $end = $week->addDays(6)->toDateString();
+            $weeks[] = ['start' => $start, 'end' => $end, 'services' => $rows->filter(fn (ContributionRow $row) => $row->billedDay >= $start && $row->billedDay <= $end)->count()];
+        }
+
+        return $weeks;
+    }
+
+    /**
+     * Services credited in the period just before this one, for "+6 on
+     * November". A period that starts on the 1st is compared with the same
+     * days of the month before (the whole month when it runs to the end);
+     * any other period with the same number of days just before it.
+     *
+     * @return array{from: string, to: string, services: int}
+     */
+    public function previous(int $businessId, int $employeeId, string $from, string $to): array
+    {
+        $start = CarbonImmutable::parse($from);
+        $end = CarbonImmutable::parse($to);
+
+        if ($start->day === 1) {
+            $previousStart = $start->subMonthNoOverflow();
+            $previousEnd = $end->isLastOfMonth() ? $previousStart->endOfMonth() : $end->subMonthNoOverflow();
+        } else {
+            $days = (int) $start->diffInDays($end) + 1;
+            $previousEnd = $start->subDay();
+            $previousStart = $previousEnd->subDays($days - 1);
+        }
+
+        $services = $this->rows->for($businessId, $previousStart->toDateString(), $previousEnd->toDateString(), [$employeeId])->unique('executionId')->count();
+
+        return ['from' => $previousStart->toDateString(), 'to' => $previousEnd->toDateString(), 'services' => $services];
     }
 
     /**

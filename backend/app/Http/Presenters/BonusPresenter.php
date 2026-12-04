@@ -11,6 +11,7 @@ use App\Domain\Bonus\Models\BonusRun;
 use App\Domain\Bonus\Models\BonusStatus;
 use App\Domain\Bonus\Support\BonusPeriod;
 use App\Domain\Shared\Time\BusinessDay;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -160,7 +161,7 @@ final class BonusPresenter
             'definition' => $line->version->definition,
             'breakdown' => $line->breakdown,
             'adjustments' => $line->linkedAdjustments()->get()->map(fn (BonusAdjustment $adjustment) => $this->adjustment($adjustment))->values()->all(),
-            'inputs' => $this->inputs($line),
+            'inputs_summary' => $this->inputsSummary($line),
         ];
     }
 
@@ -202,33 +203,52 @@ final class BonusPresenter
     }
 
     /**
-     * The bills a bonus used, one row per bill, with its paid share.
+     * How many bills a bonus used and what they came to, without the rows
+     * (the rows come a page at a time from inputsPage).
      *
-     * @return list<array<string, mixed>>
+     * @return array{count: int, allocated_kobo: int, collected_kobo: int}
      */
-    private function inputs(BonusCalculation $line): array
+    private function inputsSummary(BonusCalculation $line): array
     {
-        return DB::table('bonus_calculation_inputs as input')
+        $row = DB::table('bonus_calculation_inputs')->where('bonus_calculation_id', $line->id)
+            ->selectRaw('COUNT(*) AS rows_count, COALESCE(SUM(allocated_kobo), 0) AS allocated, COALESCE(SUM(collected_kobo), 0) AS collected')->first();
+
+        return ['count' => (int) ($row->rows_count ?? 0), 'allocated_kobo' => (int) ($row->allocated ?? 0), 'collected_kobo' => (int) ($row->collected ?? 0)];
+    }
+
+    /**
+     * One page of the bills a bonus used, one row per bill, with its paid share.
+     *
+     * @return LengthAwarePaginator<int, array<string, mixed>>
+     */
+    public function inputsPage(BonusCalculation $line, int $page, int $perPage): LengthAwarePaginator
+    {
+        $rows = DB::table('bonus_calculation_inputs as input')
             ->join('contribution_ledger as ledger', 'ledger.id', '=', 'input.ledger_id')
             ->join('invoice_lines as invoice_line', 'invoice_line.id', '=', 'ledger.invoice_line_id')
             ->join('invoices', 'invoices.id', '=', 'input.invoice_id')
             ->join('service_orders as visit', 'visit.id', '=', 'invoices.service_order_id')
             ->where('input.bonus_calculation_id', $line->id)
             ->orderBy('input.id')
-            ->get(['input.allocated_kobo', 'input.collected_kobo', 'input.ratio_numerator', 'input.ratio_denominator',
+            ->select(['input.allocated_kobo', 'input.collected_kobo', 'input.ratio_numerator', 'input.ratio_denominator',
                 'invoices.number', 'invoices.service_order_id', 'visit.reference', 'invoice_line.description', 'ledger.share_bp', 'ledger.participated_kobo'])
-            ->map(fn (object $row) => [
-                'invoice_number' => (string) $row->number,
-                'order_id' => (int) $row->service_order_id,
-                'visit_reference' => (string) $row->reference,
-                'service' => (string) $row->description,
-                'share_bp' => (int) $row->share_bp,
-                'line_net_kobo' => (int) $row->participated_kobo,
-                'allocated_kobo' => (int) $row->allocated_kobo,
-                'collected_kobo' => (int) $row->collected_kobo,
-                'paid_kobo' => (int) $row->ratio_numerator,
-                'total_kobo' => (int) $row->ratio_denominator,
-            ])->values()->all();
+            ->paginate($perPage, page: $page);
+
+        $rows->through(fn (object $row): array => [
+            'invoice_number' => (string) $row->number,
+            'order_id' => (int) $row->service_order_id,
+            'visit_reference' => (string) $row->reference,
+            'service' => (string) $row->description,
+            'share_bp' => (int) $row->share_bp,
+            'line_net_kobo' => (int) $row->participated_kobo,
+            'allocated_kobo' => (int) $row->allocated_kobo,
+            'collected_kobo' => (int) $row->collected_kobo,
+            'paid_kobo' => (int) $row->ratio_numerator,
+            'total_kobo' => (int) $row->ratio_denominator,
+        ]);
+
+        /** @var LengthAwarePaginator<int, array<string, mixed>> $rows */
+        return $rows;
     }
 
     /**

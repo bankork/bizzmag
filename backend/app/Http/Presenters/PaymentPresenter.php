@@ -26,7 +26,7 @@ final class PaymentPresenter
     public function visit(ServiceOrder $order): array
     {
         $order->loadMissing('customer');
-        $payments = Payment::query()->with(['receipt', 'reversal.creator', 'latestVerification.decider', 'recorder'])
+        $payments = Payment::query()->with(['receipt', 'reversal.creator', 'latestVerification.decider', 'recorder', 'proof.uploader'])
             ->where('service_order_id', $order->id)->orderBy('id')->get();
         $refunds = Refund::query()->with('creator')->where('service_order_id', $order->id)->orderBy('id')->get();
         $deliveries = DocumentDelivery::query()->where('service_order_id', $order->id)->orderByDesc('id')->limit(20)->get();
@@ -74,6 +74,12 @@ final class PaymentPresenter
                 'by' => $reversal->creator->name,
                 'at' => $reversal->created_at->toIso8601String(),
             ],
+            'proof' => $payment->proof === null ? null : [
+                'name' => $payment->proof->original_name,
+                'mime_type' => $payment->proof->mime_type,
+                'size_bytes' => $payment->proof->size_bytes,
+                'by' => $payment->proof->uploader->name,
+            ],
             'transfer_status' => $payment->transferStatus()?->value,
             'verification' => $verification === null ? null : [
                 'status' => $verification->status->value,
@@ -106,7 +112,7 @@ final class PaymentPresenter
      */
     public function receipt(Receipt $receipt): array
     {
-        $payment = Payment::query()->with(['reversal.creator', 'latestVerification.decider', 'recorder', 'receipt'])->findOrFail($receipt->payment_id);
+        $payment = Payment::query()->with(['reversal.creator', 'latestVerification.decider', 'recorder', 'receipt', 'proof.uploader'])->findOrFail($receipt->payment_id);
 
         return [
             'id' => $receipt->id,

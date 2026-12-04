@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(['signed-in', 'permission:customer.view'])->group(function (): void {
     Route::get('customers', [CustomerController::class, 'index'])->name('customers.index');
     Route::get('customers/{customer}', [CustomerController::class, 'show'])->whereNumber('customer')->name('customers.show');
+    Route::get('customers/{customer}/profile', [CustomerController::class, 'profile'])->whereNumber('customer')->name('customers.profile');
 });
 
 Route::middleware(['signed-in', 'permission:customer.manage'])->group(function (): void {
