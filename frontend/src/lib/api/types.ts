@@ -134,6 +134,8 @@ export type CatalogueItem = {
   type: ItemType;
   name: string;
   description: string | null;
+  /** API path of the menu image, or null without one. Variants use their service's. */
+  image_url?: string | null;
   has_variants: boolean;
   price_kobo?: number | null;
   taxable: boolean;
@@ -160,6 +162,8 @@ export type Customer = {
   phone?: string | null;
   phone_display?: string | null;
   email?: string | null;
+  /** API path of the photo, or null without one. */
+  photo_url?: string | null;
   notes: string | null;
   is_removed: boolean;
   removed_at: string | null;
@@ -274,6 +278,8 @@ export type Order = {
   status: OrderStatus;
   customer_name: string;
   is_guest: boolean;
+  /** The desk's note for staff, given when the visit was opened. */
+  staff_note?: string | null;
   opened_at: string;
   opened_business_day: string;
   opened_by: string;

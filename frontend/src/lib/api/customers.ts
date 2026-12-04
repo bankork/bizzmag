@@ -79,3 +79,14 @@ export async function updateCustomer(id: number, version: number, body: Customer
 export async function anonymiseCustomer(id: number): Promise<Customer> {
   return (await apiFetch<Customer>(`customers/${id}/anonymise`, { method: "POST", body: { confirm: "REMOVE" } })).data;
 }
+
+export async function setCustomerPhoto(id: number, photo: File): Promise<Customer> {
+  const formData = new FormData();
+  formData.append("photo", photo);
+
+  return (await apiFetch<Customer>(`customers/${id}/photo`, { method: "POST", formData })).data;
+}
+
+export async function removeCustomerPhoto(id: number): Promise<Customer> {
+  return (await apiFetch<Customer>(`customers/${id}/photo`, { method: "DELETE" })).data;
+}

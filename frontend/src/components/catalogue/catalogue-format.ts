@@ -61,6 +61,11 @@ export function describeItemChange(entry: CatalogueHistoryEntry): string {
       return `${subject}Deactivated`;
     case "catalogue.item_activated":
       return `${subject}Activated again`;
+    case "catalogue.image_changed": {
+      const change = (entry.after as { image?: string } | null)?.image;
+
+      return change === "removed" ? "Menu image removed" : change === "replaced" ? "Menu image replaced" : "Menu image added";
+    }
   }
 
   const parts: string[] = [];

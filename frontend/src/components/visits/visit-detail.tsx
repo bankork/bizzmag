@@ -20,6 +20,7 @@ import { VisitHistory } from "@/components/visits/visit-history";
 import { initials, UnderlineTab, UnderlineTabs } from "@/components/shared/kit";
 import { useNow } from "@/components/visits/visit-board";
 import { CorrectDialog, RecordWorkDialog, SplitDialog } from "@/components/visits/work-actions";
+import { StaffNote } from "@/components/visits/staff-note";
 import { Alert } from "@/components/ui/alert";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -71,6 +72,7 @@ export function VisitDetail() {
       </Link>
       <VisitHeader visit={visit} now={now} />
       {visit.status === "cancelled" ? <Alert variant="info">Cancelled: {visit.cancel_reason}</Alert> : null}
+      <StaffNote note={visit.staff_note} />
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_420px]">
         <ItemsAndHistory visit={visit} />
         <aside aria-label="Bill and payments" className="flex min-w-0 flex-col gap-4">

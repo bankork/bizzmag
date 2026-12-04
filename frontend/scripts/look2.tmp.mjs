@@ -1,0 +1,23 @@
+// Temporary: the Today sheet and the visit page. Delete after use.
+import { chromium } from "@playwright/test";
+const out = process.argv[2];
+const browser = await chromium.launch();
+const page = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
+await page.goto("http://localhost:3001/login/");
+await page.getByLabel("Email or phone number").fill(process.argv[3] ?? "blessing@adunni.test");
+await page.getByLabel("Password", { exact: true }).fill("Adunni@2026");
+await page.getByRole("button", { name: "Sign in" }).click();
+await page.waitForURL((url) => !url.pathname.startsWith("/login"));
+await page.goto("http://localhost:3001/staff/");
+await page.getByRole("button", { name: "All open" }).click();
+await page.getByRole("list", { name: "Open visits" }).getByRole("button").first().click();
+await page.waitForTimeout(800);
+await page.screenshot({ path: `${out}/sheet.png` });
+await page.getByRole("link", { name: "Full visit" }).click();
+await page.waitForLoadState("networkidle");
+await page.waitForTimeout(1000);
+await page.screenshot({ path: `${out}/visit.png` });
+await page.getByRole("button", { name: "Ask for an extra service" }).click();
+await page.waitForTimeout(800);
+await page.screenshot({ path: `${out}/extra.png` });
+await browser.close();

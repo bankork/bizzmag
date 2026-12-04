@@ -5,9 +5,10 @@ import { useEffect, useRef, useState } from "react";
 import { Download, LayoutGrid, MoreHorizontal, Plus, Repeat, Rows3, Search, UserRound, UserPlus, UsersRound, Wallet } from "lucide-react";
 import { cn } from "cn";
 import { AddCustomerDialog } from "@/components/customers/add-customer-dialog";
-import { avatarTone, customersCsv, downloadText, lastVisitLabel, TAGS, tagOf } from "@/components/customers/customer-format";
+import { CustomerAvatar } from "@/components/customers/customer-avatar";
+import { customersCsv, downloadText, lastVisitLabel, TAGS, tagOf } from "@/components/customers/customer-format";
 import { Pager } from "@/components/shared/data-table";
-import { EmptyState, FigureCard, initials, UnderlineTab, UnderlineTabs } from "@/components/shared/kit";
+import { EmptyState, FigureCard, UnderlineTab, UnderlineTabs } from "@/components/shared/kit";
 import { useToast } from "@/components/shared/toast";
 import { Alert } from "@/components/ui/alert";
 import { Input } from "@/components/ui/input";
@@ -314,9 +315,7 @@ function Row({ customer, basePath, withMoney, showContact, canVisit, checked, on
       </td>
       <td className="p-3">
         <span className="flex items-center gap-3">
-          <span aria-hidden className={cn("flex size-[38px] shrink-0 items-center justify-center rounded-full text-[13px] font-bold", avatarTone(customer.id))}>
-            {customer.is_removed ? "?" : initials(customer.name)}
-          </span>
+          <CustomerAvatar customer={customer} className="size-[38px] rounded-full text-[13px] font-bold" />
           <span className="min-w-0">
             <Link href={href} className="block font-semibold hover:text-primary">
               {customer.name}
@@ -403,9 +402,7 @@ function Card({ customer, basePath, withMoney, showContact, checked, onToggle }:
   return (
     <li className={cn("flex flex-col gap-3 rounded-[18px] border bg-card p-4 transition-[transform,box-shadow] hover:-translate-y-0.5 hover:shadow-[0_10px_30px_-12px_rgba(46,16,66,0.28)]", checked && "border-primary")}>
       <div className="flex items-start justify-between">
-        <span aria-hidden className={cn("flex size-[52px] items-center justify-center rounded-2xl font-heading text-[17px] font-extrabold", avatarTone(customer.id))}>
-          {customer.is_removed ? "?" : initials(customer.name)}
-        </span>
+        <CustomerAvatar customer={customer} className="size-[52px] rounded-2xl font-heading text-[17px] font-extrabold" />
         <input type="checkbox" aria-label={`Select ${customer.name}`} checked={checked} onChange={onToggle} className="size-[18px] accent-primary" />
       </div>
       <div>

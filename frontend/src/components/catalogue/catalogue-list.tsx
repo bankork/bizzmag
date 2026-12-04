@@ -6,6 +6,7 @@ import { BookOpen, Plus, Search } from "lucide-react";
 import { cn } from "cn";
 import { CategoryManager } from "@/components/catalogue/category-manager";
 import { describePrice, describeSplit } from "@/components/catalogue/catalogue-format";
+import { categoryTint, ItemThumb } from "@/components/catalogue/item-thumb";
 import { Pager } from "@/components/shared/data-table";
 import { EmptyState, UnderlineTab, UnderlineTabs } from "@/components/shared/kit";
 import { useToast } from "@/components/shared/toast";
@@ -17,7 +18,6 @@ import { Switch } from "@/components/ui/switch";
 import { setItemActive, useCatalogueItems, useCatalogueMutation, useCategories } from "@/lib/api/catalogue";
 import type { CatalogueItem, ItemType } from "@/lib/api/types";
 
-const DOTS = ["bg-primary", "bg-gold", "bg-success", "bg-info", "bg-warning", "bg-[#a1202a]", "bg-[#3f1c60]", "bg-[#8c6a1c]"];
 
 /**
  * Admin › Catalogue (the bizzmag design): categories on the left in the
@@ -60,7 +60,7 @@ export function CatalogueList() {
             <h2 className="font-heading text-[15px] font-bold">Categories</h2>
             <CategoryManager type={type} categories={typeCategories} />
           </div>
-          <CategoryButton name="All" count={ofType.filter((item) => showHidden || item.is_active).length} current={categoryId === null} dot="bg-[#d9cde2]" onPick={() => setCategoryId(null)} />
+          <CategoryButton name="All" count={ofType.filter((item) => showHidden || item.is_active).length} current={categoryId === null} dot="#d9cde2" onPick={() => setCategoryId(null)} />
           {categories.isPending ? <Skeleton className="h-40" /> : null}
           {visibleCategories.map((category, index) => (
             <CategoryButton
@@ -68,7 +68,7 @@ export function CatalogueList() {
               name={category.is_active ? category.name : `${category.name} (hidden)`}
               count={ofType.filter((item) => item.category_id === category.id && (showHidden || item.is_active)).length}
               current={categoryId === category.id}
-              dot={DOTS[index % DOTS.length]}
+              dot={categoryTint(order.get(category.id) ?? index)}
               onPick={() => {
                 setCategoryId(category.id);
                 setPage(1);
@@ -168,7 +168,7 @@ export function CatalogueList() {
                 </thead>
                 <tbody>
                   {shown.map((item) => (
-                    <ItemRow key={item.id} item={item} category={names.get(item.category_id) ?? ""} />
+                    <ItemRow key={item.id} item={item} category={names.get(item.category_id) ?? ""} tint={categoryTint(order.get(item.category_id) ?? 0)} />
                   ))}
                 </tbody>
               </table>
@@ -195,25 +195,30 @@ export function CatalogueList() {
 function CategoryButton({ name, count, current, dot, onPick }: { name: string; count: number; current: boolean; dot: string; onPick: () => void }) {
   return (
     <button type="button" onClick={onPick} aria-current={current ? "true" : undefined} className={cn("flex items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-left text-sm", current ? "bg-[#f3eef7] font-semibold text-[#3f1c60]" : "hover:bg-[#fbf8fd]")}>
-      <span aria-hidden className={cn("size-2.5 shrink-0 rounded-full", dot)} />
+      <span aria-hidden className="size-2.5 shrink-0 rounded-full" style={{ background: dot }} />
       <span className="min-w-0 flex-1 truncate">{name}</span>
       <span className="text-xs text-muted-foreground tabular-nums">{count}</span>
     </button>
   );
 }
 
-function ItemRow({ item, category }: { item: CatalogueItem; category: string }) {
+function ItemRow({ item, category, tint }: { item: CatalogueItem; category: string; tint: string }) {
   const toast = useToast();
   const toggle = useCatalogueMutation(async () => setItemActive(item.id, !item.is_active));
   const variants = item.variants?.length ?? 0;
 
   return (
     <tr className={cn("border-t border-[#f3eff6] hover:bg-[#fbf8fd]", !item.is_active && "opacity-70")}>
-      <td className="py-3 pr-3 pl-5">
-        <Link href={`/admin/catalogue/edit/?id=${item.id}`} className="block font-semibold hover:text-primary">
-          {item.name}
-        </Link>
-        <span className="block text-xs text-muted-foreground">{category}</span>
+      <td className="py-[11px] pr-3 pl-5">
+        <span className="flex items-center gap-3">
+          <ItemThumb imageUrl={item.image_url} type={item.type} tint={tint} className="size-10 rounded-[11px]" iconClassName="size-[18px]" />
+          <span className="min-w-0">
+            <Link href={`/admin/catalogue/edit/?id=${item.id}`} className="block font-semibold hover:text-primary">
+              {item.name}
+            </Link>
+            <span className="block text-xs text-muted-foreground">{category}</span>
+          </span>
+        </span>
       </td>
       <td className="p-3">
         <span className="block font-semibold tabular-nums">{describePrice(item)}</span>

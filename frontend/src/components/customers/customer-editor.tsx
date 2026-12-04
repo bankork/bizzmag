@@ -1,11 +1,13 @@
 "use client";
 
+import { LocalImage } from "@/components/shared/local-image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowLeft, Copy, Download, FileText, Mail, MoreHorizontal, Pencil, Phone, Plus, Receipt, Scissors, Trash2, Wallet } from "lucide-react";
+import { ArrowLeft, Camera, Copy, Download, FileText, Mail, MoreHorizontal, Pencil, Phone, Plus, Receipt, Scissors, Trash2, Wallet } from "lucide-react";
 import { cn } from "cn";
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
+import { CustomerAvatar } from "@/components/customers/customer-avatar";
 import { avatarTone, downloadText, lastVisitLabel, TAGS, tagOf } from "@/components/customers/customer-format";
 import { CustomerFormFields, customerFieldErrors, type CustomerErrors, type CustomerValues } from "@/components/customers/customer-form-fields";
 import { DuplicatePrompt, duplicateMatches } from "@/components/customers/duplicate-prompt";
@@ -19,9 +21,10 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
-import { anonymiseCustomer, updateCustomer, useCustomer, useCustomerMutation, useCustomerProfile, type CustomerInput } from "@/lib/api/customers";
+import { anonymiseCustomer, removeCustomerPhoto, setCustomerPhoto, updateCustomer, useCustomer, useCustomerMutation, useCustomerProfile, type CustomerInput } from "@/lib/api/customers";
 import { ApiError } from "@/lib/api/errors";
 import type { Customer, CustomerBill, CustomerProfile, DuplicateMatch } from "@/lib/api/types";
+import { pictureProblem, PICTURE_TYPES, useFilePreview, usePicture } from "@/lib/api/pictures";
 import { useCustomerVisits } from "@/lib/api/visits";
 import { useAreaLinks } from "@/lib/area-links";
 import { useAuth } from "@/lib/auth/auth-provider";
@@ -81,6 +84,7 @@ function Profile({ customer, basePath }: { customer: Customer; basePath: string 
   const [tab, setTab] = useState<Tab>("overview");
   const [editing, setEditing] = useState(false);
   const [removing, setRemoving] = useState(false);
+  const [photoOpen, setPhotoOpen] = useState(false);
   const canManage = auth.can("customer.manage") && !customer.is_removed;
   const canVisits = auth.can("order.view_all");
   const owingBills = (data?.bills ?? []).filter((bill) => bill.balance_kobo > 0);
@@ -118,9 +122,14 @@ function Profile({ customer, basePath }: { customer: Customer; basePath: string 
           <span aria-hidden className="absolute -top-32 right-40 size-[260px] rounded-full border border-gold/20" />
         </div>
         <div className="flex flex-col gap-3.5 px-6 pb-[22px]">
-          <span className={cn("relative z-10 -mt-[46px] flex size-[92px] items-center justify-center rounded-[26px] border-4 border-card font-heading text-[32px] font-extrabold", avatarTone(customer.id))}>
-            {customer.is_removed ? "?" : initials(customer.name)}
-          </span>
+          <div className="relative z-10 -mt-[46px] size-[92px]">
+            <CustomerAvatar customer={customer} className="size-[92px] rounded-[26px] border-4 border-card font-heading text-[32px] font-extrabold" />
+            {canManage ? (
+              <button type="button" onClick={() => setPhotoOpen(true)} aria-label="Change photo" title="Change photo" className="absolute -right-1.5 -bottom-1.5 flex size-9 items-center justify-center rounded-full border-[3px] border-card bg-primary text-primary-foreground hover:bg-[#4a2270]">
+                <Camera className="size-4" aria-hidden />
+              </button>
+            ) : null}
+          </div>
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2.5">
@@ -190,6 +199,7 @@ function Profile({ customer, basePath }: { customer: Customer; basePath: string 
       {tab === "activity" ? <Activity data={data} loading={profile.isPending} /> : null}
 
       {canManage ? <EditDrawer customer={customer} basePath={basePath} open={editing} onOpenChange={setEditing} /> : null}
+      {canManage ? <PhotoDialog customer={customer} open={photoOpen} onOpenChange={setPhotoOpen} /> : null}
       {auth.isOwner && !customer.is_removed ? <RemoveDialog customer={customer} open={removing} onOpenChange={setRemoving} /> : null}
     </div>
   );
@@ -819,5 +829,123 @@ function RemoveDialog({ customer, open, onOpenChange }: { customer: Customer; op
         <Input id="remove-confirm" autoComplete="off" value={typed} onChange={(event) => setTyped(event.target.value)} aria-describedby={describedBy("remove-confirm")} />
       </FormField>
     </ConfirmDialog>
+  );
+}
+
+/**
+ * Profile photo (the bizzmag design): add, replace or remove the customer's
+ * photo. A new one needs the customer's agreement, ticked here.
+ */
+function PhotoDialog({ customer, open, onOpenChange }: { customer: Customer; open: boolean; onOpenChange: (open: boolean) => void }) {
+  const toast = useToast();
+  const current = usePicture(customer.photo_url);
+  const [file, setFile] = useState<File | null>(null);
+  const [cleared, setCleared] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+  const [consent, setConsent] = useState(false);
+  const preview = useFilePreview(file);
+  const shown = file ? preview : cleared ? null : current;
+  const changed = file !== null || (cleared && Boolean(customer.photo_url));
+  const save = useCustomerMutation(async () => (file ? setCustomerPhoto(customer.id, file) : removeCustomerPhoto(customer.id)));
+  const canSave = changed && (file === null || consent) && !save.isPending;
+
+  function reset(next: boolean) {
+    onOpenChange(next);
+
+    if (next) {
+      setFile(null);
+      setCleared(false);
+      setProblem(null);
+      setConsent(false);
+      save.reset();
+    }
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={reset}>
+      <DialogContent className="max-w-[460px]">
+        <DialogTitle className="font-heading text-xl font-extrabold">Profile photo</DialogTitle>
+        <DialogDescription>Helps the desk and staff greet {customer.name} by sight. Only staff who can see customers see it.</DialogDescription>
+        <div className="mt-2 flex flex-col gap-4">
+          <div className="flex flex-wrap items-center gap-5">
+            <span className="flex size-[120px] shrink-0 items-center justify-center overflow-hidden rounded-full border-[3px] border-dashed border-[#d9cde2] bg-[#f3eef7] text-primary">
+              {shown ? <LocalImage src={shown} alt={file ? "New photo preview" : `Photo of ${customer.name}`} className="size-full object-cover" /> : <Camera className="size-9" aria-hidden />}
+            </span>
+            <div className="flex min-w-0 flex-1 flex-col items-start gap-2">
+              <input
+                id="photo-file"
+                type="file"
+                accept={PICTURE_TYPES}
+                capture="user"
+                className="peer sr-only"
+                onChange={(event) => {
+                  const next = event.target.files?.[0] ?? null;
+                  event.target.value = "";
+
+                  if (!next) {
+                    return;
+                  }
+
+                  const issue = pictureProblem(next);
+                  setProblem(issue);
+
+                  if (!issue) {
+                    setFile(next);
+                    setConsent(false);
+                  }
+                }}
+              />
+              <label htmlFor="photo-file" className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-xl bg-primary px-4 font-semibold text-primary-foreground hover:bg-[#4a2270] peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2">
+                <Camera className="size-4" aria-hidden />
+                Upload or take a photo
+              </label>
+              <p className="text-xs text-muted-foreground">JPG, PNG or WebP, up to 5 MB. A square, well-lit face works best.</p>
+              {shown ? (
+                <button
+                  type="button"
+                  className="text-[13px] font-semibold text-[#a1202a] hover:underline"
+                  onClick={() => {
+                    setFile(null);
+                    setCleared(true);
+                    setProblem(null);
+                  }}
+                >
+                  Remove photo
+                </button>
+              ) : null}
+            </div>
+          </div>
+          {problem ? (
+            <p role="alert" className="rounded-[10px] bg-[#fdecec] px-3 py-2.5 text-[13px] text-[#8e1b23]">
+              {problem}
+            </p>
+          ) : null}
+          {save.error ? <Alert variant="destructive">{save.error instanceof ApiError ? (Object.values(save.error.fields)[0]?.[0] ?? save.error.message) : "The photo could not be saved. Please try again."}</Alert> : null}
+          {file ? (
+            <label className="flex items-start gap-2.5 rounded-xl bg-[#faf6ec] p-3 text-[13px] text-[#3d3342]">
+              <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} className="mt-px size-[18px] shrink-0 accent-primary" />
+              The customer agreed to have this photo on their profile. It is deleted if their personal data is removed.
+            </label>
+          ) : null}
+          <div className="flex justify-end gap-2.5">
+            <Button type="button" variant="outline" className="h-11 rounded-xl px-4" onClick={() => reset(false)}>
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              className="h-11 rounded-xl px-[18px]"
+              disabled={!canSave}
+              onClick={async () => {
+                await save.mutateAsync(undefined);
+                onOpenChange(false);
+                toast(file ? "Photo saved and logged" : "Photo removed");
+              }}
+            >
+              {save.isPending ? "Saving..." : "Save photo"}
+            </Button>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }

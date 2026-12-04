@@ -11,10 +11,12 @@ test.afterEach(closePeople);
 
 async function openGuestVisit(desk: Page, guest: string, service: string): Promise<string> {
   await desk.goto("/desk/visits/new/");
+  await desk.getByRole("button", { name: "Walk-in guest" }).click();
   await desk.getByLabel("Guest name").fill(guest);
   await desk.getByLabel("Find a service or product").fill(service);
-  await desk.getByRole("button", { name: `Add ${service}` }).click();
+  await desk.getByRole("button", { name: `Add ${service}`, exact: true }).click();
   await desk.getByRole("button", { name: "Open visit" }).click();
+  await desk.getByRole("link", { name: "Go to the visit" }).click();
   await expect(desk.getByRole("heading", { name: guest })).toBeVisible();
 
   return new URL(desk.url()).searchParams.get("id") ?? "";

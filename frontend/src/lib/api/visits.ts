@@ -130,7 +130,7 @@ function isOrder(value: unknown): value is Order {
 
 export type NewVisitItem = { catalogue_item_id: number; quantity?: number; employee_ids?: number[] };
 
-export type NewVisit = { customer_id?: number | null; guest_name?: string | null; guest_phone?: string | null; items: NewVisitItem[] };
+export type NewVisit = { customer_id?: number | null; guest_name?: string | null; guest_phone?: string | null; staff_note?: string | null; items: NewVisitItem[] };
 
 async function post(path: string, body?: unknown, idempotencyKey?: string): Promise<Order> {
   return (await apiFetch<Order>(path, { method: "POST", body, idempotencyKey })).data;

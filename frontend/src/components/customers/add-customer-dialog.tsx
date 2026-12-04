@@ -5,10 +5,12 @@ import { useState } from "react";
 import { UserPlus } from "lucide-react";
 import { CustomerFormFields, customerFieldErrors, type CustomerErrors, type CustomerValues } from "@/components/customers/customer-form-fields";
 import { DuplicatePrompt, duplicateMatches } from "@/components/customers/duplicate-prompt";
+import { PhotoField } from "@/components/shared/photo-field";
+import { useToast } from "@/components/shared/toast";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { createCustomer, useCustomerMutation, type CustomerInput } from "@/lib/api/customers";
+import { createCustomer, setCustomerPhoto, useCustomerMutation, type CustomerInput } from "@/lib/api/customers";
 import { ApiError } from "@/lib/api/errors";
 import type { Customer, DuplicateMatch } from "@/lib/api/types";
 import { useAuth } from "@/lib/auth/auth-provider";
@@ -27,7 +29,24 @@ export function AddCustomerDialog({ basePath, onCreated }: { basePath: string; o
   const [errors, setErrors] = useState<CustomerErrors>({});
   const [failure, setFailure] = useState<string | null>(null);
   const [duplicate, setDuplicate] = useState<{ message: string; matches: DuplicateMatch[] } | null>(null);
-  const create = useCustomerMutation(createCustomer);
+  const [photo, setPhoto] = useState<File | null>(null);
+  const [photoError, setPhotoError] = useState<string | null>(null);
+  const toast = useToast();
+  const create = useCustomerMutation(async (body: CustomerInput) => {
+    const customer = await createCustomer(body);
+
+    if (!photo) {
+      return customer;
+    }
+
+    try {
+      return await setCustomerPhoto(customer.id, photo);
+    } catch {
+      toast(`${customer.name} added. The photo was not saved; add it from their profile.`);
+
+      return customer;
+    }
+  });
   const showContact = auth.can("customer.view_contact");
 
   async function save(confirmDuplicate: boolean) {
@@ -80,6 +99,8 @@ export function AddCustomerDialog({ basePath, onCreated }: { basePath: string; o
           setErrors({});
           setFailure(null);
           setDuplicate(null);
+          setPhoto(null);
+          setPhotoError(null);
         }
       }}
     >
@@ -99,6 +120,7 @@ export function AddCustomerDialog({ basePath, onCreated }: { basePath: string; o
           }}
         >
           {failure ? <Alert variant="destructive">{failure}</Alert> : null}
+          <PhotoField file={photo} onChange={setPhoto} error={photoError} onError={setPhotoError} />
           <CustomerFormFields
             values={values}
             errors={errors}

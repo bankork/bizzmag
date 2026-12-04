@@ -94,3 +94,14 @@ export async function setCategoryActive(id: number, active: boolean): Promise<Ca
 export async function reorderCategories(type: ItemType, ids: number[]): Promise<CatalogueCategory[]> {
   return (await apiFetch<CatalogueCategory[]>("catalogue/categories/reorder", { method: "POST", body: { type, ids } })).data;
 }
+
+export async function setItemImage(id: number, image: File | null): Promise<CatalogueItem> {
+  if (image === null) {
+    return (await apiFetch<CatalogueItem>(`catalogue/items/${id}/image`, { method: "DELETE" })).data;
+  }
+
+  const formData = new FormData();
+  formData.append("image", image);
+
+  return (await apiFetch<CatalogueItem>(`catalogue/items/${id}/image`, { method: "POST", formData })).data;
+}

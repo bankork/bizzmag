@@ -12,6 +12,7 @@ import { ItemPicker } from "@/components/visits/item-picker";
 import { ReasonDialog } from "@/components/visits/reason-dialog";
 import { StaffPicker } from "@/components/visits/staff-picker";
 import { useNow } from "@/components/visits/visit-board";
+import { StaffNote } from "@/components/visits/staff-note";
 import { Alert } from "@/components/ui/alert";
 import { Dialog, DialogDescription, DialogTitle, DialogTrigger, SheetContent } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -107,6 +108,8 @@ export function StaffVisit() {
             This visit is already billed. You can still record work you forgot{visit.late_window_ends_at ? ` until ${formatDateTime(visit.late_window_ends_at)}` : ""}. To add someone to work already recorded, ask a supervisor.
           </Alert>
         ) : null}
+
+        <StaffNote note={visit.staff_note} />
 
         <h2 className="mx-0.5 mt-1 text-xs font-bold tracking-[0.08em] text-muted-foreground uppercase">Services</h2>
         <ul className="flex flex-col gap-3.5" aria-label="Services">

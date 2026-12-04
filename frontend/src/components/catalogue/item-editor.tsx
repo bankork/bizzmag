@@ -1,12 +1,14 @@
 "use client";
 
+import { LocalImage } from "@/components/shared/local-image";
 import { Pager } from "@/components/shared/data-table";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { ArrowLeft, Package, Scissors } from "lucide-react";
+import { ArrowLeft, ImagePlus, Package, Scissors } from "lucide-react";
 import { cn } from "cn";
 import { describeItemChange, describePrice } from "@/components/catalogue/catalogue-format";
+import { ItemThumb } from "@/components/catalogue/item-thumb";
 import { useToast } from "@/components/shared/toast";
 import { describedBy, FormField } from "@/components/shared/form-field";
 import { Alert } from "@/components/ui/alert";
@@ -18,8 +20,9 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import { createItem, setItemActive, updateItem, useCatalogueHistory, useCatalogueItem, useCatalogueMutation, useCategories, type ItemInput } from "@/lib/api/catalogue";
+import { createItem, setItemActive, setItemImage, updateItem, useCatalogueHistory, useCatalogueItem, useCatalogueMutation, useCategories, type ItemInput } from "@/lib/api/catalogue";
 import { ApiError } from "@/lib/api/errors";
+import { pictureProblem, PICTURE_TYPES, usePicture } from "@/lib/api/pictures";
 import type { CatalogueItem, ItemType, SplitMethod } from "@/lib/api/types";
 import { splitExample } from "@/lib/credit-split";
 import { formatBasisPoints, formatDateTime, koboToNairaInput, parseNaira, parsePercent } from "@/lib/format";
@@ -73,9 +76,13 @@ export function ItemEditor() {
     <div className="flex flex-col gap-5">
       {BACK}
       <div className="flex flex-wrap items-center gap-4">
-        <span className="flex size-[60px] shrink-0 items-center justify-center rounded-[18px] bg-[#f3eef7] text-primary">
-          <Icon className="size-7" aria-hidden />
-        </span>
+        {record.image_url ? (
+          <ItemThumb imageUrl={record.image_url} type={record.type} tint="#5B2A86" className="size-[60px] rounded-[18px]" />
+        ) : (
+          <span className="flex size-[60px] shrink-0 items-center justify-center rounded-[18px] bg-[#f3eef7] text-primary">
+            <Icon className="size-7" aria-hidden />
+          </span>
+        )}
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2.5">
             <h1 className="font-heading text-[28px] font-extrabold tracking-[-0.02em]">{record.name}</h1>
@@ -93,6 +100,7 @@ export function ItemEditor() {
           {record.has_variants ? <VariantsCard parent={record} /> : null}
         </div>
         <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-24">
+          {record.parent_id === null ? <ImageCard item={record} /> : null}
           <StatusCard item={record} />
           <HistoryCard id={record.id} />
         </aside>
@@ -430,6 +438,120 @@ function VariantRow({ variant }: { variant: CatalogueItem }) {
       </form>
       {failure ? <p className="mt-1 text-sm text-destructive">{failure}</p> : null}
     </li>
+  );
+}
+
+/**
+ * Menu image (optional, the bizzmag design): shows on the New visit cards
+ * and in the catalogue list. Saved as soon as it is chosen.
+ */
+function ImageCard({ item }: { item: CatalogueItem }) {
+  const toast = useToast();
+  const picture = usePicture(item.image_url);
+  const [problem, setProblem] = useState<string | null>(null);
+  const [dragging, setDragging] = useState(false);
+  const save = useCatalogueMutation((file: File | null) => setItemImage(item.id, file));
+  const busy = save.isPending;
+
+  async function take(file: File | undefined | null) {
+    setDragging(false);
+
+    if (!file) {
+      return;
+    }
+
+    const issue = pictureProblem(file);
+    setProblem(issue);
+
+    if (issue) {
+      return;
+    }
+
+    try {
+      await save.mutateAsync(file);
+      toast(item.image_url ? "Image replaced" : "Image saved");
+    } catch (error) {
+      setProblem(error instanceof ApiError ? (Object.values(error.fields)[0]?.[0] ?? error.message) : "The image could not be saved. Please try again.");
+    }
+  }
+
+  return (
+    <section aria-labelledby="image-title" className="flex flex-col gap-3 rounded-[20px] border bg-card p-5">
+      <div className="flex items-center gap-2">
+        <h2 id="image-title" className="font-heading text-base font-bold">
+          Menu image
+        </h2>
+        <span className="rounded-full bg-[#f3eef7] px-2 py-0.5 text-[11px] font-bold text-primary">Optional</span>
+      </div>
+      <div
+        onDragOver={(event) => {
+          event.preventDefault();
+          setDragging(true);
+        }}
+        onDragLeave={() => setDragging(false)}
+        onDrop={(event) => {
+          event.preventDefault();
+          void take(event.dataTransfer.files[0]);
+        }}
+        className={cn(
+          "flex h-[180px] items-center justify-center overflow-hidden rounded-[14px] transition-colors",
+          picture ? "border border-[#ece6f0]" : dragging ? "border-2 border-dashed border-primary bg-[#f3eef7]" : "border-2 border-dashed border-[#d9cde2] bg-[#fbf9fc]",
+          busy && "opacity-60",
+        )}
+      >
+        {picture ? (
+          <LocalImage src={picture} alt={item.name} className="size-full object-cover" />
+        ) : (
+          <div className="flex flex-col items-center gap-2 p-4 text-center text-[13px] text-muted-foreground">
+            <span className="flex size-[46px] items-center justify-center rounded-[14px] bg-[#f3eef7] text-primary">
+              <ImagePlus className="size-[22px]" aria-hidden />
+            </span>
+            <span>
+              <strong className="text-foreground">Drop a photo here</strong> or choose one below
+            </span>
+            <span className="text-xs">JPG, PNG or WebP, up to 5MB. Square works best.</span>
+          </div>
+        )}
+      </div>
+      <input
+        id="item-image"
+        type="file"
+        accept={PICTURE_TYPES}
+        className="peer sr-only"
+        disabled={busy}
+        onChange={(event) => {
+          const file = event.target.files?.[0];
+          event.target.value = "";
+          void take(file);
+        }}
+      />
+      {problem ? (
+        <p role="alert" className="rounded-[10px] bg-[#fdecec] px-3 py-2 text-xs font-semibold text-[#8e1b23]">
+          {problem}
+        </p>
+      ) : null}
+      <div className="flex gap-2">
+        <label htmlFor="item-image" className={cn("inline-flex h-[38px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-[10px] bg-primary text-[13px] font-bold text-primary-foreground hover:bg-[#4a2270] peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2", busy && "pointer-events-none opacity-60")}>
+          <ImagePlus className="size-4" aria-hidden />
+          {busy ? "Saving..." : item.image_url ? "Replace image" : "Upload image"}
+        </label>
+        {item.image_url ? (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={async () => {
+              setProblem(null);
+              await save.mutateAsync(null);
+              toast("Image removed");
+            }}
+            className="h-[38px] rounded-[10px] border border-[#f0c9cc] bg-card px-3.5 text-[13px] font-semibold text-[#a1202a] hover:bg-[#fdecec] disabled:opacity-60"
+          >
+            Remove
+          </button>
+        ) : null}
+      </div>
+      <p className="text-xs text-muted-foreground">Shows on New visit cards and in the catalogue list. Without one, the category icon is used.</p>
+    </section>
   );
 }
 

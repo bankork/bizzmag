@@ -739,6 +739,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/customers/{customer}/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The photo, for people who may see customers */
+        get: operations["v1.customers.photo.show"];
+        put?: never;
+        /** Adds or replaces the customer's photo, taken with their agreement */
+        post: operations["v1.customers.photo.store"];
+        delete: operations["v1.customers.photo.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/customers/{customer}/anonymise": {
         parameters: {
             query?: never;
@@ -1302,6 +1320,24 @@ export interface paths {
         options?: never;
         head?: never;
         patch: operations["v1.catalogue.items.update"];
+        trace?: never;
+    };
+    "/catalogue/items/{item}/image": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The menu image, for everyone signed in, like the catalogue itself */
+        get: operations["v1.catalogue.items.image.show"];
+        put?: never;
+        /** Adds or replaces the menu image of a service or product */
+        post: operations["v1.catalogue.items.image.store"];
+        delete: operations["v1.catalogue.items.image.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/catalogue/items/{item}/deactivate": {
@@ -2560,6 +2596,7 @@ export interface components {
             customer_id?: number | null;
             guest_name?: string | null;
             guest_phone?: string | null;
+            staff_note?: string | null;
             items: {
                 catalogue_item_id: number;
                 quantity?: number;
@@ -3163,6 +3200,7 @@ export interface operations {
                             status: "open" | "finalised" | "cancelled";
                             customer_name: string;
                             is_guest: boolean;
+                            staff_note: string | null;
                             opened_at: string;
                             opened_business_day: string;
                             opened_by: string;
@@ -4814,6 +4852,93 @@ export interface operations {
             };
         };
     };
+    "v1.customers.photo.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                customer: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    "Transfer-Encoding": "chunked";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+        };
+    };
+    "v1.customers.photo.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                customer: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /**
+                     * Format: binary
+                     * @description Maximum file size: 5120 kilobytes.
+                     */
+                    photo: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        data: {
+                            [key: string]: unknown;
+                        };
+                        meta: string;
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "v1.customers.photo.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                customer: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        data: {
+                            [key: string]: unknown;
+                        };
+                        meta: string;
+                    };
+                };
+            };
+        };
+    };
     "v1.customers.anonymise": {
         parameters: {
             query?: never;
@@ -5481,6 +5606,7 @@ export interface operations {
                             status: "open" | "finalised" | "cancelled";
                             customer_name: string;
                             is_guest: boolean;
+                            staff_note: string | null;
                             opened_at: string;
                             opened_business_day: string;
                             opened_by: string;
@@ -5626,6 +5752,7 @@ export interface operations {
                             status: "open" | "finalised" | "cancelled";
                             customer_name: string;
                             is_guest: boolean;
+                            staff_note: string | null;
                             opened_at: string;
                             opened_business_day: string;
                             opened_by: string;
@@ -5772,6 +5899,7 @@ export interface operations {
                             status: "open" | "finalised" | "cancelled";
                             customer_name: string;
                             is_guest: boolean;
+                            staff_note: string | null;
                             opened_at: string;
                             opened_business_day: string;
                             opened_by: string;
@@ -5918,6 +6046,7 @@ export interface operations {
                             status: "open" | "finalised" | "cancelled";
                             customer_name: string;
                             is_guest: boolean;
+                            staff_note: string | null;
                             opened_at: string;
                             opened_business_day: string;
                             opened_by: string;
@@ -6064,6 +6193,7 @@ export interface operations {
                             status: "open" | "finalised" | "cancelled";
                             customer_name: string;
                             is_guest: boolean;
+                            staff_note: string | null;
                             opened_at: string;
                             opened_business_day: string;
                             opened_by: string;
@@ -6210,6 +6340,7 @@ export interface operations {
                             status: "open" | "finalised" | "cancelled";
                             customer_name: string;
                             is_guest: boolean;
+                            staff_note: string | null;
                             opened_at: string;
                             opened_business_day: string;
                             opened_by: string;
@@ -6356,6 +6487,7 @@ export interface operations {
                             status: "open" | "finalised" | "cancelled";
                             customer_name: string;
                             is_guest: boolean;
+                            staff_note: string | null;
                             opened_at: string;
                             opened_business_day: string;
                             opened_by: string;
@@ -7042,6 +7174,89 @@ export interface operations {
             422: components["responses"]["ValidationException"];
         };
     };
+    "v1.catalogue.items.image.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    "Transfer-Encoding": "chunked";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+        };
+    };
+    "v1.catalogue.items.image.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /**
+                     * Format: binary
+                     * @description Maximum file size: 5120 kilobytes.
+                     */
+                    image: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        data: unknown[];
+                        meta: string;
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "v1.catalogue.items.image.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        data: unknown[];
+                        meta: string;
+                    };
+                };
+            };
+        };
+    };
     "v1.catalogue.items.deactivate": {
         parameters: {
             query?: never;
@@ -7438,6 +7653,7 @@ export interface operations {
                             status: "open" | "finalised" | "cancelled";
                             customer_name: string;
                             is_guest: boolean;
+                            staff_note: string | null;
                             opened_at: string;
                             opened_business_day: string;
                             opened_by: string;
@@ -7589,6 +7805,7 @@ export interface operations {
                             status: "open" | "finalised" | "cancelled";
                             customer_name: string;
                             is_guest: boolean;
+                            staff_note: string | null;
                             opened_at: string;
                             opened_business_day: string;
                             opened_by: string;
@@ -7731,6 +7948,7 @@ export interface operations {
                             status: "open" | "finalised" | "cancelled";
                             customer_name: string;
                             is_guest: boolean;
+                            staff_note: string | null;
                             opened_at: string;
                             opened_business_day: string;
                             opened_by: string;
@@ -7876,6 +8094,7 @@ export interface operations {
                             status: "open" | "finalised" | "cancelled";
                             customer_name: string;
                             is_guest: boolean;
+                            staff_note: string | null;
                             opened_at: string;
                             opened_business_day: string;
                             opened_by: string;
@@ -8022,6 +8241,7 @@ export interface operations {
                             status: "open" | "finalised" | "cancelled";
                             customer_name: string;
                             is_guest: boolean;
+                            staff_note: string | null;
                             opened_at: string;
                             opened_business_day: string;
                             opened_by: string;
@@ -8168,6 +8388,7 @@ export interface operations {
                             status: "open" | "finalised" | "cancelled";
                             customer_name: string;
                             is_guest: boolean;
+                            staff_note: string | null;
                             opened_at: string;
                             opened_business_day: string;
                             opened_by: string;
@@ -8314,6 +8535,7 @@ export interface operations {
                             status: "open" | "finalised" | "cancelled";
                             customer_name: string;
                             is_guest: boolean;
+                            staff_note: string | null;
                             opened_at: string;
                             opened_business_day: string;
                             opened_by: string;
@@ -8460,6 +8682,7 @@ export interface operations {
                             status: "open" | "finalised" | "cancelled";
                             customer_name: string;
                             is_guest: boolean;
+                            staff_note: string | null;
                             opened_at: string;
                             opened_business_day: string;
                             opened_by: string;
@@ -8658,6 +8881,7 @@ export interface operations {
                             status: "open" | "finalised" | "cancelled";
                             customer_name: string;
                             is_guest: boolean;
+                            staff_note: string | null;
                             opened_at: string;
                             opened_business_day: string;
                             opened_by: string;
@@ -8804,6 +9028,7 @@ export interface operations {
                             status: "open" | "finalised" | "cancelled";
                             customer_name: string;
                             is_guest: boolean;
+                            staff_note: string | null;
                             opened_at: string;
                             opened_business_day: string;
                             opened_by: string;
@@ -8950,6 +9175,7 @@ export interface operations {
                             status: "open" | "finalised" | "cancelled";
                             customer_name: string;
                             is_guest: boolean;
+                            staff_note: string | null;
                             opened_at: string;
                             opened_business_day: string;
                             opened_by: string;

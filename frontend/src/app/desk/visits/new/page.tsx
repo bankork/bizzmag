@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "New visit" };
 
 export default function NewVisitPage() {
   return (
-    <AreaShell area="desk" title="New visit" permissions={["order.create"]}>
+    <AreaShell area="desk" title="New visit" permissions={["order.create"]} hideTitle>
       <Suspense>
         <NewVisitForm />
       </Suspense>
