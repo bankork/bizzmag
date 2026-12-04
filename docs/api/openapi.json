@@ -1085,6 +1085,12 @@
                                                 "is_guest": {
                                                     "type": "boolean"
                                                 },
+                                                "staff_note": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "opened_at": {
                                                     "type": "string"
                                                 },
@@ -1624,6 +1630,7 @@
                                                 "status",
                                                 "customer_name",
                                                 "is_guest",
+                                                "staff_note",
                                                 "opened_at",
                                                 "opened_business_day",
                                                 "opened_by",
@@ -5888,6 +5895,164 @@
                 }
             }
         },
+        "/customers/{customer}/photo": {
+            "get": {
+                "operationId": "v1.customers.photo.show",
+                "summary": "The photo, for people who may see customers",
+                "tags": [
+                    "Customer"
+                ],
+                "parameters": [
+                    {
+                        "name": "customer",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/octet-stream": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "Transfer-Encoding": {
+                                "required": true,
+                                "schema": {
+                                    "type": "string",
+                                    "enum": [
+                                        "chunked"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "operationId": "v1.customers.photo.store",
+                "summary": "Adds or replaces the customer's photo, taken with their agreement",
+                "tags": [
+                    "Customer"
+                ],
+                "parameters": [
+                    {
+                        "name": "customer",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "photo": {
+                                        "type": "string",
+                                        "format": "binary",
+                                        "contentMediaType": "application/octet-stream",
+                                        "description": "Maximum file size: 5120 kilobytes."
+                                    }
+                                },
+                                "required": [
+                                    "photo"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean"
+                                        },
+                                        "data": {
+                                            "type": "object",
+                                            "additionalProperties": {}
+                                        },
+                                        "meta": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "success",
+                                        "data",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "v1.customers.photo.destroy",
+                "tags": [
+                    "Customer"
+                ],
+                "parameters": [
+                    {
+                        "name": "customer",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean"
+                                        },
+                                        "data": {
+                                            "type": "object",
+                                            "additionalProperties": {}
+                                        },
+                                        "meta": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "success",
+                                        "data",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/customers/{customer}/anonymise": {
             "post": {
                 "operationId": "v1.customers.anonymise",
@@ -7803,6 +7968,12 @@
                                                 "is_guest": {
                                                     "type": "boolean"
                                                 },
+                                                "staff_note": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "opened_at": {
                                                     "type": "string"
                                                 },
@@ -8342,6 +8513,7 @@
                                                 "status",
                                                 "customer_name",
                                                 "is_guest",
+                                                "staff_note",
                                                 "opened_at",
                                                 "opened_business_day",
                                                 "opened_by",
@@ -8435,6 +8607,12 @@
                                                 "is_guest": {
                                                     "type": "boolean"
                                                 },
+                                                "staff_note": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "opened_at": {
                                                     "type": "string"
                                                 },
@@ -8974,6 +9152,7 @@
                                                 "status",
                                                 "customer_name",
                                                 "is_guest",
+                                                "staff_note",
                                                 "opened_at",
                                                 "opened_business_day",
                                                 "opened_by",
@@ -9070,6 +9249,12 @@
                                                 "is_guest": {
                                                     "type": "boolean"
                                                 },
+                                                "staff_note": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "opened_at": {
                                                     "type": "string"
                                                 },
@@ -9609,6 +9794,7 @@
                                                 "status",
                                                 "customer_name",
                                                 "is_guest",
+                                                "staff_note",
                                                 "opened_at",
                                                 "opened_business_day",
                                                 "opened_by",
@@ -9705,6 +9891,12 @@
                                                 "is_guest": {
                                                     "type": "boolean"
                                                 },
+                                                "staff_note": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "opened_at": {
                                                     "type": "string"
                                                 },
@@ -10244,6 +10436,7 @@
                                                 "status",
                                                 "customer_name",
                                                 "is_guest",
+                                                "staff_note",
                                                 "opened_at",
                                                 "opened_business_day",
                                                 "opened_by",
@@ -10340,6 +10533,12 @@
                                                 "is_guest": {
                                                     "type": "boolean"
                                                 },
+                                                "staff_note": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "opened_at": {
                                                     "type": "string"
                                                 },
@@ -10879,6 +11078,7 @@
                                                 "status",
                                                 "customer_name",
                                                 "is_guest",
+                                                "staff_note",
                                                 "opened_at",
                                                 "opened_business_day",
                                                 "opened_by",
@@ -10975,6 +11175,12 @@
                                                 "is_guest": {
                                                     "type": "boolean"
                                                 },
+                                                "staff_note": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "opened_at": {
                                                     "type": "string"
                                                 },
@@ -11514,6 +11720,7 @@
                                                 "status",
                                                 "customer_name",
                                                 "is_guest",
+                                                "staff_note",
                                                 "opened_at",
                                                 "opened_business_day",
                                                 "opened_by",
@@ -11610,6 +11817,12 @@
                                                 "is_guest": {
                                                     "type": "boolean"
                                                 },
+                                                "staff_note": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "opened_at": {
                                                     "type": "string"
                                                 },
@@ -12149,6 +12362,7 @@
                                                 "status",
                                                 "customer_name",
                                                 "is_guest",
+                                                "staff_note",
                                                 "opened_at",
                                                 "opened_business_day",
                                                 "opened_by",
@@ -13770,6 +13984,164 @@
                 }
             }
         },
+        "/catalogue/items/{item}/image": {
+            "get": {
+                "operationId": "v1.catalogue.items.image.show",
+                "summary": "The menu image, for everyone signed in, like the catalogue itself",
+                "tags": [
+                    "Item"
+                ],
+                "parameters": [
+                    {
+                        "name": "item",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/octet-stream": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "Transfer-Encoding": {
+                                "required": true,
+                                "schema": {
+                                    "type": "string",
+                                    "enum": [
+                                        "chunked"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "operationId": "v1.catalogue.items.image.store",
+                "summary": "Adds or replaces the menu image of a service or product",
+                "tags": [
+                    "Item"
+                ],
+                "parameters": [
+                    {
+                        "name": "item",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "image": {
+                                        "type": "string",
+                                        "format": "binary",
+                                        "contentMediaType": "application/octet-stream",
+                                        "description": "Maximum file size: 5120 kilobytes."
+                                    }
+                                },
+                                "required": [
+                                    "image"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean"
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {}
+                                        },
+                                        "meta": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "success",
+                                        "data",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "v1.catalogue.items.image.destroy",
+                "tags": [
+                    "Item"
+                ],
+                "parameters": [
+                    {
+                        "name": "item",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean"
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {}
+                                        },
+                                        "meta": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "success",
+                                        "data",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/catalogue/items/{item}/deactivate": {
             "post": {
                 "operationId": "v1.catalogue.items.deactivate",
@@ -14889,6 +15261,12 @@
                                                     "is_guest": {
                                                         "type": "boolean"
                                                     },
+                                                    "staff_note": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
                                                     "opened_at": {
                                                         "type": "string"
                                                     },
@@ -15428,6 +15806,7 @@
                                                     "status",
                                                     "customer_name",
                                                     "is_guest",
+                                                    "staff_note",
                                                     "opened_at",
                                                     "opened_business_day",
                                                     "opened_by",
@@ -15541,6 +15920,12 @@
                                                 "is_guest": {
                                                     "type": "boolean"
                                                 },
+                                                "staff_note": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "opened_at": {
                                                     "type": "string"
                                                 },
@@ -16080,6 +16465,7 @@
                                                 "status",
                                                 "customer_name",
                                                 "is_guest",
+                                                "staff_note",
                                                 "opened_at",
                                                 "opened_business_day",
                                                 "opened_by",
@@ -16166,6 +16552,12 @@
                                                 "is_guest": {
                                                     "type": "boolean"
                                                 },
+                                                "staff_note": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "opened_at": {
                                                     "type": "string"
                                                 },
@@ -16705,6 +17097,7 @@
                                                 "status",
                                                 "customer_name",
                                                 "is_guest",
+                                                "staff_note",
                                                 "opened_at",
                                                 "opened_business_day",
                                                 "opened_by",
@@ -16798,6 +17191,12 @@
                                                 "is_guest": {
                                                     "type": "boolean"
                                                 },
+                                                "staff_note": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "opened_at": {
                                                     "type": "string"
                                                 },
@@ -17337,6 +17736,7 @@
                                                 "status",
                                                 "customer_name",
                                                 "is_guest",
+                                                "staff_note",
                                                 "opened_at",
                                                 "opened_business_day",
                                                 "opened_by",
@@ -17433,6 +17833,12 @@
                                                 "is_guest": {
                                                     "type": "boolean"
                                                 },
+                                                "staff_note": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "opened_at": {
                                                     "type": "string"
                                                 },
@@ -17972,6 +18378,7 @@
                                                 "status",
                                                 "customer_name",
                                                 "is_guest",
+                                                "staff_note",
                                                 "opened_at",
                                                 "opened_business_day",
                                                 "opened_by",
@@ -18068,6 +18475,12 @@
                                                 "is_guest": {
                                                     "type": "boolean"
                                                 },
+                                                "staff_note": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "opened_at": {
                                                     "type": "string"
                                                 },
@@ -18607,6 +19020,7 @@
                                                 "status",
                                                 "customer_name",
                                                 "is_guest",
+                                                "staff_note",
                                                 "opened_at",
                                                 "opened_business_day",
                                                 "opened_by",
@@ -18703,6 +19117,12 @@
                                                 "is_guest": {
                                                     "type": "boolean"
                                                 },
+                                                "staff_note": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "opened_at": {
                                                     "type": "string"
                                                 },
@@ -19242,6 +19662,7 @@
                                                 "status",
                                                 "customer_name",
                                                 "is_guest",
+                                                "staff_note",
                                                 "opened_at",
                                                 "opened_business_day",
                                                 "opened_by",
@@ -19338,6 +19759,12 @@
                                                 "is_guest": {
                                                     "type": "boolean"
                                                 },
+                                                "staff_note": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "opened_at": {
                                                     "type": "string"
                                                 },
@@ -19877,6 +20304,7 @@
                                                 "status",
                                                 "customer_name",
                                                 "is_guest",
+                                                "staff_note",
                                                 "opened_at",
                                                 "opened_business_day",
                                                 "opened_by",
@@ -20058,6 +20486,12 @@
                                                 "is_guest": {
                                                     "type": "boolean"
                                                 },
+                                                "staff_note": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "opened_at": {
                                                     "type": "string"
                                                 },
@@ -20597,6 +21031,7 @@
                                                 "status",
                                                 "customer_name",
                                                 "is_guest",
+                                                "staff_note",
                                                 "opened_at",
                                                 "opened_business_day",
                                                 "opened_by",
@@ -20693,6 +21128,12 @@
                                                 "is_guest": {
                                                     "type": "boolean"
                                                 },
+                                                "staff_note": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "opened_at": {
                                                     "type": "string"
                                                 },
@@ -21232,6 +21673,7 @@
                                                 "status",
                                                 "customer_name",
                                                 "is_guest",
+                                                "staff_note",
                                                 "opened_at",
                                                 "opened_business_day",
                                                 "opened_by",
@@ -21327,6 +21769,12 @@
                                                 "is_guest": {
                                                     "type": "boolean"
                                                 },
+                                                "staff_note": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "opened_at": {
                                                     "type": "string"
                                                 },
@@ -21866,6 +22314,7 @@
                                                 "status",
                                                 "customer_name",
                                                 "is_guest",
+                                                "staff_note",
                                                 "opened_at",
                                                 "opened_business_day",
                                                 "opened_by",
@@ -28707,6 +29156,13 @@
                             "null"
                         ],
                         "maxLength": 30
+                    },
+                    "staff_note": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 300
                     },
                     "items": {
                         "type": "array",
