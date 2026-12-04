@@ -914,7 +914,7 @@ export type BonusLine = {
   breakdown?: BonusResult & { figures: { allocated_kobo: number; collected_kobo: number; services: number }; in_scope: boolean };
   adjustments?: BonusAdjustment[];
   /** How many bills it used and what they came to; the rows come a page at a time. */
-  inputs_summary?: { count: number; allocated_kobo: number; collected_kobo: number };
+  inputs_summary?: { count: number; allocated_kobo: number; collected_kobo: number; by_service?: { service: string; bills: number; allocated_kobo: number }[] };
 };
 
 export type BonusRunBrief = {

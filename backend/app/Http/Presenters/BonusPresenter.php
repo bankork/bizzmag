@@ -203,17 +203,31 @@ final class BonusPresenter
     }
 
     /**
-     * How many bills a bonus used and what they came to, without the rows
-     * (the rows come a page at a time from inputsPage).
+     * How many bills a bonus used and what they came to, with the services
+     * behind them grouped (biggest first), so the person approving can see
+     * what the bonus rests on without paging through every bill. The bills
+     * themselves come a page at a time from inputsPage.
      *
-     * @return array{count: int, allocated_kobo: int, collected_kobo: int}
+     * @return array{count: int, allocated_kobo: int, collected_kobo: int, by_service: list<array{service: string, bills: int, allocated_kobo: int}>}
      */
     private function inputsSummary(BonusCalculation $line): array
     {
         $row = DB::table('bonus_calculation_inputs')->where('bonus_calculation_id', $line->id)
             ->selectRaw('COUNT(*) AS rows_count, COALESCE(SUM(allocated_kobo), 0) AS allocated, COALESCE(SUM(collected_kobo), 0) AS collected')->first();
 
-        return ['count' => (int) ($row->rows_count ?? 0), 'allocated_kobo' => (int) ($row->allocated ?? 0), 'collected_kobo' => (int) ($row->collected ?? 0)];
+        $services = DB::table('bonus_calculation_inputs as input')
+            ->join('contribution_ledger as ledger', 'ledger.id', '=', 'input.ledger_id')
+            ->join('invoice_lines as invoice_line', 'invoice_line.id', '=', 'ledger.invoice_line_id')
+            ->where('input.bonus_calculation_id', $line->id)
+            ->groupBy('invoice_line.description')
+            ->selectRaw('invoice_line.description AS service, COUNT(*) AS bills, COALESCE(SUM(input.allocated_kobo), 0) AS allocated')
+            ->orderByDesc('allocated')->orderBy('service')
+            ->limit(12)
+            ->get()
+            ->map(fn (object $service) => ['service' => (string) $service->service, 'bills' => (int) $service->bills, 'allocated_kobo' => (int) $service->allocated])
+            ->values()->all();
+
+        return ['count' => (int) ($row->rows_count ?? 0), 'allocated_kobo' => (int) ($row->allocated ?? 0), 'collected_kobo' => (int) ($row->collected ?? 0), 'by_service' => $services];
     }
 
     /**

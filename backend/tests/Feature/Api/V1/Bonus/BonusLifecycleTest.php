@@ -57,6 +57,8 @@ class BonusLifecycleTest extends ApiTestCase
         $this->as($this->salon['owner'])->getJson("api/v1/bonus-calculations/{$line['id']}")->assertOk()
             ->assertJsonPath('data.inputs_summary.count', 1)
             ->assertJsonPath('data.inputs_summary.allocated_kobo', 40_000_000)
+            ->assertJsonPath('data.inputs_summary.by_service.0.bills', 1)
+            ->assertJsonPath('data.inputs_summary.by_service.0.allocated_kobo', 40_000_000)
             ->assertJsonMissingPath('data.inputs');
         $this->as($this->salon['owner'])->getJson("api/v1/bonus-calculations/{$line['id']}/inputs?per_page=10")->assertOk()
             ->assertJsonCount(1, 'data')
