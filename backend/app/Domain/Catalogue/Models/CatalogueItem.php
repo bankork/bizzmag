@@ -26,6 +26,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property ItemType $type
  * @property string $name
  * @property ?string $description
+ * @property ?string $image_path
  * @property bool $has_variants
  * @property ?int $price_kobo
  * @property bool $taxable
@@ -59,6 +60,9 @@ class CatalogueItem extends Model
      * The highest price accepted anywhere: ₦100,000,000 (FR-SVC-008).
      */
     public const MAX_PRICE_KOBO = 10_000_000_000;
+
+    /** Where menu images are kept: private, served only through the API. */
+    public const IMAGE_DISK = 'local';
 
     public const INHERITED = ['type', 'category_id', 'taxable', 'quantity_allowed', 'allocation_method', 'primary_share_bp'];
 

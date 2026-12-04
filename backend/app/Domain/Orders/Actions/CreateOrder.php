@@ -40,7 +40,7 @@ final class CreateOrder
     ) {}
 
     /**
-     * @param  array{customer_id?: ?int, guest_name?: ?string, guest_phone?: ?string}  $who
+     * @param  array{customer_id?: ?int, guest_name?: ?string, guest_phone?: ?string, staff_note?: ?string}  $who
      * @param  list<array{catalogue_item_id: int, quantity?: int, employee_ids?: list<int>}>  $items
      */
     public function __invoke(User $actor, array $who, array $items): ServiceOrder
@@ -55,6 +55,7 @@ final class CreateOrder
                 'customer_id' => $customer?->id,
                 'guest_name' => $customer === null ? $this->guestName($who['guest_name'] ?? null) : null,
                 'guest_phone_e164' => $customer === null ? PhoneNumber::normalise($who['guest_phone'] ?? null) : null,
+                'staff_note' => $who['staff_note'] ?? null,
                 'opened_at' => $now,
                 'opened_business_day' => (string) BusinessDay::fromInstant($now, $business->timezone),
                 'created_by' => $actor->id,

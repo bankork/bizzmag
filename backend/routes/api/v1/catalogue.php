@@ -14,6 +14,7 @@ Route::middleware('signed-in')->group(function (): void {
     Route::get('catalogue/categories', [CategoryController::class, 'index'])->name('catalogue.categories.index');
     Route::get('catalogue/items', [ItemController::class, 'index'])->name('catalogue.items.index');
     Route::get('catalogue/items/{item}', [ItemController::class, 'show'])->whereNumber('item')->name('catalogue.items.show');
+    Route::get('catalogue/items/{item}/image', [ItemController::class, 'image'])->whereNumber('item')->name('catalogue.items.image.show');
 });
 
 Route::middleware(['signed-in', 'permission:catalogue.manage'])->group(function (): void {
@@ -27,5 +28,7 @@ Route::middleware(['signed-in', 'permission:catalogue.manage'])->group(function 
     Route::patch('catalogue/items/{item}', [ItemController::class, 'update'])->whereNumber('item')->name('catalogue.items.update');
     Route::post('catalogue/items/{item}/deactivate', [ItemController::class, 'deactivate'])->whereNumber('item')->name('catalogue.items.deactivate');
     Route::post('catalogue/items/{item}/activate', [ItemController::class, 'activate'])->whereNumber('item')->name('catalogue.items.activate');
+    Route::post('catalogue/items/{item}/image', [ItemController::class, 'storeImage'])->whereNumber('item')->name('catalogue.items.image.store');
+    Route::delete('catalogue/items/{item}/image', [ItemController::class, 'destroyImage'])->whereNumber('item')->name('catalogue.items.image.destroy');
     Route::get('catalogue/items/{item}/history', [ItemController::class, 'history'])->whereNumber('item')->name('catalogue.items.history');
 });

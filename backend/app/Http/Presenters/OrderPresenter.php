@@ -126,6 +126,7 @@ final class OrderPresenter
             'status' => $order->status->value,
             'customer_name' => $order->displayName(),
             'is_guest' => $order->customer_id === null,
+            'staff_note' => $order->staff_note,
             'opened_at' => $order->opened_at->toIso8601String(),
             'opened_business_day' => $order->opened_business_day,
             'opened_by' => $order->creator->name,

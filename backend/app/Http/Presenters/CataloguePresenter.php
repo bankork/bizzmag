@@ -4,6 +4,7 @@ namespace App\Http\Presenters;
 
 use App\Domain\Catalogue\Models\CatalogueCategory;
 use App\Domain\Catalogue\Models\CatalogueItem;
+use App\Domain\Shared\Files\Pictures;
 use App\Models\User;
 
 /**
@@ -48,6 +49,7 @@ final class CataloguePresenter
             'type' => $item->type->value,
             'name' => $item->name,
             'description' => $item->description,
+            'image_url' => $item->image_path === null ? null : "catalogue/items/{$item->id}/image?v=".Pictures::key($item->image_path),
             'has_variants' => $item->has_variants,
             'taxable' => $item->taxable,
             'quantity_allowed' => $item->quantity_allowed,
@@ -60,7 +62,7 @@ final class CataloguePresenter
         ];
 
         if ($withPrices) {
-            $view = array_slice($view, 0, 7, true) + ['price_kobo' => $item->price_kobo] + array_slice($view, 7, null, true);
+            $view = array_slice($view, 0, 8, true) + ['price_kobo' => $item->price_kobo] + array_slice($view, 8, null, true);
         }
 
         if ($item->relationLoaded('variants')) {

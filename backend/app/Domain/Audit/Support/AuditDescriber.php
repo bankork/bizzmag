@@ -93,12 +93,14 @@ final class AuditDescriber
         'tax.updated' => 'Tax setting changed',
         'catalogue.item_created' => 'Price list item added',
         'catalogue.item_updated' => 'Price list item changed',
+        'catalogue.image_changed' => 'Menu image changed',
         'catalogue.category_created' => 'Category added',
         'catalogue.category_updated' => 'Category changed',
         'catalogue.categories_reordered' => 'Categories reordered',
         'customer.created' => 'Customer added',
         'customer.updated' => 'Customer changed',
         'customer.anonymised' => 'Customer anonymised',
+        'customer.photo_changed' => 'Customer photo changed',
     ];
 
     private const METHODS = ['cash' => 'cash', 'pos' => 'POS', 'transfer' => 'bank transfer'];
@@ -174,6 +176,8 @@ final class AuditDescriber
             'bonus.paid' => isset($after['person']) ? $after['person'].', '.$after['period'].', '.self::naira((int) $after['amount_kobo']).' by '.(self::METHODS[$after['method'] ?? ''] ?? 'unknown method') : null,
             'bonus.adjustment_created' => isset($after['person']) ? $after['person'].', '.$after['rule'].', '.$after['period'].': '.self::naira((int) $after['amount_kobo']) : null,
             'import.committed' => isset($after['created']) ? $after['created'].' created from '.($after['file'] ?? 'a file') : null,
+            'customer.photo_changed' => isset($after['photo']) ? 'Photo '.$after['photo'] : null,
+            'catalogue.image_changed' => isset($after['name']) ? $after['name'].', image '.($after['image'] ?? 'changed') : null,
             'access.denied' => trim(($after['method'] ?? '').' '.($after['path'] ?? '')).(isset($after['permission']) ? ' (needs '.$after['permission'].')' : ''),
             default => null,
         };

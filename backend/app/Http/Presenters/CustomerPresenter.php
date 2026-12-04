@@ -3,6 +3,7 @@
 namespace App\Http\Presenters;
 
 use App\Domain\Customers\Models\Customer;
+use App\Domain\Shared\Files\Pictures;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 
@@ -37,12 +38,22 @@ final class CustomerPresenter
         }
 
         return $view + [
+            'photo_url' => self::photoUrl($customer),
             'notes' => $customer->notes,
             'is_removed' => $customer->isRemoved(),
             'removed_at' => $customer->anonymised_at?->toIso8601String(),
             'version' => $customer->version,
             'created_at' => $customer->created_at?->toIso8601String(),
         ];
+    }
+
+    /**
+     * Where the photo is served (an API path), or null without one. The key
+     * changes with the photo, so a new one is never hidden by a cache.
+     */
+    public static function photoUrl(Customer $customer): ?string
+    {
+        return $customer->photo_path === null ? null : "customers/{$customer->id}/photo?v=".Pictures::key($customer->photo_path);
     }
 
     /**

@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Api\V1\Catalogue;
 use App\Domain\Audit\AuditEvent;
 use App\Domain\Catalogue\Actions\SaveItem;
 use App\Domain\Catalogue\Actions\SetItemActive;
+use App\Domain\Catalogue\Actions\SetItemImage;
 use App\Domain\Catalogue\Models\CatalogueItem;
 use App\Domain\Shared\Exceptions\RecordNotFound;
+use App\Domain\Shared\Files\Pictures;
 use App\Domain\Shared\Tenancy\CurrentBusiness;
 use App\Http\Controllers\Controller;
 use App\Http\Presenters\CataloguePresenter;
@@ -17,6 +19,8 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Services, products and variants (FR-SVC-002 to 009).
@@ -139,6 +143,40 @@ class ItemController extends Controller
             ])->values()->all(),
             ['pagination' => ['page' => $events->currentPage(), 'per_page' => $events->perPage(), 'total' => $events->total(), 'last_page' => $events->lastPage()]],
         );
+    }
+
+    /**
+     * Adds or replaces the menu image of a service or product.
+     */
+    public function storeImage(Request $request, int $item, SetItemImage $set): JsonResponse
+    {
+        $request->validate(['image' => Pictures::RULES]);
+        /** @var UploadedFile $file */
+        $file = $request->file('image');
+        $user = $this->user($request);
+
+        return $this->respond($set($user, $this->find($item), $file), $user);
+    }
+
+    public function destroyImage(Request $request, int $item, SetItemImage $set): JsonResponse
+    {
+        $user = $this->user($request);
+
+        return $this->respond($set($user, $this->find($item), null), $user);
+    }
+
+    /**
+     * The menu image, for everyone signed in, like the catalogue itself.
+     */
+    public function image(int $item, Pictures $pictures): StreamedResponse
+    {
+        $path = CatalogueItem::query()->whereKey($item)->value('image_path');
+
+        if (! is_string($path) || ! $pictures->exists(CatalogueItem::IMAGE_DISK, $path)) {
+            throw new RecordNotFound;
+        }
+
+        return $pictures->response(CatalogueItem::IMAGE_DISK, $path);
     }
 
     private function find(int $id): CatalogueItem

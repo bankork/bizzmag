@@ -17,7 +17,7 @@ class StoreOrderRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        foreach (['guest_name', 'guest_phone'] as $field) {
+        foreach (['guest_name', 'guest_phone', 'staff_note'] as $field) {
             if ($this->has($field)) {
                 $raw = $this->input($field);
                 $this->merge([$field => is_string($raw) && trim($raw) !== '' ? trim($raw) : null]);
@@ -38,6 +38,7 @@ class StoreOrderRequest extends FormRequest
                     $fail('Enter a valid phone number, for example 0803 123 4567.');
                 }
             }],
+            'staff_note' => ['nullable', 'string', 'max:300'],
             'items' => ['required', 'array', 'min:1', 'max:'.self::MAX_ITEMS],
             'items.*.catalogue_item_id' => ['required', 'integer'],
             'items.*.quantity' => ['sometimes', 'integer', 'min:1', 'max:'.ItemSnapshot::MAX_QUANTITY],

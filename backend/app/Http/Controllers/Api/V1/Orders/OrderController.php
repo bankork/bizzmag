@@ -96,8 +96,8 @@ class OrderController extends Controller
 
     public function store(StoreOrderRequest $request, CreateOrder $create): JsonResponse
     {
-        /** @var array{customer_id?: ?int, guest_name?: ?string, guest_phone?: ?string} $who */
-        $who = $request->safe()->only(['customer_id', 'guest_name', 'guest_phone']);
+        /** @var array{customer_id?: ?int, guest_name?: ?string, guest_phone?: ?string, staff_note?: ?string} $who */
+        $who = $request->safe()->only(['customer_id', 'guest_name', 'guest_phone', 'staff_note']);
         /** @var list<array{catalogue_item_id: int, quantity?: int, employee_ids?: list<int>}> $items */
         $items = array_values((array) $request->validated('items'));
 

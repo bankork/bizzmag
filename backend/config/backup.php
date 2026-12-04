@@ -36,6 +36,8 @@ return [
                 'include' => [
                     storage_path('app/private/logos'),
                     storage_path('app/private/payment-proofs'),
+                    storage_path('app/private/customer-photos'),
+                    storage_path('app/private/catalogue-images'),
                 ],
                 'exclude' => [],
                 'follow_links' => false,

@@ -89,6 +89,19 @@ class OrderTest extends ApiTestCase
         $this->assertTrue(AuditEvent::query()->where('action', 'order.customer_associated')->exists());
     }
 
+    public function test_a_note_for_staff_is_kept_with_the_visit_and_shown_to_the_people_doing_it(): void
+    {
+        $salon = $this->salonWithStaff();
+        $service = $this->service($salon['business'], 'Knotless braids', 3_000_000);
+
+        $order = $this->as($salon['cashier'])->postJson('api/v1/orders', ['guest_name' => 'Ladi', 'staff_note' => '  Wants light tension at the edges ', 'items' => [['catalogue_item_id' => $service->id, 'employee_ids' => [$this->profileOf($salon['ada'])->id]]]])
+            ->assertCreated()->assertJsonPath('data.staff_note', 'Wants light tension at the edges')->json('data.id');
+
+        $this->as($salon['ada'])->getJson("api/v1/orders/{$order}")->assertOk()->assertJsonPath('data.staff_note', 'Wants light tension at the edges');
+        $this->as($salon['cashier'])->postJson('api/v1/orders', ['staff_note' => str_repeat('a', 301), 'items' => [['catalogue_item_id' => $service->id]]])
+            ->assertStatus(422)->assertJsonValidationErrors('staff_note');
+    }
+
     public function test_a_visit_keeps_the_price_it_was_opened_with(): void
     {
         $salon = $this->salonWithStaff();

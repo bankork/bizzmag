@@ -20,6 +20,7 @@ use Illuminate\Support\Carbon;
  * @property ?string $phone_e164
  * @property ?string $email
  * @property ?string $notes
+ * @property ?string $photo_path
  * @property ?Carbon $anonymised_at
  * @property ?int $anonymised_by
  * @property ?int $created_by
@@ -47,6 +48,9 @@ class Customer extends Model
      * these changed, never their values.
      */
     public const PERSONAL_FIELDS = ['name', 'phone_e164', 'email', 'notes'];
+
+    /** Where photos are kept: private, served only through the API. */
+    public const PHOTO_DISK = 'local';
 
     protected $fillable = ['business_id', 'name', 'phone_e164', 'email', 'notes', 'created_by', 'updated_by', 'version'];
 

@@ -6,6 +6,7 @@ use App\Domain\Business\Models\Business;
 use App\Domain\Customers\Actions\AnonymiseCustomer;
 use App\Domain\Customers\Actions\CreateCustomer;
 use App\Domain\Customers\Actions\SearchCustomers;
+use App\Domain\Customers\Actions\SetCustomerPhoto;
 use App\Domain\Customers\Actions\UpdateCustomer;
 use App\Domain\Customers\Models\Customer;
 use App\Domain\Payments\Support\BusinessClock;
@@ -13,6 +14,7 @@ use App\Domain\Reporting\Queries\CustomerFigures;
 use App\Domain\Reporting\Queries\CustomerProfile;
 use App\Domain\Reporting\Support\Period;
 use App\Domain\Shared\Exceptions\RecordNotFound;
+use App\Domain\Shared\Files\Pictures;
 use App\Domain\Shared\Tenancy\CurrentBusiness;
 use App\Http\Controllers\Api\V1\Concerns\Paginates;
 use App\Http\Controllers\Controller;
@@ -25,7 +27,9 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\Rule;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Registered customers (FR-CUS-001, 002, 008, 009) and removal of their
@@ -124,6 +128,37 @@ class CustomerController extends Controller
     public function anonymise(AnonymiseCustomerRequest $request, int $customer, AnonymiseCustomer $anonymise): JsonResponse
     {
         return $this->respond($anonymise($this->user($request), $this->find($customer)), $request);
+    }
+
+    /**
+     * Adds or replaces the customer's photo, taken with their agreement.
+     */
+    public function storePhoto(Request $request, int $customer, SetCustomerPhoto $set): JsonResponse
+    {
+        $request->validate(['photo' => Pictures::RULES]);
+        /** @var UploadedFile $file */
+        $file = $request->file('photo');
+
+        return $this->respond($set($this->user($request), $this->find($customer), $file), $request);
+    }
+
+    public function destroyPhoto(Request $request, int $customer, SetCustomerPhoto $set): JsonResponse
+    {
+        return $this->respond($set($this->user($request), $this->find($customer), null), $request);
+    }
+
+    /**
+     * The photo, for people who may see customers.
+     */
+    public function photo(int $customer, Pictures $pictures): StreamedResponse
+    {
+        $record = $this->find($customer);
+
+        if ($record->photo_path === null || ! $pictures->exists(Customer::PHOTO_DISK, $record->photo_path)) {
+            throw new RecordNotFound;
+        }
+
+        return $pictures->response(Customer::PHOTO_DISK, $record->photo_path);
     }
 
     /**

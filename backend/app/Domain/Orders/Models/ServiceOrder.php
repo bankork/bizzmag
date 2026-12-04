@@ -24,6 +24,7 @@ use Illuminate\Support\Carbon;
  * @property ?int $customer_id
  * @property ?string $guest_name
  * @property ?string $guest_phone_e164
+ * @property ?string $staff_note
  * @property OrderStatus $status
  * @property Carbon $opened_at
  * @property string $opened_business_day
@@ -52,7 +53,7 @@ class ServiceOrder extends Model
     protected $attributes = ['status' => 'open'];
 
     protected $fillable = [
-        'business_id', 'reference', 'customer_id', 'guest_name', 'guest_phone_e164', 'status', 'opened_at',
+        'business_id', 'reference', 'customer_id', 'guest_name', 'guest_phone_e164', 'staff_note', 'status', 'opened_at',
         'opened_business_day', 'finalised_at', 'finalised_business_day', 'late_window_ends_at', 'created_by',
     ];
 
