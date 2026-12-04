@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Catalogue item" };
 
 export default function CatalogueItemPage() {
   return (
-    <AreaShell area="admin" title="Services and products" permissions={["catalogue.manage"]}>
+    <AreaShell area="admin" title="Catalogue item" permissions={["catalogue.manage"]} hideTitle>
       <Suspense fallback={<RecordSkeleton />}>
         <ItemEditor />
       </Suspense>

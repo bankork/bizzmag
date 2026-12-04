@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Visit" };
 
 export default function StaffVisitPage() {
   return (
-    <AreaShell area="staff" title="Visit" permissions={["order.view_open"]} mobileFirst>
+    <AreaShell area="staff" title="Visit" permissions={["order.view_open"]} mobileFirst hideTitle>
       <Suspense fallback={<RecordSkeleton />}>
         <StaffVisit />
       </Suspense>

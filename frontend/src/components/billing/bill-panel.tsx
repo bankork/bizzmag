@@ -75,16 +75,17 @@ function BilledSummary({ bill }: { bill: BillPreview }) {
       </CardHeader>
       <CardContent className="space-y-3">
         {bill.invoice ? (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3">
-            <p>
-              Billed on invoice <span className="font-semibold tabular-nums">{bill.invoice.number}</span>
-            </p>
-            <div className="flex gap-2">
-              <Link href={links.invoice(bill.invoice.id)} className="inline-flex h-8 items-center rounded-lg border px-3 text-sm hover:bg-muted">
+          <div className="flex flex-col gap-3 rounded-[14px] border bg-[#faf8fc] p-4">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-xs text-muted-foreground">Billed on invoice</p>
+                <p className="font-heading text-lg font-extrabold tabular-nums">{bill.invoice.number}</p>
+              </div>
+              <Link href={links.invoice(bill.invoice.id)} className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-primary px-4 text-sm font-semibold whitespace-nowrap text-primary-foreground hover:bg-primary/90">
                 Open invoice
               </Link>
-              <DocumentActions type="invoice" id={bill.invoice.id} number={bill.invoice.number} />
             </div>
+            <DocumentActions type="invoice" id={bill.invoice.id} number={bill.invoice.number} />
           </div>
         ) : (
           <p className="text-sm text-muted-foreground">This visit was not billed.</p>

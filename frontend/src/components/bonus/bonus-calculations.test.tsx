@@ -78,7 +78,7 @@ describe("BonusCalculations", () => {
     expect((post?.[1]?.headers as Record<string, string>)["Idempotency-Key"]).toBeTruthy();
     expect(run.textContent).toContain("Chiamaka Eze");
     expect(run.textContent).toContain("₦19,900.00");
-    expect(run.textContent).toContain("adjustments -₦100.00");
+    expect(within(run).getByRole("table", { name: "Bonus per person" }).textContent).toContain("-₦100.00");
     expect(run.textContent).toContain("Precious Okon: 12 services, the minimum is 40");
 
     fireEvent.click(within(run).getByRole("button", { name: "Approve all 1" }));

@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Front desk" };
 
 export default function DeskHome() {
   return (
-    <AreaShell area="desk" title="Visits" permissions={["order.view_all", "order.create"]}>
+    <AreaShell area="desk" title="Visits" permissions={["order.view_all", "order.create"]} hideTitle>
       <Suspense fallback={<CardsSkeleton />}>
         <VisitBoard />
       </Suspense>

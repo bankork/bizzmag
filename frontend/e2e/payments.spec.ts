@@ -43,15 +43,17 @@ async function openGuestVisit(desk: Page, guest: string, services: string[]): Pr
   return new URL(desk.url()).searchParams.get("id") ?? "";
 }
 
+/** The card for one service on the staff visit page; every card is open on the page. */
 async function openOnPhone(phone: Page, visitId: string, service: string) {
   await phone.goto(`/staff/visit/?id=${visitId}`);
-  await phone.getByRole("button", { name: new RegExp(service) }).click();
+
+  return phone.getByRole("region", { name: new RegExp(service) });
 }
 
 async function recordOnPhone(phone: Page, visitId: string, service: string) {
-  await openOnPhone(phone, visitId, service);
-  await phone.getByRole("button", { name: "I did this" }).click();
-  await expect(phone.getByText("Recorded. Thank you.")).toBeVisible();
+  const card = await openOnPhone(phone, visitId, service);
+  await card.getByRole("button", { name: "I did this" }).click();
+  await expect(card.getByText("Recorded under your name. The desk sees it now.")).toBeVisible();
 }
 
 async function recordPayment(desk: Page, amount: string | null, method: "Cash" | "POS" | "Bank transfer", reference?: string) {
@@ -94,13 +96,13 @@ test("M5: part payment, bill, balance by POS, receipt on WhatsApp and by email, 
   const zainab = await person(browser, "zainab@adunni.test", true);
   await recordOnPhone(chiamaka, visitId, "Cornrows");
   await openOnPhone(blessing, visitId, "Cornrows");
-  await blessing.getByRole("button", { name: "Join" }).click();
-  await expect(blessing.getByText("You are on this service now.")).toBeVisible();
+  await blessing.getByRole("button", { name: "I helped, join" }).click();
+  await expect(blessing.getByText("You joined. The credit is split by the service rule.")).toBeVisible();
   await recordOnPhone(zainab, visitId, "Gel polish");
 
   await page.reload();
   await page.getByRole("button", { name: "Finalise bill, ₦25,000.00" }).click();
-  await expect(page.getByText(/Billed on invoice INV-/)).toBeVisible();
+  await expect(page.getByRole("link", { name: "Open invoice" })).toBeVisible();
   await expect(page.getByTestId("paid")).toHaveText("₦10,000.00");
 
   // The balance by POS; the amount is filled in with the balance.
@@ -136,7 +138,7 @@ test("M5: part payment, bill, balance by POS, receipt on WhatsApp and by email, 
   // A supervisor reads the visit's history.
   const ngozi = await person(browser, "ngozi@adunni.test");
   await ngozi.goto(`/desk/visit/?id=${visitId}`);
-  await ngozi.getByRole("button", { name: "Show every step" }).click();
+  await ngozi.getByRole("button", { name: "History", exact: true }).click();
   const history = ngozi.getByRole("list", { name: "Visit history" });
   for (const step of ["Visit opened", "Payment received: ₦10,000.00 by cash", "Work recorded", "Joined recorded work", "Bill finalised", "Payment received: ₦15,000.00 by POS", "Share link made", "Document emailed"]) {
     await expect(history).toContainText(step);
@@ -172,7 +174,7 @@ test("a correction below what was paid asks for the refund, and the original rev
   await recordOnPhone(funmilayo, visitId, "Silk press");
   await page.reload();
   await page.getByRole("button", { name: "Finalise bill, ₦23,000.00" }).click();
-  await expect(page.getByText(/Billed on invoice INV-/)).toBeVisible();
+  await expect(page.getByRole("link", { name: "Open invoice" })).toBeVisible();
   await (await recordPayment(page, null, "Cash")).getByRole("button", { name: "Done" }).click();
 
   const owner = await person(browser, "adunni@adunni.test");

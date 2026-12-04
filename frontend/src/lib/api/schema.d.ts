@@ -68,6 +68,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/approvals/decided": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Requests decided today in the salon's day, newest first, for the
+         *     "Decided today" panel; and the average wait from asking to an answer
+         *     over the last seven days. Only the kinds the person may decide
+         */
+        get: operations["v1.approvals.decided"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/audit": {
         parameters: {
             query?: never;
@@ -190,6 +211,267 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["v1.orders.finalise"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bonus-calculations/{calculation}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.bonus-calculations.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bonus-calculations/{calculation}/inputs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The bills a bonus used, a page at a time, so a busy month does not
+         *     load thousands of rows at once
+         */
+        get: operations["v1.bonus-calculations.inputs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bonus-calculations/{calculation}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.bonus-calculations.approve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bonus-calculations/{calculation}/void": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.bonus-calculations.void"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bonus-calculations/{calculation}/pay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.bonus-calculations.pay"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bonus-adjustments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.bonus-adjustments.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bonuses/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.bonuses.mine"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bonus-rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.bonus-rules.index"];
+        put?: never;
+        post: operations["v1.bonus-rules.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bonus-rules/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Try it: allocated, collected or services as the sample figure */
+        post: operations["v1.bonus-rules.preview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bonus-rules/{rule}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.bonus-rules.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["v1.bonus-rules.update"];
+        trace?: never;
+    };
+    "/bonus-rules/{rule}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.bonus-rules.activate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bonus-rules/{rule}/deactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.bonus-rules.deactivate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bonus-rules/{rule}/calculate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.bonus-rules.calculate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bonus-runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.bonus-runs.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bonus-runs/{run}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.bonus-runs.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bonus-runs/{run}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.bonus-runs.approve"];
         delete?: never;
         options?: never;
         head?: never;
@@ -436,6 +718,27 @@ export interface paths {
         patch: operations["v1.customers.update"];
         trace?: never;
     };
+    "/customers/{customer}/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The customer page (FR-CUS-010): the record, who added it, what they
+         *     usually book and who serves them, and the changes to it. Money (spend,
+         *     bills, payments) only for people who may see invoices
+         */
+        get: operations["v1.customers.profile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/customers/{customer}/anonymise": {
         parameters: {
             query?: never;
@@ -619,6 +922,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /**
+         * filter[reviewed]=yes|no, and filter[group]=high|bills|money for the
+         *     tabs. meta.counts has each tab's size so the tabs show them all at
+         *     once; meta.summary the figures above the list
+         */
         get: operations["v1.exceptions.index"];
         put?: never;
         post?: never;
@@ -667,7 +975,13 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The person's own recorded work, newest first (UI-010 "submission history") */
+        /**
+         * The person's own recorded work, newest first (UI-010 "submission
+         *          * history"). period=today|week|month narrows it to work recorded in
+         *     that part of the salon's calendar; kind=solo|shared to work done
+         *     alone or with others. meta.summary counts the period before the kind
+         *     filter, so the phone can show both totals at once
+         */
         get: operations["v1.executions.mine"];
         put?: never;
         post?: never;
@@ -783,6 +1097,26 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["v1.executions.cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/performance/team/{employee}/work": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One staff member's recorded work, for their profile (report.team).
+         *     The same list and filters as their own My work
+         */
+        get: operations["v1.performance.person.work"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -908,6 +1242,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /**
+         * One invoice with what the printed page shows around it: the salon's
+         *     contact details, the customer (phone only for people who may see it,
+         *     SEC-021) and who did the work
+         */
         get: operations["v1.invoices.show"];
         put?: never;
         post?: never;
@@ -1337,6 +1676,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/payments/{payment}/proof": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The proof of a payment, for people who may see the visit's payments */
+        get: operations["v1.payments.proof.show"];
+        put?: never;
+        /**
+         * Adds the optional proof of a payment: a photo (JPG or PNG) or a PDF,
+         *     up to 5 MB. Once only; it is never replaced
+         */
+        post: operations["v1.payments.proof.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/orders/{order}/refunds": {
         parameters: {
             query?: never;
@@ -1347,6 +1707,54 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["v1.orders.refunds.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/performance/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.performance.mine"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/performance/team": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.performance.team"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/performance/team/{employee}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.performance.person"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1616,6 +2024,13 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /**
+         * filter[group]=salon_work|desk|leads|disabled for the tabs (by the
+         *     built-in role each person holds); everyone else in the active tabs
+         *     is still active. meta.counts sizes every tab and meta.summary holds
+         *     the figures above the list. Each person carries the services they
+         *     were credited with this month
+         */
         get: operations["v1.users.index"];
         put?: never;
         post: operations["v1.users.store"];
@@ -1698,6 +2113,22 @@ export interface paths {
         };
         get?: never;
         put: operations["v1.users.roles"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/work-queue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.system.work-queue"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -1813,6 +2244,26 @@ export interface components {
         /** AssociateCustomerRequest */
         AssociateCustomerRequest: {
             customer_id: number;
+        };
+        /**
+         * BonusRuleRequest
+         * @description A bonus rule: a name and its definition (FR-BON-001 to 007). The
+         *     definition is checked by RuleDefinition, which names the field that is
+         *     wrong; the categories, people and roles it names must belong to this
+         *     salon. For "Try it" the name is not needed.
+         */
+        BonusRuleRequest: {
+            name: string;
+            definition: string[];
+        };
+        /**
+         * CalculateRequest
+         * @description The first day of the finished period to calculate (FR-BON-019): a Monday
+         *     for a weekly rule, the 1st for a monthly one.
+         */
+        CalculateRequest: {
+            /** Format: date */
+            period_start: string;
         };
         /**
          * CancelItemRequest
@@ -1949,11 +2400,28 @@ export interface components {
             reason?: string | null;
         };
         /**
+         * PayBonusRequest
+         * @description A bonus payout (FR-BON-012): date (not in the future), cash or transfer,
+         *     and an optional reference (P7 Q3).
+         */
+        PayBonusRequest: {
+            /** Format: date */
+            paid_on: string;
+            method: components["schemas"]["PayoutMethod"];
+            reference?: string | null;
+        };
+        /**
          * PaymentMethod
          * @description How money was paid or given back (FR-PAY-002 to 004, P5 Q3). No online gateway in the MVP (INT-001).
          * @enum {string}
          */
         PaymentMethod: "cash" | "pos" | "transfer";
+        /**
+         * PayoutMethod
+         * @description How a bonus was paid out (P7 Q3).
+         * @enum {string}
+         */
+        PayoutMethod: "cash" | "transfer";
         /**
          * PriceOverrideRequest
          * @description A new unit price for one item on a visit, with the mandatory reason (FR-ORD-011).
@@ -2446,6 +2914,29 @@ export interface operations {
             422: components["responses"]["ValidationException"];
         };
     };
+    "v1.approvals.decided": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        data: unknown[];
+                        meta: unknown[];
+                    };
+                };
+            };
+        };
+    };
     "v1.audit.index": {
         parameters: {
             query?: {
@@ -2456,7 +2947,10 @@ export interface operations {
                 subject_type?: string | null;
                 subject_id?: number | null;
                 order_reference?: string | null;
+                kind?: "money" | "price" | "access" | "settings" | "visit" | null;
+                q?: string | null;
                 page?: number | null;
+                per_page?: number | null;
             };
             header?: never;
             path?: never;
@@ -2475,6 +2969,12 @@ export interface operations {
                             items: unknown[][];
                             page: number;
                             has_more: boolean;
+                            pagination: {
+                                page: number;
+                                per_page: number;
+                                total: number;
+                                last_page: number;
+                            };
                         };
                         meta: string;
                     };
@@ -2806,6 +3306,835 @@ export interface operations {
             422: components["responses"]["ValidationException"];
         };
     };
+    "v1.bonus-calculations.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                calculation: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        data: unknown[] | {
+                            id: number;
+                            run_id: number;
+                            rule: {
+                                id: number;
+                                name: string;
+                            };
+                            version_no: number;
+                            basis: unknown;
+                            employee: {
+                                id: number;
+                                name: string;
+                            };
+                            period: {
+                                start: string;
+                                end: string;
+                                label: string;
+                            };
+                            basis_value: number;
+                            formula_kobo: number;
+                            adjustments_kobo: number;
+                            payable_kobo: number;
+                            carry_forward_kobo: number;
+                            /** @enum {string} */
+                            status: "calculated" | "approved" | "paid" | "voided";
+                            /** @enum {string} */
+                            status_label: "Calculated" | "Approved" | "Paid" | "Voided";
+                            inputs_changed: boolean;
+                            calculated_by_id: number;
+                            calculated_at: string;
+                            approved_by: string | null;
+                            approved_at: string | null;
+                            approval_sod_exempt: boolean;
+                            voided_by: string | null;
+                            voided_at: string | null;
+                            void_reason: string | null;
+                            paid_at: string | null;
+                            payment: {
+                                amount_kobo: number;
+                                paid_on: string;
+                                /** @enum {string} */
+                                method: "cash" | "transfer";
+                                /** @enum {string} */
+                                method_label: "Cash" | "Transfer";
+                                reference: string | null;
+                                paid_by: string;
+                            } | null;
+                        };
+                        meta: string;
+                    };
+                };
+            };
+        };
+    };
+    "v1.bonus-calculations.inputs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                calculation: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        data: {
+                            invoice_number: string;
+                            order_id: number;
+                            visit_reference: string;
+                            service: string;
+                            share_bp: number;
+                            line_net_kobo: number;
+                            allocated_kobo: number;
+                            collected_kobo: number;
+                            paid_kobo: number;
+                            total_kobo: number;
+                        }[];
+                        meta: {
+                            pagination: {
+                                page: number;
+                                per_page: number;
+                                total: number;
+                                last_page: number;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "v1.bonus-calculations.approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                calculation: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+        };
+    };
+    "v1.bonus-calculations.void": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                calculation: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasonRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "v1.bonus-calculations.pay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                calculation: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayBonusRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "v1.bonus-adjustments.index": {
+        parameters: {
+            query?: {
+                "filter[state]"?: "waiting" | "included" | "used" | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        data: {
+                            id: number;
+                            employee: {
+                                id: number;
+                                name: string;
+                            };
+                            rule: {
+                                id: number;
+                                name: string;
+                                is_active: boolean;
+                            };
+                            /** @enum {string} */
+                            kind: "correction" | "carry_forward";
+                            origin_period: {
+                                start: string;
+                                end: string;
+                                label: string;
+                            };
+                            origin_calculation_id: number | null;
+                            amount_kobo: number;
+                            reason: string;
+                            /** @enum {string} */
+                            state: "used" | "included" | "waiting";
+                            used_in: {
+                                calculation_id: number;
+                                run_id: number;
+                                period: {
+                                    start: string;
+                                    end: string;
+                                    label: string;
+                                };
+                                /** @enum {string} */
+                                status: "calculated" | "approved" | "paid" | "voided";
+                            } | null;
+                            created_at: string;
+                        }[];
+                        meta: {
+                            pagination: {
+                                page: number;
+                                per_page: number;
+                                total: number;
+                                last_page: number;
+                            };
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "v1.bonuses.mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        data: (unknown[] | {
+                            id: number;
+                            run_id: number;
+                            rule: {
+                                id: number;
+                                name: string;
+                            };
+                            version_no: number;
+                            basis: unknown;
+                            employee: {
+                                id: number;
+                                name: string;
+                            };
+                            period: {
+                                start: string;
+                                end: string;
+                                label: string;
+                            };
+                            basis_value: number;
+                            formula_kobo: number;
+                            adjustments_kobo: number;
+                            payable_kobo: number;
+                            carry_forward_kobo: number;
+                            /** @enum {string} */
+                            status: "calculated" | "approved" | "paid" | "voided";
+                            /** @enum {string} */
+                            status_label: "Calculated" | "Approved" | "Paid" | "Voided";
+                            inputs_changed: boolean;
+                            calculated_by_id: number;
+                            calculated_at: string;
+                            approved_by: string | null;
+                            approved_at: string | null;
+                            approval_sod_exempt: boolean;
+                            voided_by: string | null;
+                            voided_at: string | null;
+                            void_reason: string | null;
+                            paid_at: string | null;
+                            payment: {
+                                amount_kobo: number;
+                                paid_on: string;
+                                /** @enum {string} */
+                                method: "cash" | "transfer";
+                                /** @enum {string} */
+                                method_label: "Cash" | "Transfer";
+                                reference: string | null;
+                                paid_by: string;
+                            } | null;
+                        })[];
+                        meta: {
+                            pagination: {
+                                page: number;
+                                per_page: number;
+                                total: number;
+                                last_page: number;
+                            };
+                        };
+                    } | {
+                        success: boolean;
+                        data: string[];
+                        meta: string;
+                    };
+                };
+            };
+        };
+    };
+    "v1.bonus-rules.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        data: {
+                            [key: string]: unknown;
+                        }[];
+                        meta: string;
+                    };
+                };
+            };
+        };
+    };
+    "v1.bonus-rules.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BonusRuleRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        data: {
+                            [key: string]: unknown;
+                        };
+                        meta: string;
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "v1.bonus-rules.preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["BonusRuleRequest"] & {
+                    sample: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        data: {
+                            basis: number | string | null;
+                            formula_kobo: number;
+                            /** @constant */
+                            adjustments_kobo: 0;
+                            payable_kobo: unknown;
+                            carry_forward_kobo: unknown;
+                            unmet_minimums: ({
+                                /** @constant */
+                                measure: "service_count";
+                                required: string | null;
+                                actual: string | null;
+                            } | {
+                                /** @constant */
+                                measure: "allocated_kobo";
+                                required: string | null;
+                                actual: number;
+                            })[];
+                            steps: [
+                                {
+                                    basis: number | string | null;
+                                    threshold: number;
+                                    amount_kobo: number;
+                                }
+                            ] | [
+                                {
+                                    services: number | string | null;
+                                    each_kobo: number;
+                                    amount_kobo: number;
+                                }
+                            ] | [
+                                {
+                                    on: number | string | null;
+                                    rate_bp: number;
+                                    amount_kobo: number;
+                                }
+                            ] | {
+                                from: string;
+                                to: string | number | null;
+                                on: number;
+                                rate_bp: string;
+                                amount_kobo: number;
+                            }[];
+                        };
+                        meta: string;
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "v1.bonus-rules.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rule: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        data: {
+                            [key: string]: unknown;
+                        };
+                        meta: string;
+                    };
+                };
+            };
+        };
+    };
+    "v1.bonus-rules.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rule: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BonusRuleRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        data: {
+                            [key: string]: unknown;
+                        };
+                        meta: string;
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "v1.bonus-rules.activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rule: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        data: {
+                            [key: string]: unknown;
+                        };
+                        meta: string;
+                    };
+                };
+            };
+        };
+    };
+    "v1.bonus-rules.deactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rule: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        data: {
+                            [key: string]: unknown;
+                        };
+                        meta: string;
+                    };
+                };
+            };
+        };
+    };
+    "v1.bonus-rules.calculate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rule: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CalculateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "v1.bonus-runs.index": {
+        parameters: {
+            query?: {
+                "filter[rule_id]"?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        data: {
+                            id: number;
+                            rule: {
+                                id: number;
+                                name: string;
+                            };
+                            period: {
+                                start: string;
+                                end: string;
+                                label: string;
+                            };
+                            calculated_by: string;
+                            calculated_at: string;
+                            lines: number;
+                            payable_kobo: number;
+                            calculated: number;
+                            approved: number;
+                            paid: number;
+                            inputs_changed: number;
+                            not_qualified: number;
+                        }[];
+                        meta: {
+                            pagination: {
+                                page: number;
+                                per_page: number;
+                                total: number;
+                                last_page: number;
+                            };
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "v1.bonus-runs.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        data: {
+                            id: number;
+                            rule: {
+                                id: number;
+                                name: string;
+                                is_active: boolean;
+                            };
+                            version_no: number;
+                            definition: {
+                                [key: string]: unknown;
+                            };
+                            period: {
+                                start: string;
+                                end: string;
+                                label: string;
+                            };
+                            calculated_by: string;
+                            calculated_by_id: number;
+                            calculated_at: string;
+                            replaced: boolean;
+                            lines: (unknown[] | {
+                                id: number;
+                                run_id: number;
+                                rule: {
+                                    id: number;
+                                    name: string;
+                                };
+                                version_no: number;
+                                basis: unknown;
+                                employee: {
+                                    id: number;
+                                    name: string;
+                                };
+                                period: {
+                                    start: string;
+                                    end: string;
+                                    label: string;
+                                };
+                                basis_value: number;
+                                formula_kobo: number;
+                                adjustments_kobo: number;
+                                payable_kobo: number;
+                                carry_forward_kobo: number;
+                                /** @enum {string} */
+                                status: "calculated" | "approved" | "paid" | "voided";
+                                /** @enum {string} */
+                                status_label: "Calculated" | "Approved" | "Paid" | "Voided";
+                                inputs_changed: boolean;
+                                calculated_by_id: number;
+                                calculated_at: string;
+                                approved_by: string | null;
+                                approved_at: string | null;
+                                approval_sod_exempt: boolean;
+                                voided_by: string | null;
+                                voided_at: string | null;
+                                void_reason: string | null;
+                                paid_at: string | null;
+                                payment: {
+                                    amount_kobo: number;
+                                    paid_on: string;
+                                    /** @enum {string} */
+                                    method: "cash" | "transfer";
+                                    /** @enum {string} */
+                                    method_label: "Cash" | "Transfer";
+                                    reference: string | null;
+                                    paid_by: string;
+                                } | null;
+                            })[];
+                            voided: (unknown[] | {
+                                id: number;
+                                run_id: number;
+                                rule: {
+                                    id: number;
+                                    name: string;
+                                };
+                                version_no: number;
+                                basis: unknown;
+                                employee: {
+                                    id: number;
+                                    name: string;
+                                };
+                                period: {
+                                    start: string;
+                                    end: string;
+                                    label: string;
+                                };
+                                basis_value: number;
+                                formula_kobo: number;
+                                adjustments_kobo: number;
+                                payable_kobo: number;
+                                carry_forward_kobo: number;
+                                /** @enum {string} */
+                                status: "calculated" | "approved" | "paid" | "voided";
+                                /** @enum {string} */
+                                status_label: "Calculated" | "Approved" | "Paid" | "Voided";
+                                inputs_changed: boolean;
+                                calculated_by_id: number;
+                                calculated_at: string;
+                                approved_by: string | null;
+                                approved_at: string | null;
+                                approval_sod_exempt: boolean;
+                                voided_by: string | null;
+                                voided_at: string | null;
+                                void_reason: string | null;
+                                paid_at: string | null;
+                                payment: {
+                                    amount_kobo: number;
+                                    paid_on: string;
+                                    /** @enum {string} */
+                                    method: "cash" | "transfer";
+                                    /** @enum {string} */
+                                    method_label: "Cash" | "Transfer";
+                                    reference: string | null;
+                                    paid_by: string;
+                                } | null;
+                            })[];
+                            not_qualified: {
+                                [key: string]: unknown;
+                            }[];
+                            totals: {
+                                payable_kobo: number;
+                                calculated: number;
+                                approved: number;
+                                paid: number;
+                                inputs_changed: number;
+                            };
+                        };
+                        meta: string;
+                    };
+                };
+            };
+        };
+    };
+    "v1.bonus-runs.approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+        };
+    };
     "v1.catalogue.categories.index": {
         parameters: {
             query?: {
@@ -3119,7 +4448,7 @@ export interface operations {
                             approved_by: string | null;
                             approved_at: string | null;
                         }[];
-                        meta: string;
+                        meta: unknown[];
                     };
                 };
             };
@@ -3284,6 +4613,8 @@ export interface operations {
         parameters: {
             query?: {
                 "filter[q]"?: string | null;
+                "filter[segment]"?: "all" | "regular" | "new" | "owing" | "removed" | null;
+                sort?: "recent" | "name" | "spent" | "balance" | "visits" | null;
                 page?: number | null;
             };
             header?: never;
@@ -3299,9 +4630,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         success: boolean;
-                        data: {
-                            [key: string]: unknown;
-                        }[];
+                        data: unknown[][];
                         meta: {
                             pagination: {
                                 page: number;
@@ -3405,6 +4734,86 @@ export interface operations {
             422: components["responses"]["ValidationException"];
         };
     };
+    "v1.customers.profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                customer: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        data: {
+                            customer: {
+                                [key: string]: unknown;
+                            };
+                            added_by: unknown;
+                            figures: {
+                                visits: number;
+                                first_visit_at: string | null;
+                                last_visit_at: string | null;
+                                spent_kobo: number;
+                                bills: number;
+                                average_bill_kobo: number;
+                                owes_kobo: number;
+                                owing_bills: number;
+                                oldest_owed_day: unknown;
+                            } | null;
+                            usually_books: {
+                                name: string;
+                                count: number;
+                            }[];
+                            served_by: {
+                                employee_id: number;
+                                name: string;
+                                job_title: string | null;
+                                count: number;
+                            }[];
+                            bills: {
+                                invoice_id: number;
+                                number: string;
+                                order_id: number;
+                                reference: string;
+                                billed_day: string;
+                                items: string | string[];
+                                total_kobo: number;
+                                paid_kobo: number;
+                                balance_kobo: unknown;
+                                /** @enum {string} */
+                                status: "voided" | "paid" | "partially_paid" | "unpaid";
+                            }[] | null;
+                            payments: ({
+                                /** @constant */
+                                kind: "payment";
+                                amount_kobo: number;
+                                method: string;
+                                at: string;
+                                by: string;
+                                reference: string;
+                                reversed: boolean;
+                            } | string)[] | null;
+                            activity: {
+                                action: string;
+                                at: string;
+                                by: string | null;
+                                fields: unknown[];
+                            }[];
+                        };
+                        meta: string;
+                    };
+                };
+            };
+        };
+    };
     "v1.customers.anonymise": {
         parameters: {
             query?: never;
@@ -3464,6 +4873,7 @@ export interface operations {
                             status: "open" | "finalised" | "cancelled";
                             opened_at: string;
                             items: string[];
+                            done_by: string | string[];
                             subtotal_kobo: string;
                         }[];
                         meta: {
@@ -3582,6 +4992,30 @@ export interface operations {
                                 items: unknown[];
                             };
                             recent_activity: unknown[][];
+                            staff: {
+                                people: number;
+                                allocated_kobo: number;
+                                services: number;
+                                top: unknown[];
+                            };
+                            bonuses: {
+                                calculated: {
+                                    count: number;
+                                    kobo: number;
+                                };
+                                approved: {
+                                    count: number;
+                                    kobo: number;
+                                };
+                                paid: {
+                                    count: number;
+                                    kobo: number;
+                                };
+                                adjustments_waiting: {
+                                    count: number;
+                                    kobo: number;
+                                };
+                            };
                         };
                         meta: string;
                     };
@@ -3747,6 +5181,12 @@ export interface operations {
                                     by: string;
                                     at: string;
                                 } | null;
+                                proof: {
+                                    name: string;
+                                    mime_type: string;
+                                    size_bytes: number;
+                                    by: string;
+                                } | null;
                                 /** @enum {string|null} */
                                 transfer_status: "unverified" | "verified" | "rejected" | null;
                                 verification: {
@@ -3893,6 +5333,7 @@ export interface operations {
         parameters: {
             query?: {
                 "filter[reviewed]"?: "yes" | "no" | null;
+                "filter[group]"?: "high" | "bills" | "money" | null;
             };
             header?: never;
             path?: never;
@@ -3908,7 +5349,7 @@ export interface operations {
                     "application/json": {
                         success: boolean;
                         data: unknown[];
-                        meta: string;
+                        meta: unknown[];
                     };
                 };
             };
@@ -3971,9 +5412,7 @@ export interface operations {
     };
     "v1.executions.mine": {
         parameters: {
-            query?: {
-                page?: number | null;
-            };
+            query?: never;
             header?: never;
             path?: never;
             cookie?: never;
@@ -3988,14 +5427,7 @@ export interface operations {
                     "application/json": {
                         success: boolean;
                         data: unknown[][];
-                        meta: {
-                            pagination: {
-                                page: number;
-                                per_page: number;
-                                total: number;
-                                last_page: number;
-                            };
-                        };
+                        meta: unknown[];
                     } | {
                         success: boolean;
                         data: string[];
@@ -4004,17 +5436,24 @@ export interface operations {
                                 /** @constant */
                                 page: 1;
                                 /** @constant */
-                                per_page: 30;
+                                per_page: 25;
                                 /** @constant */
                                 total: 0;
                                 /** @constant */
                                 last_page: 1;
                             };
+                            summary: {
+                                /** @constant */
+                                total: 0;
+                                /** @constant */
+                                solo: 0;
+                                /** @constant */
+                                shared: 0;
+                            };
                         };
                     };
                 };
             };
-            422: components["responses"]["ValidationException"];
         };
     };
     "v1.executions.join": {
@@ -5034,6 +6473,54 @@ export interface operations {
             422: components["responses"]["ValidationException"];
         };
     };
+    "v1.performance.person.work": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                employee: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        data: unknown[][];
+                        meta: unknown[];
+                    } | {
+                        success: boolean;
+                        data: string[];
+                        meta: {
+                            pagination: {
+                                /** @constant */
+                                page: 1;
+                                /** @constant */
+                                per_page: 25;
+                                /** @constant */
+                                total: 0;
+                                /** @constant */
+                                last_page: 1;
+                            };
+                            summary: {
+                                /** @constant */
+                                total: 0;
+                                /** @constant */
+                                solo: 0;
+                                /** @constant */
+                                shared: 0;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+    };
     "v1.imports.template": {
         parameters: {
             query?: {
@@ -5098,7 +6585,14 @@ export interface operations {
                             finished_by: string | null;
                             finished_at: string | null;
                         }[];
-                        meta: string;
+                        meta: {
+                            pagination: {
+                                page: number;
+                                per_page: number;
+                                total: number;
+                                last_page: number;
+                            };
+                        };
                     };
                 };
             };
@@ -5242,7 +6736,14 @@ export interface operations {
                             duplicate_of: string | null;
                             created_id: number | null;
                         }[];
-                        meta: string;
+                        meta: {
+                            pagination: {
+                                page: number;
+                                per_page: number;
+                                total: number;
+                                last_page: number;
+                            };
+                        };
                     };
                 };
             };
@@ -5352,6 +6853,9 @@ export interface operations {
                 "filter[q]"?: string | null;
                 "filter[from]"?: string | null;
                 "filter[to]"?: string | null;
+                "filter[period]"?: "today" | "week" | "month" | null;
+                "filter[payment]"?: "owed" | "part_paid" | "paid" | "refunded" | null;
+                "filter[method]"?: "cash" | "pos" | "transfer" | null;
                 page?: number | null;
             };
             header?: never;
@@ -5367,29 +6871,8 @@ export interface operations {
                 content: {
                     "application/json": {
                         success: boolean;
-                        data: {
-                            id: number;
-                            number: string;
-                            order: {
-                                id: number;
-                                reference: string;
-                                customer_name: string;
-                            };
-                            number_printed: string;
-                            /** @enum {string} */
-                            status: "finalised" | "voided";
-                            business_day: string | null;
-                            finalised_at: string | null;
-                            total_kobo: number;
-                        }[];
-                        meta: {
-                            pagination: {
-                                page: number;
-                                per_page: number;
-                                total: number;
-                                last_page: number;
-                            };
-                        };
+                        data: unknown[][];
+                        meta: unknown[];
                     };
                 };
             };
@@ -7637,6 +9120,12 @@ export interface operations {
                                     by: string;
                                     at: string;
                                 } | null;
+                                proof: {
+                                    name: string;
+                                    mime_type: string;
+                                    size_bytes: number;
+                                    by: string;
+                                } | null;
                                 /** @enum {string|null} */
                                 transfer_status: "unverified" | "verified" | "rejected" | null;
                                 verification: {
@@ -7736,6 +9225,145 @@ export interface operations {
             422: components["responses"]["ValidationException"];
         };
     };
+    "v1.payments.proof.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payment: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    "Transfer-Encoding": "chunked";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+        };
+    };
+    "v1.payments.proof.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payment: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /**
+                     * Format: binary
+                     * @description Maximum file size: 5120 kilobytes.
+                     */
+                    proof: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        data: {
+                            order_id: number;
+                            /** @enum {string} */
+                            order_status: "open" | "finalised" | "cancelled";
+                            total_kobo: number;
+                            paid_kobo: number;
+                            balance_kobo: number;
+                            /** @enum {string} */
+                            payment_status: "paid" | "partially_paid" | "unpaid";
+                            payments: {
+                                id: number;
+                                /** @enum {string} */
+                                method: "cash" | "pos" | "transfer";
+                                /** @enum {string} */
+                                method_label: "Cash" | "POS" | "Bank transfer";
+                                amount_kobo: number;
+                                external_reference: string | null;
+                                recorded_at: string;
+                                recorded_by: {
+                                    id: number;
+                                    name: string;
+                                };
+                                business_day: string;
+                                receipt: {
+                                    id: number;
+                                    number: string;
+                                    part_payment: boolean;
+                                } | null;
+                                reversal: {
+                                    /** @enum {string} */
+                                    kind: "manual" | "transfer_rejected";
+                                    reason: string;
+                                    by: string;
+                                    at: string;
+                                } | null;
+                                proof: {
+                                    name: string;
+                                    mime_type: string;
+                                    size_bytes: number;
+                                    by: string;
+                                } | null;
+                                /** @enum {string|null} */
+                                transfer_status: "unverified" | "verified" | "rejected" | null;
+                                verification: {
+                                    /** @enum {string} */
+                                    status: "unverified" | "verified" | "rejected";
+                                    reason: string | null;
+                                    by: string;
+                                    at: string;
+                                } | null;
+                            }[];
+                            refunds: {
+                                id: number;
+                                amount_kobo: number;
+                                /** @enum {string} */
+                                method: "cash" | "pos" | "transfer";
+                                /** @enum {string} */
+                                method_label: "Cash" | "POS" | "Bank transfer";
+                                reason: string;
+                                by: string;
+                                at: string;
+                                business_day: string;
+                            }[];
+                            deliveries: {
+                                id: number;
+                                /** @enum {string} */
+                                document_type: "invoice" | "receipt";
+                                document_id: number;
+                                channel: string;
+                                recipient: string;
+                                /** @enum {string} */
+                                status: "queued" | "sent" | "failed";
+                                error: string | null;
+                                sent_at: string | null;
+                                created_at: string | null;
+                            }[];
+                            customer: {
+                                name: string;
+                                email: string | null;
+                                whatsapp: string | null;
+                            };
+                        };
+                        meta: string;
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
     "v1.orders.refunds.store": {
         parameters: {
             query?: never;
@@ -7757,6 +9385,122 @@ export interface operations {
                 };
                 content: {
                     "application/json": string;
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "v1.performance.mine": {
+        parameters: {
+            query?: {
+                period?: "today" | "week" | "month" | "year" | "custom" | null;
+                from?: string | null;
+                to?: string | null;
+                format?: "json" | "csv" | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        data: {
+                            period: {
+                                from: string;
+                                to: string;
+                                preset: string;
+                            } | {
+                                from: string;
+                                to: string;
+                                /** @constant */
+                                preset: "custom";
+                            };
+                            person: unknown[] | null;
+                        };
+                        meta: string;
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "v1.performance.team": {
+        parameters: {
+            query?: {
+                period?: "today" | "week" | "month" | "year" | "custom" | null;
+                from?: string | null;
+                to?: string | null;
+                format?: "json" | "csv" | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    "Content-Disposition"?: string;
+                    "Cache-Control"?: "no-store, private";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv; charset=UTF-8": string;
+                    "application/json": {
+                        success: boolean;
+                        data: unknown[];
+                        meta: string;
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "v1.performance.person": {
+        parameters: {
+            query?: {
+                period?: "today" | "week" | "month" | "year" | "custom" | null;
+                from?: string | null;
+                to?: string | null;
+                format?: "json" | "csv" | null;
+            };
+            header?: never;
+            path: {
+                employee: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        data: {
+                            period: {
+                                from: string;
+                                to: string;
+                                preset: string;
+                            } | {
+                                from: string;
+                                to: string;
+                                /** @constant */
+                                preset: "custom";
+                            };
+                            person: unknown[];
+                        };
+                        meta: string;
+                    };
                 };
             };
             422: components["responses"]["ValidationException"];
@@ -8880,7 +10624,7 @@ export interface operations {
                     "application/json": {
                         success: boolean;
                         data: unknown[][];
-                        meta: string;
+                        meta: unknown[];
                     };
                 };
             };
@@ -8940,6 +10684,7 @@ export interface operations {
                 "filter[q]"?: string | null;
                 "filter[status]"?: "active" | "disabled" | null;
                 "filter[role_id]"?: number | null;
+                "filter[group]"?: "salon_work" | "desk" | "leads" | "disabled" | null;
                 page?: number | null;
             };
             header?: never;
@@ -8955,13 +10700,27 @@ export interface operations {
                 content: {
                     "application/json": {
                         success: boolean;
-                        data: unknown[];
+                        data: unknown[][];
                         meta: {
                             pagination: {
                                 page: number;
                                 per_page: number;
                                 total: number;
                                 last_page: number;
+                            };
+                            counts: {
+                                everyone: number;
+                                salon_work: number;
+                                desk: number;
+                                leads: number;
+                                disabled: number;
+                            };
+                            summary: {
+                                signed_in_today: number;
+                                accounts: number;
+                                services_this_month: number;
+                                credited_people: number;
+                                need_new_password: number;
                             };
                         };
                     };
@@ -9166,6 +10925,37 @@ export interface operations {
                 };
             };
             422: components["responses"]["ValidationException"];
+        };
+    };
+    "v1.system.work-queue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        data: {
+                            approvals: number;
+                            unpaid_bills: number;
+                            closings_to_approve: number;
+                            transfers_to_confirm: number;
+                            review_queue: number;
+                            bonuses_to_approve: number;
+                            bonuses_to_pay: number;
+                        };
+                        meta: string;
+                    };
+                };
+            };
         };
     };
 }

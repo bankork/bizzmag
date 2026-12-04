@@ -35,7 +35,7 @@ export function TaxSettings() {
   );
 }
 
-function TaxForm({ tax }: { tax: TaxSetting }) {
+export function TaxForm({ tax }: { tax: TaxSetting }) {
   const [enabled, setEnabled] = useState(tax.enabled);
   const [name, setName] = useState(tax.name);
   const [rate, setRate] = useState(formatBasisPoints(tax.rate_bp).replace(/%$/, ""));
@@ -154,7 +154,7 @@ function exampleLine(rateBp: number, mode: "inclusive" | "exclusive"): string {
     : `Example: a ${naira(price)} service stays ${naira(price)}, of which ${naira(tax)} is tax.`;
 }
 
-function TaxHistory() {
+export function TaxHistory() {
   const [page, setPage] = useState(1);
   const history = useSettingsHistory("tax", page);
 

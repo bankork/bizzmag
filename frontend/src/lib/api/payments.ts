@@ -32,10 +32,21 @@ export function useVisitPayments(orderId: number, enabled = true) {
   });
 }
 
+export type TransferSummary = {
+  waiting_kobo: number;
+  oldest: { customer_name: string; amount_kobo: number; recorded_at: string } | null;
+  received_week_kobo: number;
+  received_week: number;
+};
+
 export function useTransfers(status: TransferStatus, page: PageQuery = {}) {
   return useQuery({
     queryKey: paymentKeys.transfers(status, page),
-    queryFn: () => apiFetchPage<Transfer>("transfers", page, { query: { "filter[status]": status } }),
+    queryFn: async () => {
+      const result = await apiFetchPage<Transfer>("transfers", page, { query: { "filter[status]": status } });
+
+      return { ...result, counts: result.meta?.counts as Record<TransferStatus, number> | undefined, summary: result.meta?.summary as TransferSummary | undefined };
+    },
     placeholderData: keepPreviousData,
     refetchInterval: 60_000,
   });
@@ -112,4 +123,39 @@ export async function fetchDocumentPdf(type: DocumentType, id: number, revision?
   }
 
   return response.blob();
+}
+
+/** Keeps the optional proof of a payment (JPG, PNG or PDF, up to 5 MB). */
+export async function uploadPaymentProof(paymentId: number, file: File): Promise<VisitPayments> {
+  const formData = new FormData();
+  formData.append("proof", file);
+
+  return (await apiFetch<VisitPayments>(`payments/${paymentId}/proof`, { method: "POST", formData })).data;
+}
+
+/** The proof of a payment, as a file to open in a new tab. */
+export async function fetchPaymentProof(paymentId: number): Promise<Blob> {
+  const response = await fetch(`${config.apiUrl}/api/v1/payments/${paymentId}/proof`, {
+    credentials: "include",
+    headers: { Accept: "*/*", "X-Requested-With": "XMLHttpRequest" },
+  });
+
+  if (!response.ok) {
+    throw new ApiError({ status: response.status, code: response.status === 403 ? "FORBIDDEN" : "NOT_FOUND", message: response.status === 403 ? "You do not have permission to see this proof." : "The proof could not be opened." });
+  }
+
+  return response.blob();
+}
+
+export const PROOF_TYPES = "image/jpeg,image/png,application/pdf";
+
+export const PROOF_MAX_BYTES = 5 * 1024 * 1024;
+
+/** A reason the file cannot be kept as proof, or null when it can. */
+export function proofProblem(file: File): string | null {
+  if (!PROOF_TYPES.split(",").includes(file.type)) {
+    return "Choose a photo (JPG or PNG) or a PDF.";
+  }
+
+  return file.size > PROOF_MAX_BYTES ? "The file is larger than 5 MB. Take a smaller photo or screenshot." : null;
 }

@@ -1,5 +1,5 @@
 import { formatBasisPoints } from "@/lib/format";
-import { formatKoboCompact } from "@/lib/money";
+import { formatKobo } from "@/lib/money";
 import type { BonusBasis, BonusResult, BonusRuleDefinition } from "@/lib/api/types";
 
 /**
@@ -19,9 +19,9 @@ export const BASIS_HELP: Record<BonusBasis, string> = {
   count: "Each service a person worked on counts 1, also when colleagues worked on it with them.",
 };
 
-/** "₦20,000" for money, "60 services" for a count. */
+/** "₦20,000.00" for money, "60 services" for a count. */
 export function formatBasisValue(basis: BonusBasis | null | undefined, value: number): string {
-  return basis === "count" ? `${value} ${value === 1 ? "service" : "services"}` : formatKoboCompact(value);
+  return basis === "count" ? `${value} ${value === 1 ? "service" : "services"}` : formatKobo(value);
 }
 
 /** The formula as one sentence, for example "5% of monthly allocated contribution". */
@@ -35,15 +35,15 @@ export function describeFormula(definition: BonusRuleDefinition): string {
     case "percentage":
       return `${formatBasisPoints(formula.rate_bp)} of ${period} ${basis}`;
     case "per_service":
-      return `${formatKoboCompact(formula.amount_kobo)} for each service ${per}`;
+      return `${formatKobo(formula.amount_kobo)} for each service ${per}`;
     case "threshold":
-      return `${formatKoboCompact(formula.amount_kobo)} ${per} once ${period} ${basis} reaches ${formatBasisValue(definition.basis, formula.threshold)}`;
+      return `${formatKobo(formula.amount_kobo)} ${per} once ${period} ${basis} reaches ${formatBasisValue(definition.basis, formula.threshold)}`;
     case "tiered":
       return `Tiers on ${period} ${basis}: ${describeTiers(formula.tiers)}`;
   }
 }
 
-/** "0% up to ₦300,000, 3% from ₦300,000 to ₦500,000, 5% above ₦500,000". */
+/** "0% up to ₦300,000.00, 3% from ₦300,000.00 to ₦500,000.00, 5% above ₦500,000.00". */
 export function describeTiers(tiers: { from: number; rate_bp: number }[]): string {
   return tiers
     .map((tier, index) => {
@@ -51,10 +51,10 @@ export function describeTiers(tiers: { from: number; rate_bp: number }[]): strin
       const rate = formatBasisPoints(tier.rate_bp);
 
       if (!next) {
-        return index === 0 ? `${rate} of all of it` : `${rate} above ${formatKoboCompact(tier.from)}`;
+        return index === 0 ? `${rate} of all of it` : `${rate} above ${formatKobo(tier.from)}`;
       }
 
-      return index === 0 ? `${rate} up to ${formatKoboCompact(next.from)}` : `${rate} from ${formatKoboCompact(tier.from)} to ${formatKoboCompact(next.from)}`;
+      return index === 0 ? `${rate} up to ${formatKobo(next.from)}` : `${rate} from ${formatKobo(tier.from)} to ${formatKobo(next.from)}`;
     })
     .join(", ");
 }
@@ -68,7 +68,7 @@ export function describeMinimums(definition: BonusRuleDefinition): string | null
   }
 
   if (definition.minimums.allocated_kobo) {
-    parts.push(`at least ${formatKoboCompact(definition.minimums.allocated_kobo)} allocated`);
+    parts.push(`at least ${formatKobo(definition.minimums.allocated_kobo)} allocated`);
   }
 
   return parts.length === 0 ? null : `Only with ${parts.join(" and ")}.`;
@@ -84,7 +84,7 @@ export function describeUnmet(unmet: BonusResult["unmet_minimums"]): string {
     .map((item) =>
       item.measure === "service_count"
         ? `${item.actual} services, the minimum is ${item.required}`
-        : `${formatKoboCompact(item.actual)} allocated, the minimum is ${formatKoboCompact(item.required)}`,
+        : `${formatKobo(item.actual)} allocated, the minimum is ${formatKobo(item.required)}`,
     )
     .join("; ");
 }

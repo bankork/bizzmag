@@ -47,9 +47,8 @@ export function CategoryManager({ type, categories }: Props) {
 
   return (
     <Dialog onOpenChange={() => setFailure(null)}>
-      <DialogTrigger render={<Button variant="outline" />}>
+      <DialogTrigger render={<Button variant="outline" size="icon-sm" aria-label="Manage categories" title="Add, rename or reorder categories" />}>
         <FolderCog aria-hidden />
-        Categories
       </DialogTrigger>
       <DialogContent>
         <DialogTitle>{type === "service" ? "Service categories" : "Product categories"}</DialogTitle>

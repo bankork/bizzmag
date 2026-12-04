@@ -8,13 +8,17 @@ import { cn } from "cn";
 import { RequireAuth } from "@/components/auth/require-auth";
 import { FindAnything } from "@/components/shared/find-anything";
 import { NotificationBell } from "@/components/shared/notification-bell";
+import { PhoneHeaderSlotProvider } from "@/components/shared/phone-header";
+import { ToastProvider } from "@/components/shared/toast";
 import { navCount } from "@/components/shared/work-queue";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import type { AreaKey, WorkQueue } from "@/lib/api/types";
 import { useWorkQueue } from "@/lib/api/notifications";
+import { useOrders } from "@/lib/api/visits";
 import { AreaProvider } from "@/lib/area-links";
 import { useAuth } from "@/lib/auth/auth-provider";
 import { AREAS, areasFor, navFor, navGroupsFor, type NavItem } from "@/lib/auth/areas";
+import { waitingForMe } from "@/lib/visits";
 
 type AreaShellProps = {
   area: AreaKey;
@@ -23,8 +27,12 @@ type AreaShellProps = {
   permissions?: readonly string[];
   /** The employee area is used one-handed on phones, so it gets a bottom bar. */
   mobileFirst?: boolean;
-  /** The page draws its own heading (the dashboard greeting). */
+  /** The page draws its own heading (the dashboard greeting, a staff visit). */
   hideTitle?: boolean;
+  /** Staff Today: the date and "Hi, name" in place of the title. */
+  greeting?: boolean;
+  /** One line under the title saying what the page is for. */
+  subtitle?: string;
   actions?: ReactNode;
   children: ReactNode;
 };
@@ -37,27 +45,29 @@ const COLLAPSED_KEY = "bizzmag.menu.collapsed";
  * waiting, a top bar with search and the area switch, and on phones a menu
  * button that opens the same menu. Staff get a bottom bar instead.
  */
-export function AreaShell({ area, title, permissions, mobileFirst = false, hideTitle = false, actions, children }: AreaShellProps) {
+export function AreaShell({ area, title, subtitle, permissions, mobileFirst = false, hideTitle = false, greeting = false, actions, children }: AreaShellProps) {
   return (
     <RequireAuth permissions={permissions ?? AREAS[area].permissions}>
       <AreaProvider area={area}>
+        <ToastProvider>
         {mobileFirst ? (
-          <PhoneFrame area={area} title={title} actions={actions}>
+          <PhoneFrame area={area} title={title} actions={actions} greeting={greeting} hideTitle={hideTitle}>
             {children}
           </PhoneFrame>
         ) : (
-          <DeskFrame area={area} title={title} actions={actions} hideTitle={hideTitle}>
+          <DeskFrame area={area} title={title} subtitle={subtitle} actions={actions} hideTitle={hideTitle}>
             {children}
           </DeskFrame>
         )}
+        </ToastProvider>
       </AreaProvider>
     </RequireAuth>
   );
 }
 
-type FrameProps = { area: AreaKey; title: string; actions?: ReactNode; hideTitle?: boolean; children: ReactNode };
+type FrameProps = { area: AreaKey; title: string; subtitle?: string; actions?: ReactNode; hideTitle?: boolean; greeting?: boolean; children: ReactNode };
 
-function DeskFrame({ area, title, actions, hideTitle = false, children }: FrameProps) {
+function DeskFrame({ area, title, subtitle, actions, hideTitle = false, children }: FrameProps) {
   const queue = useWorkQueue(true);
   const [collapsed, setCollapsed] = useCollapsed();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -106,8 +116,11 @@ function DeskFrame({ area, title, actions, hideTitle = false, children }: FrameP
 
         <main id="main" className="w-full min-w-0 flex-1 px-4 py-6 sm:px-7 sm:py-7">
           {hideTitle ? null : (
-            <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-              <h1 className="font-heading text-2xl font-extrabold tracking-tight sm:text-[28px]">{title}</h1>
+            <div className="mb-[22px] flex flex-wrap items-end justify-between gap-4">
+              <div className="min-w-0">
+                <h1 className="font-heading text-2xl font-extrabold tracking-[-0.02em] sm:text-[30px]">{title}</h1>
+                {subtitle ? <p className="mt-1 max-w-3xl text-muted-foreground">{subtitle}</p> : null}
+              </div>
               {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
             </div>
           )}
@@ -118,75 +131,115 @@ function DeskFrame({ area, title, actions, hideTitle = false, children }: FrameP
   );
 }
 
-function PhoneFrame({ area, title, actions, children }: FrameProps) {
+function PhoneFrame({ area, title, actions, greeting = false, hideTitle = false, children }: FrameProps) {
   const auth = useAuth();
   const pathname = usePathname();
   const nav = navFor(area, auth.permissions);
   const others = areasFor(auth.permissions).filter((other) => other.key !== area);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [slot, setSlot] = useState<HTMLDivElement | null>(null);
+  const name = auth.me?.user.name ?? "";
+  const first = name.split(/\s+/)[0] ?? "";
 
   return (
-    <div className="flex min-h-dvh flex-1 flex-col">
-      <header className="rounded-b-[28px] bg-sidebar px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-6 text-white">
-        <div className="mx-auto flex max-w-md items-center gap-3">
-          <Logo />
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-xs text-sidebar-foreground">{auth.me?.business.name}</p>
-            <p className="truncate font-heading text-base font-bold">{auth.me?.user.name}</p>
-          </div>
-          <NotificationBell area={area} dark />
-          <Dialog open={menuOpen} onOpenChange={setMenuOpen}>
-            <DialogTrigger aria-label="Open menu" className="inline-flex size-11 items-center justify-center rounded-[14px] bg-white/10 text-white hover:bg-white/15">
-              <Menu className="size-5" aria-hidden />
-            </DialogTrigger>
-            <DialogContent>
-              <DialogTitle>Menu</DialogTitle>
-              <DialogDescription>{others.length > 0 ? "Switch area, or manage your account." : "Your account."}</DialogDescription>
-              <div className="mt-4 space-y-4" onClick={(event) => closeOnLink(event, () => setMenuOpen(false))}>
-                {others.length > 0 ? <AreaSwitch area={area} /> : null}
-                <AccountLinks />
+    <PhoneHeaderSlotProvider value={slot}>
+      <div className="flex min-h-dvh flex-1 flex-col">
+        {hideTitle ? null : (
+          <header className="rounded-b-[28px] bg-sidebar px-5 pt-[max(1.6rem,env(safe-area-inset-top))] pb-5 text-white">
+            <div className="mx-auto flex max-w-md flex-col gap-4">
+              <div className="flex items-center gap-3">
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-xs text-[#cdbfd6]">{greeting ? <TodayLabel /> : name}</p>
+                  <h1 className="truncate font-heading text-2xl font-extrabold tracking-tight">{greeting && first ? `Hi, ${first}` : title}</h1>
+                </div>
+                <NotificationBell area={area} dark />
+                <Dialog open={menuOpen} onOpenChange={setMenuOpen}>
+                  <DialogTrigger
+                    aria-label="Open menu"
+                    className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border-2 border-gold bg-[#3a1d4a] text-sm font-bold text-[#f5e3b3]"
+                  >
+                    {initialsOf(name) || <Menu className="size-5" aria-hidden />}
+                  </DialogTrigger>
+                  <DialogContent>
+                    <DialogTitle>Menu</DialogTitle>
+                    <DialogDescription>{others.length > 0 ? "Switch area, or manage your account." : "Your account."}</DialogDescription>
+                    <div className="mt-4 space-y-4" onClick={(event) => closeOnLink(event, () => setMenuOpen(false))}>
+                      {others.length > 0 ? <AreaSwitch area={area} /> : null}
+                      <AccountLinks />
+                    </div>
+                  </DialogContent>
+                </Dialog>
               </div>
-            </DialogContent>
-          </Dialog>
-        </div>
-        <div className="mx-auto mt-5 flex max-w-md flex-wrap items-end justify-between gap-3">
-          <h1 className="font-heading text-2xl font-extrabold tracking-tight">{title}</h1>
-          {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
-        </div>
-      </header>
+              <div ref={setSlot} className="empty:hidden" />
+              {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
+            </div>
+          </header>
+        )}
 
-      <main id="main" className="mx-auto w-full max-w-md flex-1 px-4 pt-5 pb-28">
-        {children}
-      </main>
+        <main id="main" className={cn("mx-auto w-full max-w-md flex-1 pb-28", hideTitle ? "" : "px-4 pt-[18px]")}>
+          {children}
+        </main>
 
-      {nav.length > 1 ? (
-        <nav
-          aria-label={AREAS[area].title}
-          className="fixed inset-x-3 bottom-[max(0.875rem,env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-md gap-1 rounded-[22px] border bg-card p-1.5 shadow-[0_16px_32px_-16px_rgba(30,14,38,0.35)]"
-        >
-          {nav.map((item) => {
-            const active = isActive(item, area, pathname);
-            const Icon = item.icon;
+        {nav.length > 1 ? (
+          <nav
+            aria-label={AREAS[area].title}
+            className="fixed inset-x-0 bottom-0 z-30 border-t bg-card/95 px-3 pt-2 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-[0_-12px_28px_-22px_rgba(30,14,38,0.45)] backdrop-blur-md"
+          >
+            <div className="mx-auto flex max-w-md">
+              {nav.map((item) => {
+                const active = isActive(item, area, pathname);
+                const Icon = item.icon;
 
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "flex min-h-12 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-2 text-xs font-semibold",
-                  active ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted",
-                )}
-              >
-                <Icon className="size-5" aria-hidden />
-                {item.label}
-              </Link>
-            );
-          })}
-        </nav>
-      ) : null}
-    </div>
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    aria-current={active ? "page" : undefined}
+                    className={cn("flex flex-1 flex-col items-center gap-1 pt-0.5 text-xs", active ? "font-bold text-[#3f1c60]" : "font-semibold text-muted-foreground")}
+                  >
+                    <span className={cn("relative flex h-8 w-[60px] items-center justify-center rounded-2xl", active && "bg-[#efe6f7] text-primary")}>
+                      <Icon className="size-[21px]" strokeWidth={active ? 2 : 1.8} aria-hidden />
+                      {area === "staff" && item.href === "/staff/" ? <WaitingForMe /> : null}
+                    </span>
+                    {item.label}
+                  </Link>
+                );
+              })}
+            </div>
+          </nav>
+        ) : null}
+      </div>
+    </PhoneHeaderSlotProvider>
   );
+}
+
+/** The red count on Today: services assigned to me that nobody has recorded yet. */
+function WaitingForMe() {
+  const orders = useOrders({ status: "open" });
+  const count = waitingForMe(orders.data?.orders ?? []);
+
+  return count > 0 ? (
+    <span
+      aria-label={`${count} waiting`}
+      className="absolute -top-[3px] right-2.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-card bg-[#b4232c] px-1 text-[10px] font-bold text-white"
+    >
+      {count}
+    </span>
+  ) : null;
+}
+
+/** "Thursday 3 December", in the salon's own day. */
+function TodayLabel() {
+  return <>{new Intl.DateTimeFormat("en-NG", { weekday: "long", day: "numeric", month: "long", timeZone: "Africa/Lagos" }).format(new Date())}</>;
+}
+
+function initialsOf(name: string): string {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join("");
 }
 
 function SideMenu({ area, queue, collapsed, onToggle }: { area: AreaKey; queue: WorkQueue | undefined; collapsed: boolean; onToggle?: () => void }) {

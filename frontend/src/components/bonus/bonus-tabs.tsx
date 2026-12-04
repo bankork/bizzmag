@@ -26,7 +26,7 @@ export function BonusTabs() {
             href={tab.href}
             aria-current={pathname === tab.href ? "page" : undefined}
             className={cn(
-              "-mb-px inline-flex h-11 shrink-0 items-center border-b-2 px-3.5 text-sm whitespace-nowrap",
+              "-mb-px inline-flex h-12 shrink-0 items-center border-b-2 px-3 text-sm whitespace-nowrap",
               pathname === tab.href ? "border-primary font-semibold text-accent-foreground" : "border-transparent font-medium text-muted-foreground hover:text-foreground",
             )}
           >
@@ -34,7 +34,6 @@ export function BonusTabs() {
           </Link>
         ))}
       </nav>
-      <p className="text-xs text-muted-foreground">Bonuses are worked out from billed work. This is not payroll.</p>
     </div>
   );
 }

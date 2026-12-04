@@ -56,6 +56,10 @@ export function useMyClosing(day?: string) {
   });
 }
 
+export type ClosingCounts = { submitted: number; draft: number; overdue: number; approved: number };
+
+export type ClosingSummary = { net_difference_kobo: number; short: number; over: number; matched_first_time_percent: number | null };
+
 export function useClosings(filters: ClosingFilters, page: PageQuery = {}) {
   const query: Record<string, string> = {};
 
@@ -65,7 +69,15 @@ export function useClosings(filters: ClosingFilters, page: PageQuery = {}) {
     }
   }
 
-  return useQuery({ queryKey: reportingKeys.closings(filters, page), queryFn: () => apiFetchPage<ClosingBrief>("closings", page, { query }), placeholderData: keepPreviousData });
+  return useQuery({
+    queryKey: reportingKeys.closings(filters, page),
+    queryFn: async () => {
+      const result = await apiFetchPage<ClosingBrief>("closings", page, { query });
+
+      return { ...result, counts: result.meta?.counts as ClosingCounts | undefined, summary: result.meta?.summary as ClosingSummary | undefined };
+    },
+    placeholderData: keepPreviousData,
+  });
 }
 
 export function useClosing(id: number | null) {

@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Staff" };
 
 export default function StaffHome() {
   return (
-    <AreaShell area="staff" title="Today" mobileFirst>
+    <AreaShell area="staff" title="Today" mobileFirst greeting>
       <StaffToday />
     </AreaShell>
   );

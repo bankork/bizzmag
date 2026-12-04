@@ -4,11 +4,10 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { ArrowLeft, Lock, Trash2 } from "lucide-react";
+import { cn } from "cn";
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import { describedBy, FormField } from "@/components/shared/form-field";
 import { Alert } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { usePermissionCatalogue, useRoleMutation, useRoles } from "@/lib/api/admin";
@@ -44,12 +43,12 @@ export function RoleEditor() {
     );
   }
 
-  return <Editor key={role?.id ?? "new"} role={role} catalogue={catalogue.data} />;
+  return <RoleForm key={role?.id ?? "new"} role={role} catalogue={catalogue.data} />;
 }
 
 type Errors = Partial<Record<"name" | "description" | "percent" | "naira" | "permissions", string>>;
 
-function Editor({ role, catalogue }: { role: Role | null; catalogue: PermissionDefinition[] }) {
+export function RoleForm({ role, catalogue, embedded = false, onDiscard }: { role: Role | null; catalogue: PermissionDefinition[]; embedded?: boolean; onDiscard?: () => void }) {
   const router = useRouter();
   const locked = role?.is_owner ?? false;
   const [name, setName] = useState(role?.name ?? "");
@@ -60,6 +59,15 @@ function Editor({ role, catalogue }: { role: Role | null; catalogue: PermissionD
   const [errors, setErrors] = useState<Errors>({});
   const [failure, setFailure] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+
+  const dirty =
+    role === null ||
+    name !== role.name ||
+    description !== (role.description ?? "") ||
+    percent !== (role.discount_cap_bp === null ? "" : trimPercent(role.discount_cap_bp)) ||
+    naira !== (role.discount_cap_kobo === null ? "" : koboToNairaInput(role.discount_cap_kobo)) ||
+    permissions.size !== role.permissions.length ||
+    role.permissions.some((permission) => !permissions.has(permission));
 
   const groups = useMemo(() => {
     const byGroup = new Map<string, PermissionDefinition[]>();
@@ -152,112 +160,128 @@ function Editor({ role, catalogue }: { role: Role | null; catalogue: PermissionD
   }
 
   return (
-    <form noValidate onSubmit={submit} className="space-y-5">
-      <Link href="/admin/roles/" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-        <ArrowLeft className="size-4" aria-hidden />
-        All roles
-      </Link>
+    <form noValidate onSubmit={submit} className="flex flex-col gap-4 pb-24">
+      {embedded ? null : (
+        <Link href="/admin/roles/" className="inline-flex items-center gap-1 self-start text-[13px] font-semibold text-primary hover:underline">
+          <ArrowLeft className="size-4" aria-hidden />
+          All roles
+        </Link>
+      )}
 
       {failure ? <Alert variant="destructive">{failure}</Alert> : null}
-      {saved ? <Alert variant="success">Role saved. Changes apply to each person&apos;s next action.</Alert> : null}
+      {saved && !dirty ? <Alert variant="success">Role saved. Changes apply to each person&apos;s next action.</Alert> : null}
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{role === null ? "New role" : role.name}</CardTitle>
-          {role?.is_system ? <CardDescription>A default role. You can rename it and change what it allows, but not delete it.</CardDescription> : null}
-        </CardHeader>
-        <CardContent className="space-y-4">
+      <section className="flex flex-col gap-4 rounded-[18px] border bg-card p-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h2 className="font-heading text-[22px] font-extrabold">{role === null ? "New role" : role.name}</h2>
+            <p className="text-muted-foreground">{role?.is_system ? "A default role. You can rename it and change what it allows, but not delete it." : role === null ? "Name it, set its discount limit, then choose what it may do." : (role.description ?? "A role you made.")}</p>
+          </div>
+          {role !== null ? (
+            <span className="rounded-full bg-[#f3eef7] px-3 py-1 text-xs font-semibold text-primary">
+              {role.users_count} {role.users_count === 1 ? "person" : "people"}
+            </span>
+          ) : null}
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
           <FormField id="role-name" label="Name" error={errors.name}>
             <Input id="role-name" value={name} onChange={(event) => setName(event.target.value)} aria-invalid={errors.name ? true : undefined} aria-describedby={describedBy("role-name", undefined, errors.name)} />
           </FormField>
           <FormField id="role-description" label="Description (optional)" error={errors.description}>
             <Input id="role-description" value={description} onChange={(event) => setDescription(event.target.value)} />
           </FormField>
-        </CardContent>
-      </Card>
+        </div>
+      </section>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Discount limit</CardTitle>
-          <CardDescription>The most this role can take off a bill without approval. Leave a box empty for no limit. With several roles, the highest limit applies.</CardDescription>
-        </CardHeader>
-        <CardContent className="grid gap-4 sm:grid-cols-2">
-          <FormField id="cap-percent" label="Percentage of the bill" hint={percent.trim() === "" ? "No percentage limit" : undefined} error={errors.percent}>
-            <div className="relative">
-              <Input id="cap-percent" inputMode="decimal" value={percent} onChange={(event) => setPercent(event.target.value)} className="pr-8" aria-invalid={errors.percent ? true : undefined} aria-describedby={describedBy("cap-percent", percent.trim() === "" ? "hint" : undefined, errors.percent)} />
+      {locked ? (
+        <p role="note" className="flex items-center gap-2.5 rounded-xl border border-[#efe0bc] bg-[#faf6ec] px-3.5 py-3 text-[13px] text-[#6e5214]">
+          <Lock className="size-4 shrink-0" aria-hidden />
+          The Owner always has every permission, so the salon can never be locked out.
+        </p>
+      ) : null}
+
+      <section className="flex flex-col gap-3 rounded-[18px] border bg-card p-5">
+        <h3 className="font-heading text-base font-bold">Discount limits</h3>
+        <p className="text-[13px] text-muted-foreground">Above these, the discount waits for a supervisor and the bill does not change. Leave a box empty for no limit. With several roles, the highest limit applies.</p>
+        <div className="flex flex-wrap gap-3.5">
+          <FormField id="cap-percent" label="Up to" hint={percent.trim() === "" ? "No percentage limit" : undefined} error={errors.percent}>
+            <div className="relative w-[150px]">
+              <Input id="cap-percent" inputMode="decimal" value={percent} onChange={(event) => setPercent(event.target.value)} className="pr-8 font-bold" aria-invalid={errors.percent ? true : undefined} aria-describedby={describedBy("cap-percent", percent.trim() === "" ? "hint" : undefined, errors.percent)} />
               <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-muted-foreground">%</span>
             </div>
           </FormField>
-          <FormField id="cap-naira" label="Most per bill" hint={naira.trim() === "" ? "No naira limit" : undefined} error={errors.naira}>
-            <div className="relative">
-              <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-muted-foreground">₦</span>
-              <Input id="cap-naira" inputMode="decimal" value={naira} onChange={(event) => setNaira(event.target.value)} className="pl-7" aria-invalid={errors.naira ? true : undefined} aria-describedby={describedBy("cap-naira", naira.trim() === "" ? "hint" : undefined, errors.naira)} />
+          <FormField id="cap-naira" label="And at most, per bill" hint={naira.trim() === "" ? "No naira limit" : undefined} error={errors.naira}>
+            <div className="relative w-[190px]">
+              <span className="pointer-events-none absolute inset-y-0 left-0 flex w-9 items-center justify-center rounded-l-xl bg-[#f6f3f8] text-sm font-semibold text-muted-foreground">₦</span>
+              <Input id="cap-naira" inputMode="decimal" value={naira} onChange={(event) => setNaira(event.target.value)} className="pl-11 font-bold" aria-invalid={errors.naira ? true : undefined} aria-describedby={describedBy("cap-naira", naira.trim() === "" ? "hint" : undefined, errors.naira)} />
             </div>
           </FormField>
-        </CardContent>
-      </Card>
+        </div>
+      </section>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>What this role may do</CardTitle>
-          {locked ? (
-            <CardDescription className="flex items-center gap-1.5">
-              <Lock className="size-3.5" aria-hidden />
-              The Owner role always keeps full control, so its permissions cannot be changed.
-            </CardDescription>
-          ) : (
-            <CardDescription>{permissions.size} of {catalogue.length} selected.</CardDescription>
-          )}
-        </CardHeader>
-        <CardContent className="space-y-5">
-          {errors.permissions ? <Alert variant="destructive">{errors.permissions}</Alert> : null}
-          {groups.map(([group, items]) => (
-            <fieldset key={group} className="space-y-2">
-              <legend className="text-sm font-semibold">{group}</legend>
-              <div className="grid gap-1.5 sm:grid-cols-2">
-                {items.map((permission) => (
-                  <label key={permission.name} className="flex items-start gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-muted/50">
-                    <input
-                      type="checkbox"
-                      className="mt-0.5 size-4 accent-primary"
-                      checked={permissions.has(permission.name)}
-                      disabled={locked}
-                      onChange={(event) => toggle(permission.name, event.target.checked)}
-                    />
-                    <span>{permission.label}</span>
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-          ))}
-        </CardContent>
-        <CardFooter className="justify-between">
-          <Button type="submit" disabled={save.isPending}>
-            {save.isPending ? "Saving..." : role === null ? "Create role" : "Save role"}
-          </Button>
-          {role !== null && !role.is_system ? (
-            <ConfirmDialog
-              destructive
-              trigger={
-                <>
-                  <Trash2 aria-hidden />
-                  Delete role
-                </>
-              }
-              title={`Delete ${role.name}?`}
-              description={role.users_count > 0 ? `${role.users_count} people have this role. Give them another role first.` : "Nobody has this role. Deleting it cannot be undone."}
-              confirmLabel="Delete role"
-              onConfirm={async () => {
-                await remove.mutateAsync(undefined);
-                router.replace("/admin/roles/");
-              }}
-            />
+      {errors.permissions ? <Alert variant="destructive">{errors.permissions}</Alert> : null}
+      {groups.map(([group, items]) => (
+        <section key={group} className="overflow-hidden rounded-[18px] border bg-card">
+          <div className="flex items-center justify-between gap-3 bg-[#faf8fc] px-5 py-3.5">
+            <h3 className="font-heading text-[15px] font-bold">{group}</h3>
+            <span className="text-xs text-muted-foreground">
+              {items.filter((permission) => permissions.has(permission.name)).length} of {items.length}
+            </span>
+          </div>
+          <fieldset>
+            <legend className="sr-only">{group}</legend>
+            {items.map((permission) => (
+              <label key={permission.name} className={cn("flex items-center gap-3 border-t border-[#f3eff6] px-5 py-3 text-sm", locked ? "cursor-default" : "cursor-pointer hover:bg-[#fbf8fd]")}>
+                <input type="checkbox" className="size-5 shrink-0 accent-primary" checked={permissions.has(permission.name)} disabled={locked} onChange={(event) => toggle(permission.name, event.target.checked)} />
+                <span className="min-w-0 flex-1 font-semibold">{permission.label}</span>
+                {MONEY.test(permission.name) ? <span className="rounded-full bg-danger-soft px-2 py-0.5 text-[11px] font-bold text-[#a1202a]">Money</span> : null}
+              </label>
+            ))}
+          </fieldset>
+        </section>
+      ))}
+
+      {role !== null && !role.is_system ? (
+        <div className="flex justify-end">
+          <ConfirmDialog
+            destructive
+            trigger={
+              <>
+                <Trash2 aria-hidden />
+                Delete role
+              </>
+            }
+            title={`Delete ${role.name}?`}
+            description={role.users_count > 0 ? `${role.users_count} people have this role. Give them another role first.` : "Nobody has this role. Deleting it cannot be undone."}
+            confirmLabel="Delete role"
+            onConfirm={async () => {
+              await remove.mutateAsync(undefined);
+              router.replace("/admin/roles/");
+            }}
+          />
+        </div>
+      ) : null}
+
+      {dirty ? (
+        <div role="region" aria-label="Unsaved changes" className="fixed inset-x-4 bottom-5 z-40 mx-auto flex max-w-2xl flex-wrap items-center gap-3 rounded-2xl bg-sidebar py-3 pr-3 pl-[18px] text-white shadow-[0_20px_40px_-16px_rgba(30,14,38,0.6)] md:left-[calc(15rem+1rem)] xl:left-[calc(16rem+1rem)]">
+          <span aria-hidden className="size-2 rounded-full bg-gold" />
+          <span className="flex-1 font-medium">{role === null ? "A new role, not saved yet" : `Changes to ${role.name} apply at their next click`}</span>
+          {role !== null || onDiscard ? (
+            <button type="button" onClick={() => (onDiscard ? onDiscard() : router.replace("/admin/roles/"))} className="h-10 rounded-[10px] bg-white/10 px-3.5 font-semibold">
+              Discard
+            </button>
           ) : null}
-        </CardFooter>
-      </Card>
+          <button type="submit" disabled={save.isPending} className="h-10 rounded-[10px] bg-gold px-4 font-bold text-[#1e0e26] disabled:opacity-70">
+            {save.isPending ? "Saving..." : role === null ? "Create role" : "Save role"}
+          </button>
+        </div>
+      ) : null}
     </form>
   );
 }
+
+/** Permissions that move or give away money get a small warning chip. */
+const MONEY = /^(payment|refund|discount|transfer|invoice\.(void|amend)|bonus\.(pay|approve)|closing\.(approve|reopen))/;
 
 function trimPercent(basisPoints: number): string {
   return formatBasisPoints(basisPoints).replace(/%$/, "");

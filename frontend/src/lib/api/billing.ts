@@ -16,10 +16,16 @@ export const billKeys = {
   preview: (orderId: number) => ["bills", "preview", orderId] as const,
   invoices: (filters: InvoiceFilters) => ["bills", "invoices", filters] as const,
   invoice: (id: number) => ["bills", "invoice", id] as const,
-  exceptions: (reviewed: ExceptionFilter, page: PageQuery = {}) => ["bills", "exceptions", reviewed, page] as const,
+  exceptions: (reviewed: ExceptionFilter, group: ExceptionGroup, page: PageQuery = {}) => ["bills", "exceptions", reviewed, group, page] as const,
 };
 
-export type InvoiceFilters = { q?: string; page?: number; perPage?: number; owed?: boolean };
+export type InvoicePayment = "all" | "owed" | "unpaid" | "part_paid" | "paid" | "refunded";
+
+export type InvoiceFilters = { q?: string; page?: number; perPage?: number; payment?: InvoicePayment; period?: "today" | "week" | "month" | "all"; method?: "cash" | "pos" | "transfer" | "any" };
+
+type Sums = { invoices: number; total_kobo: number; paid_kobo: number; balance_kobo: number };
+
+export type InvoiceListSummary = { period: { from: string | null; to: string | null }; billed_kobo: number; paid_kobo: number; invoices: number; owed_kobo: number; overdue: { invoices: number; balance_kobo: number }; view: Sums };
 
 export type ExceptionFilter = "all" | "no" | "yes";
 
@@ -36,9 +42,23 @@ export function useInvoices(filters: InvoiceFilters) {
   return useQuery({
     queryKey: billKeys.invoices(filters),
     queryFn: async () => {
-      const result = await apiFetch<InvoiceSummary[]>("invoices", { query: { "filter[q]": filters.q || undefined, "filter[payment]": filters.owed ? "owed" : undefined, page: filters.page, per_page: filters.perPage } });
+      const result = await apiFetch<InvoiceSummary[]>("invoices", {
+        query: {
+          "filter[q]": filters.q || undefined,
+          "filter[payment]": filters.payment && filters.payment !== "all" ? filters.payment : undefined,
+          "filter[period]": filters.period && filters.period !== "all" ? filters.period : undefined,
+          "filter[method]": filters.method && filters.method !== "any" ? filters.method : undefined,
+          page: filters.page,
+          per_page: filters.perPage,
+        },
+      });
 
-      return { invoices: result.data, pagination: result.meta?.pagination as Pagination | undefined };
+      return {
+        invoices: result.data,
+        pagination: result.meta?.pagination as Pagination | undefined,
+        counts: result.meta?.counts as Record<"all" | "unpaid" | "part_paid" | "paid" | "refunded", number> | undefined,
+        summary: result.meta?.summary as InvoiceListSummary | undefined,
+      };
     },
     placeholderData: keepPreviousData,
   });
@@ -52,10 +72,22 @@ export function useInvoice(id: number | null) {
   });
 }
 
-export function useExceptions(reviewed: ExceptionFilter, page: PageQuery = {}) {
+export type ExceptionGroup = "all" | "high" | "bills" | "money";
+
+export type ExceptionCounts = { to_review: number; high: number; bills: number; money: number; reviewed: number };
+
+export type ExceptionSummary = { money_kobo: number; oldest: { at: string; label: string } | null; reviewed_this_week: number; reviewers: string[] };
+
+export function useExceptions(reviewed: ExceptionFilter, group: ExceptionGroup = "all", page: PageQuery = {}) {
   return useQuery({
-    queryKey: billKeys.exceptions(reviewed, page),
-    queryFn: () => apiFetchPage<ExceptionRow>("exceptions", page, { query: { "filter[reviewed]": reviewed === "all" ? undefined : reviewed } }),
+    queryKey: billKeys.exceptions(reviewed, group, page),
+    queryFn: async () => {
+      const result = await apiFetchPage<ExceptionRow>("exceptions", page, {
+        query: { "filter[reviewed]": reviewed === "all" ? undefined : reviewed, "filter[group]": group === "all" ? undefined : group },
+      });
+
+      return { ...result, counts: result.meta?.counts as ExceptionCounts | undefined, summary: result.meta?.summary as ExceptionSummary | undefined };
+    },
     placeholderData: keepPreviousData,
     refetchInterval: 60_000,
   });

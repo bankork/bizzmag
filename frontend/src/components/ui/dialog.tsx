@@ -30,6 +30,26 @@ function DialogContent({ className, closeClassName, children, ...props }: Dialog
   );
 }
 
+/** A sheet that rises from the bottom of a phone, with a grab handle (the staff design). */
+function SheetContent({ className, children, ...props }: DialogPrimitive.Popup.Props) {
+  return (
+    <DialogPrimitive.Portal>
+      <DialogPrimitive.Backdrop className="fixed inset-0 z-50 bg-[#1e0e26]/50 transition-opacity duration-150 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0" />
+      <DialogPrimitive.Popup
+        data-slot="sheet-content"
+        className={cn(
+          "fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[90dvh] w-full max-w-md flex-col gap-4 overflow-y-auto rounded-t-[28px] bg-card px-5 pt-2.5 pb-[max(1.75rem,env(safe-area-inset-bottom))] outline-none transition-transform duration-[250ms] ease-out data-[ending-style]:translate-y-full data-[starting-style]:translate-y-full motion-reduce:transition-none",
+          className,
+        )}
+        {...props}
+      >
+        <span aria-hidden className="h-[5px] w-10 shrink-0 self-center rounded-full bg-[#ddd3e4]" />
+        {children}
+      </DialogPrimitive.Popup>
+    </DialogPrimitive.Portal>
+  );
+}
+
 function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
   return <DialogPrimitive.Title className={cn("pr-8 font-heading text-xl font-extrabold", className)} {...props} />;
 }
@@ -42,4 +62,4 @@ function DialogFooter({ className, ...props }: ComponentProps<"div">) {
   return <div className={cn("mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end", className)} {...props} />;
 }
 
-export { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle, DialogTrigger };
+export { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle, DialogTrigger, SheetContent };

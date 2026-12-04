@@ -69,11 +69,10 @@ describe("StaffVisit", () => {
     vi.stubGlobal("fetch", fetchMock);
     renderWithAuth(<StaffVisit />, ADA);
 
-    fireEvent.click(await screen.findByRole("button", { name: /Knotless braids, Medium/ }));
+    fireEvent.click(await screen.findByRole("button", { name: "I did this" }));
     expect(screen.queryByText(/₦/)).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "I did this" }));
 
-    expect(await screen.findByText("Recorded. Thank you.")).toBeTruthy();
+    expect(await screen.findByText("Recorded under your name. The desk sees it now.")).toBeTruthy();
     const [[url, init]] = submitCalls(fetchMock);
     expect(String(url)).toMatch(/\/order-items\/11\/executions$/);
     expect(JSON.parse(String(init?.body))).toEqual({ contributor_employee_ids: [] });
@@ -84,11 +83,10 @@ describe("StaffVisit", () => {
     vi.stubGlobal("fetch", fetchMock);
     renderWithAuth(<StaffVisit />, ADA);
 
-    fireEvent.click(await screen.findByRole("button", { name: /Knotless braids, Medium/ }));
-    fireEvent.click(screen.getByRole("button", { name: "I did this" }));
+    fireEvent.click(await screen.findByRole("button", { name: "I did this" }));
     expect(await screen.findByText("Something went wrong.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "I did this" }));
-    await screen.findByText("Recorded. Thank you.");
+    await screen.findByText("Recorded under your name. The desk sees it now.");
 
     const keys = submitCalls(fetchMock).map(([, init]) => (init?.headers as Record<string, string>)["Idempotency-Key"]);
     expect(keys).toHaveLength(2);
@@ -101,10 +99,9 @@ describe("StaffVisit", () => {
     vi.stubGlobal("fetch", fetchMock);
     renderWithAuth(<StaffVisit />, ADA);
 
-    fireEvent.click(await screen.findByRole("button", { name: /Knotless braids, Medium/ }));
-    fireEvent.click(screen.getByRole("button", { name: "I did this" }));
+    fireEvent.click(await screen.findByRole("button", { name: "I did this" }));
 
-    expect(await screen.findByText("Someone has just recorded this. You can join them below.")).toBeTruthy();
+    expect(await screen.findByText("Someone has just recorded this. You can join them.")).toBeTruthy();
     await waitFor(() => expect(fetchMock.mock.calls.filter(([url]) => String(url).endsWith("/orders/5")).length).toBeGreaterThanOrEqual(2));
   });
 
@@ -113,8 +110,7 @@ describe("StaffVisit", () => {
     vi.stubGlobal("fetch", fetchMock);
     renderWithAuth(<StaffVisit />, ADA);
 
-    fireEvent.click(await screen.findByRole("button", { name: /Knotless braids, Medium/ }));
-    fireEvent.click(screen.getByRole("button", { name: "With colleagues" }));
+    fireEvent.click(await screen.findByRole("button", { name: "With colleagues" }));
     fireEvent.click(await screen.findByLabelText("Bisi"));
     fireEvent.click(screen.getByRole("button", { name: "We did this (2 people)" }));
 

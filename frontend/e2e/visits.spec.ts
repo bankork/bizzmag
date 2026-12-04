@@ -20,9 +20,11 @@ async function openGuestVisit(desk: Page, guest: string, service: string): Promi
   return new URL(desk.url()).searchParams.get("id") ?? "";
 }
 
+/** The card for one service on the staff visit page; every card is open on the page. */
 async function openOnPhone(phone: Page, visitId: string, service: string) {
   await phone.goto(`/staff/visit/?id=${visitId}`);
-  await phone.getByRole("button", { name: new RegExp(service) }).click();
+
+  return phone.getByRole("region", { name: new RegExp(service) });
 }
 
 test("three stylists on their own phones make one record with an equal split, and the second is offered Join", async ({ page, browser }) => {
@@ -38,16 +40,16 @@ test("three stylists on their own phones make one record with an equal split, an
   await openOnPhone(funmilayo, visitId, "Cornrows");
 
   await chiamaka.getByRole("button", { name: "I did this" }).click();
-  await expect(chiamaka.getByText("Recorded. Thank you.")).toBeVisible();
+  await expect(chiamaka.getByText("Recorded under your name. The desk sees it now.")).toBeVisible();
 
   await funmilayo.getByRole("button", { name: "I did this" }).click();
-  await expect(funmilayo.getByText("Someone has just recorded this. You can join them below.")).toBeVisible();
-  await funmilayo.getByRole("button", { name: "Join" }).click();
-  await expect(funmilayo.getByText("You are on this service now.")).toBeVisible();
+  await expect(funmilayo.getByText("Someone has just recorded this. You can join them.")).toBeVisible();
+  await funmilayo.getByRole("button", { name: "I helped, join" }).click();
+  await expect(funmilayo.getByText("You joined. The credit is split by the service rule.")).toBeVisible();
 
   await openOnPhone(blessing, visitId, "Cornrows");
-  await blessing.getByRole("button", { name: "Join" }).click();
-  await expect(blessing.getByText("You are on this service now.")).toBeVisible();
+  await blessing.getByRole("button", { name: "I helped, join" }).click();
+  await expect(blessing.getByText("You joined. The credit is split by the service rule.")).toBeVisible();
 
   await page.reload();
   const people = page.getByRole("list", { name: "People on this service" });
@@ -69,8 +71,8 @@ test("a stylist asks for an extra service, it waits for approval, and a supervis
   await dialog.getByLabel("Which service?").fill("Deep conditioning");
   await dialog.getByRole("button", { name: "Add Deep conditioning treatment" }).click();
   await dialog.getByLabel("Note (optional)").fill("Her ends are dry");
-  await dialog.getByRole("button", { name: "Ask for Deep conditioning treatment" }).click();
-  await expect(hauwa.getByText("Waiting for approval")).toBeVisible();
+  await dialog.getByRole("button", { name: "Send to supervisor" }).click();
+  await expect(hauwa.getByText("Waiting for a supervisor. You will see the answer under the bell.")).toBeVisible();
 
   await page.reload();
   await expect(page.getByText("Waiting for approval", { exact: true })).toBeVisible();
@@ -81,11 +83,11 @@ test("a stylist asks for an extra service, it waits for approval, and a supervis
   await expect(request).toContainText("Deep conditioning treatment");
   await expect(request).toContainText("Her ends are dry");
   await request.getByRole("button", { name: "Approve" }).click();
-  await ngozi.getByRole("dialog").getByRole("button", { name: "Approve" }).click();
   await expect(ngozi.getByRole("listitem").filter({ hasText: "Folake" })).toHaveCount(0);
 
   await page.reload();
   await expect(page.getByText("Waiting for approval")).toHaveCount(0);
+  await hauwa.goto("/staff/");
   await hauwa.getByRole("button", { name: /^Notifications/ }).click();
   await expect(hauwa.getByText("Extra service approved: Deep conditioning treatment")).toBeVisible();
 });
@@ -97,7 +99,7 @@ test("a cashier cannot remove a recorded service, in the screen or through the A
   const zainab = await personOnOwnPhone(browser, "zainab@adunni.test");
   await openOnPhone(zainab, visitId, "Classic manicure");
   await zainab.getByRole("button", { name: "I did this" }).click();
-  await expect(zainab.getByText("Recorded. Thank you.")).toBeVisible();
+  await expect(zainab.getByText("Recorded under your name. The desk sees it now.")).toBeVisible();
 
   await page.reload();
   await expect(page.getByText("Done", { exact: true })).toBeVisible();
@@ -118,7 +120,7 @@ test("a cashier cannot remove a recorded service, in the screen or through the A
 
 test("an employee's view of a visit has no prices or contact details, on screen or from the API", async ({ browser }) => {
   const efe = await personOnOwnPhone(browser, "efe@adunni.test");
-  await expect(efe.getByRole("heading", { name: "Today" })).toBeVisible();
+  await expect(efe.getByRole("heading", { name: /^Hi, Efe/ })).toBeVisible();
   await expect(efe.getByRole("list", { name: "Open visits" })).toBeVisible();
   await expect(efe.getByText(/₦/)).toHaveCount(0);
 

@@ -64,7 +64,10 @@ export function VisitBoard() {
   return (
     <div className="flex flex-col gap-[22px]">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <p className="text-muted-foreground">Oldest first. The board refreshes by itself every minute.</p>
+        <div className="min-w-0">
+          <h1 className="font-heading text-2xl font-extrabold tracking-[-0.02em] sm:text-[30px]">Visits</h1>
+          <p className="mt-1 text-muted-foreground">Oldest first. The board refreshes by itself every minute.</p>
+        </div>
         <div className="flex flex-[1_1_360px] flex-wrap justify-end gap-2.5">
           <form
             role="search"

@@ -26,9 +26,9 @@ async function openGuestVisit(desk: Page, guest: string, services: string[]): Pr
 
 async function recordOnPhone(phone: Page, visitId: string, service: string) {
   await phone.goto(`/staff/visit/?id=${visitId}`);
-  await phone.getByRole("button", { name: new RegExp(service) }).click();
-  await phone.getByRole("button", { name: "I did this" }).click();
-  await expect(phone.getByText("Recorded. Thank you.")).toBeVisible();
+  const card = phone.getByRole("region", { name: new RegExp(service) });
+  await card.getByRole("button", { name: "I did this" }).click();
+  await expect(card.getByText("Recorded under your name. The desk sees it now.")).toBeVisible();
 }
 
 async function api(page: Page, method: "GET" | "POST" | "PATCH", path: string, data?: unknown, extra: Record<string, string> = {}) {
@@ -58,11 +58,11 @@ test("an unrecorded service stops the cashier, and a supervisor bills it with an
   const dialog = ngozi.getByRole("dialog");
   await dialog.getByLabel("Reason").fill("Wash was done; Funmilayo forgot to record it");
   await dialog.getByRole("button", { name: "Finalise, ₦14,000.00" }).click();
-  await expect(ngozi.getByText(/Billed on invoice INV-/)).toBeVisible();
+  await expect(ngozi.getByRole("link", { name: "Open invoice" })).toBeVisible();
 
   const owner = await person(browser, "adunni@adunni.test");
   await owner.goto("/admin/review-queue/");
-  const row = owner.getByRole("list", { name: "Exceptions" }).getByRole("listitem").filter({ hasText: "Bisola" });
+  const row = owner.getByRole("table", { name: "Exceptions" }).getByRole("row").filter({ hasText: "Bisola" });
   await expect(row.filter({ hasText: "Billed with an exception" })).toBeVisible();
 });
 
@@ -121,9 +121,8 @@ test("a cashier's 20% discount waits for the supervisor, who approves it in Appr
   await ngozi.goto("/admin/approvals/");
   const request = ngozi.getByRole("listitem").filter({ hasText: "Chidinma" });
   await expect(request).toContainText("Discount");
-  await expect(request).toContainText("₦14,400.00 if approved");
+  await expect(request).toContainText("If approved₦14,400.00");
   await request.getByRole("button", { name: "Approve" }).click();
-  await ngozi.getByRole("dialog").getByRole("button", { name: "Approve" }).click();
   await expect(ngozi.getByRole("listitem").filter({ hasText: "Chidinma" })).toHaveCount(0);
 
   await page.goto(`/desk/visit/?id=${visitId}`);

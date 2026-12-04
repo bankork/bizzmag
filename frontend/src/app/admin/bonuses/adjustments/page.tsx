@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Bonus adjustments" };
 
 export default function BonusAdjustmentsPage() {
   return (
-    <AreaShell area="admin" title="Bonus adjustments" permissions={["bonus.approve"]}>
+    <AreaShell area="admin" title="Bonus adjustments" subtitle="Worked out from credited work each period, checked by you, then paid. Nothing is paid without approval." permissions={["bonus.approve"]}>
       <BonusAdjustments />
     </AreaShell>
   );

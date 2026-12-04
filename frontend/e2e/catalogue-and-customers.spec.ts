@@ -6,8 +6,8 @@ const BROWSER_HEADERS = { Accept: "application/json", Origin: "http://127.0.0.1:
 test("the owner adds a service with variants, changes a price and sees it in the history", async ({ page }) => {
   await signInAndWait(page, "adunni@adunni.test");
   await page.getByRole("navigation", { name: "Owner and admin" }).getByRole("link", { name: "Catalogue" }).click();
-  await expect(page.getByRole("heading", { name: "Braids" })).toBeVisible();
-  await expect(page.getByText("3 variants from ₦30,000").first()).toBeVisible();
+  await expect(page.getByRole("complementary", { name: "Categories" }).getByRole("button", { name: /^Braids/ })).toBeVisible();
+  await expect(page.getByText("3 variants from ₦30,000.00").first()).toBeVisible();
 
   await page.getByRole("link", { name: "Add service" }).click();
   await page.getByLabel("Name", { exact: true }).fill("Fulani braids");
@@ -22,12 +22,12 @@ test("the owner adds a service with variants, changes a price and sees it in the
   await page.getByLabel("Variant price in naira").fill("35,000");
   await page.getByRole("button", { name: "Add variant" }).click();
   await expect(page.getByLabel("Name of Medium")).toBeVisible();
-  await expect(page.getByText("Example on ₦35,000")).toBeVisible();
-  await expect(page.getByText("3 people: primary ₦21,000, each assistant ₦7,000")).toBeVisible();
+  await expect(page.getByText("Example on ₦35,000.00")).toBeVisible();
+  await expect(page.getByText("3 people: primary ₦21,000.00, each assistant ₦7,000.00")).toBeVisible();
 
   await page.getByLabel("Price of Medium in naira").fill("38,000");
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(page.getByText("Medium: Price ₦35,000 to ₦38,000")).toBeVisible();
+  await expect(page.getByText("Medium: Price ₦35,000.00 to ₦38,000.00")).toBeVisible();
 });
 
 test("the desk adds a customer and is warned when the number is already used", async ({ page }) => {
@@ -51,7 +51,6 @@ test("the desk adds a customer and is warned when the number is already used", a
   }
 
   await page.getByLabel("Search customers").fill("08170007070");
-  await page.getByRole("button", { name: "Search", exact: true }).click();
   await expect(page.getByRole("link", { name: /Ireti Balogun/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /Ronke Balogun/ })).toBeVisible();
 });

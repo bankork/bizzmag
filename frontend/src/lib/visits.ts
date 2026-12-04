@@ -77,6 +77,11 @@ export function timeOpen(openedAt: string, now: Date = new Date()): string {
 }
 
 /** UI-010: the visits with my own assignments first, then the oldest first. */
+/** Services on these visits assigned to me that nobody has recorded yet. */
+export function waitingForMe(orders: Order[]): number {
+  return orders.reduce((count, order) => count + order.items.filter((item) => item.assigned_to_me && acceptsWork(item) && item.work === null).length, 0);
+}
+
 export function forStaff(orders: Order[]): Order[] {
   const mine = (order: Order) => order.items.some((item) => item.assigned_to_me && acceptsWork(item) && item.work === null);
 

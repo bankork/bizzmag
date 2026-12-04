@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Staff member" };
 
 export default function EditStaffPage() {
   return (
-    <AreaShell area="admin" title="Staff" permissions={["user.manage"]}>
+    <AreaShell area="admin" title="Staff member" permissions={["user.manage"]} hideTitle>
       <Suspense fallback={<RecordSkeleton />}>
         <StaffEditor />
       </Suspense>

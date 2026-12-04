@@ -165,6 +165,50 @@ export type Customer = {
   removed_at: string | null;
   version: number;
   created_at: string | null;
+  visits?: number;
+  last_visit_at?: string | null;
+  spent_kobo?: number;
+  owes_kobo?: number;
+};
+
+export type CustomerSegment = "all" | "regular" | "new" | "owing" | "removed";
+
+export type CustomerSort = "recent" | "name" | "spent" | "balance" | "visits";
+
+export type CustomerListSummary = { customers: number; added_this_month: number; regulars: number; first_visit_this_month: number; owed_kobo: number; owing: number };
+
+export type CustomerBill = {
+  invoice_id: number;
+  number: string;
+  order_id: number;
+  reference: string;
+  billed_day: string;
+  items: string[];
+  total_kobo: number;
+  paid_kobo: number;
+  balance_kobo: number;
+  status: "paid" | "partially_paid" | "unpaid" | "voided";
+};
+
+export type CustomerProfile = {
+  customer: Customer;
+  added_by: string | null;
+  figures: {
+    visits: number;
+    first_visit_at: string | null;
+    last_visit_at: string | null;
+    spent_kobo: number;
+    bills: number;
+    average_bill_kobo: number;
+    owes_kobo: number;
+    owing_bills: number;
+    oldest_owed_day: string | null;
+  } | null;
+  usually_books: { name: string; count: number }[];
+  served_by: { employee_id: number; name: string; job_title: string | null; count: number }[];
+  bills: CustomerBill[] | null;
+  payments: { kind: "payment" | "refund"; amount_kobo: number; method: string; at: string; by: string; reference: string; reversed: boolean }[] | null;
+  activity: { action: string; at: string; by: string | null; fields: string[] }[];
 };
 
 export type DuplicateMatch = { id: number; name: string };
@@ -395,6 +439,8 @@ export type InvoiceSummary = {
   paid_kobo?: number;
   balance_kobo?: number;
   payment_status?: "paid" | "partially_paid" | "unpaid" | "voided";
+  /** In lists only: the services and products on the bill. */
+  items?: string[];
 };
 
 export type WorkQueue = Partial<Record<"approvals" | "unpaid_bills" | "closings_to_approve" | "transfers_to_confirm" | "review_queue" | "bonuses_to_approve" | "bonuses_to_pay", number>>;
@@ -406,6 +452,9 @@ export type Invoice = InvoiceSummary & {
   exception: { reason: string; by: string; at: string; discrepancies: { code: DiscrepancyCode; item_name: string | null }[] } | null;
   paid_kobo: number;
   balance_kobo: number;
+  salon?: { name: string | null; address: string | null; phone: string | null };
+  customer?: { id: number; phone_display: string | null; visits: number } | null;
+  served_by?: string[];
 };
 
 export type ExceptionRow = {
@@ -447,7 +496,7 @@ export type MyWork = Execution & {
   my_share_bp: number | null;
 };
 
-export type CustomerVisit = { id: number; reference: string; status: OrderStatus; opened_at: string; items: string[]; subtotal_kobo: number };
+export type CustomerVisit = { id: number; reference: string; status: OrderStatus; opened_at: string; items: string[]; done_by?: string[]; subtotal_kobo: number };
 
 export type AppNotification = {
   id: number;
@@ -475,6 +524,8 @@ export type Payment = {
   recorded_by: { id: number; name: string };
   business_day: string;
   receipt: { id: number; number: string; part_payment: boolean } | null;
+  /** The optional proof: a POS slip, transfer screenshot or PDF. */
+  proof?: { name: string; mime_type: string; size_bytes: number; by: string } | null;
   reversal: { kind: "manual" | "transfer_rejected"; reason: string; by: string; at: string } | null;
   transfer_status: TransferStatus | null;
   verification: { status: "verified" | "rejected"; reason: string | null; by: string; at: string } | null;
@@ -712,11 +763,22 @@ export type ImportRow = {
   created_id: number | null;
 };
 
-export type AuditItem = TimelineEvent & { subject_type: string | null; subject_id: number | null; order_id: number | null };
+export type AuditKind = "money" | "price" | "access" | "settings" | "visit" | "other";
+
+export type AuditItem = TimelineEvent & {
+  subject_type: string | null;
+  subject_id: number | null;
+  order_id: number | null;
+  order_reference?: string | null;
+  kind?: AuditKind;
+  ip_address?: string | null;
+  before?: Record<string, unknown> | null;
+  after?: Record<string, unknown> | null;
+};
 
 export type AuditPage = { items: AuditItem[]; page: number; has_more: boolean; pagination: Pagination };
 
-export type AuditFilters = { from?: string; to?: string; actor_id?: number; action?: string; order_reference?: string; page?: number; per_page?: number };
+export type AuditFilters = { from?: string; to?: string; actor_id?: number; action?: string; order_reference?: string; kind?: Exclude<AuditKind, "other">; q?: string; page?: number; per_page?: number };
 
 /** Phase 7: staff performance (SRS §4.17) and bonuses (§4.18). */
 export type ProvisionalFigures = { services: number; value_kobo: number; estimated_share_kobo: number };
@@ -738,11 +800,15 @@ export type PerformanceBreakdown = { id: number; name: string; services: number;
 
 export type PersonPerformance = PerformanceSummary & { by_service: PerformanceBreakdown[]; by_category: PerformanceBreakdown[] };
 
-export type MyPerformance = { period: { from: string; to: string; preset: string }; person: PersonPerformance | null };
+export type MyPerformance = {
+  period: { from: string; to: string; preset: string };
+  person: (PersonPerformance & { weeks?: { start: string; end: string; services: number }[]; previous?: { from: string; to: string; services: number } }) | null;
+};
 
 export type TeamPerformance = {
   period: { from: string; to: string; preset: string };
   people: PerformanceSummary[];
+  by_weekday?: { day: string; services: number }[];
   totals: { services: number; allocated_kobo: number; collected_kobo: number; net_service_kobo: number; without_work_kobo: number; reconciles: boolean };
 };
 
@@ -847,7 +913,8 @@ export type BonusLine = {
   definition?: BonusRuleDefinition;
   breakdown?: BonusResult & { figures: { allocated_kobo: number; collected_kobo: number; services: number }; in_scope: boolean };
   adjustments?: BonusAdjustment[];
-  inputs?: BonusInput[];
+  /** How many bills it used and what they came to; the rows come a page at a time. */
+  inputs_summary?: { count: number; allocated_kobo: number; collected_kobo: number };
 };
 
 export type BonusRunBrief = {

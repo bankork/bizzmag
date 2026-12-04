@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Catalogue" };
 
 export default function CataloguePage() {
   return (
-    <AreaShell area="admin" title="Services and products" permissions={["catalogue.manage"]}>
+    <AreaShell area="admin" title="Catalogue" subtitle="Services and products, their prices, and how credit is shared when more than one person works." permissions={["catalogue.manage"]}>
       <CatalogueList />
     </AreaShell>
   );

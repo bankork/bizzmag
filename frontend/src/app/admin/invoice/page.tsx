@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Invoice" };
 
 export default function AdminInvoicePage() {
   return (
-    <AreaShell area="admin" title="Invoice" permissions={["invoice.view"]}>
+    <AreaShell area="admin" title="Invoice" permissions={["invoice.view"]} hideTitle>
       <Suspense fallback={<RecordSkeleton />}>
         <InvoiceView />
       </Suspense>

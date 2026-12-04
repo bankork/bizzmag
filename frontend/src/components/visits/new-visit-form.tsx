@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Trash2, UserRound, X } from "lucide-react";
 import { AddCustomerDialog } from "@/components/customers/add-customer-dialog";
@@ -12,6 +12,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { useCustomer } from "@/lib/api/customers";
 import { ApiError } from "@/lib/api/errors";
 import type { Customer } from "@/lib/api/types";
 import { useVisitMutation, visitRequests } from "@/lib/api/visits";
@@ -30,7 +31,16 @@ type Line = { key: number; choice: VisitChoice; quantity: number; employeeIds: n
 export function NewVisitForm() {
   const auth = useAuth();
   const router = useRouter();
-  const [customer, setCustomer] = useState<Customer | null>(null);
+  const params = useSearchParams();
+  const [picked, setPicked] = useState<Customer | null>(null);
+  const [cleared, setCleared] = useState(false);
+  // Started from a customer's page: /desk/visits/new/?customer=12.
+  const preset = useCustomer(Number(params.get("customer")) > 0 && !cleared ? Number(params.get("customer")) : null);
+  const customer = picked ?? (cleared || preset.data?.is_removed ? null : (preset.data ?? null));
+  const setCustomer = (next: Customer | null) => {
+    setPicked(next);
+    setCleared(next === null);
+  };
   const [guest, setGuest] = useState({ name: "", phone: "" });
   const [lines, setLines] = useState<Line[]>([]);
   const [nextKey, setNextKey] = useState(1);

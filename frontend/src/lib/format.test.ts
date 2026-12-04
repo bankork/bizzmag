@@ -41,7 +41,7 @@ describe("rates and amounts", () => {
 
   it("describes discount limits in plain words", () => {
     expect(describeDiscountCap(null, null)).toBe("No limit");
-    expect(describeDiscountCap(1000, 500000)).toBe("Up to 10% and at most ₦5,000 per bill");
+    expect(describeDiscountCap(1000, 500000)).toBe("Up to 10% and at most ₦5,000.00 per bill");
     expect(describeDiscountCap(3000, null)).toBe("Up to 30%");
     expect(describeDiscountCap(0, 0)).toBe("No discounts");
   });

@@ -20,13 +20,3 @@ export function formatKobo(kobo: number): string {
 
   return `${negative ? "-" : ""}₦${grouped}.${koboPart}`;
 }
-
-/**
- * Whole-naira display without kobo, for compact places such as dashboard tiles.
- * Rounds half up to the nearest naira.
- */
-export function formatKoboCompact(kobo: number): string {
-  const rounded = Math.sign(kobo) * Math.floor((Math.abs(kobo) + 50) / 100) * 100;
-
-  return formatKobo(rounded).replace(/\.00$/, "");
-}

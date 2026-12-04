@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { ArrowLeft, Receipt, ReceiptText, UserRound } from "lucide-react";
+import { ArrowLeft, Check, Receipt, ReceiptText, UserRound } from "lucide-react";
+import { cn } from "cn";
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import { FormField } from "@/components/shared/form-field";
 import { BillPanel } from "@/components/billing/bill-panel";
@@ -16,17 +17,16 @@ import { ReasonDialog } from "@/components/visits/reason-dialog";
 import { ServiceStateBadge } from "@/components/visits/service-state-badge";
 import { StaffPicker } from "@/components/visits/staff-picker";
 import { VisitHistory } from "@/components/visits/visit-history";
-import { initials } from "@/components/shared/kit";
+import { initials, UnderlineTab, UnderlineTabs } from "@/components/shared/kit";
 import { useNow } from "@/components/visits/visit-board";
 import { CorrectDialog, RecordWorkDialog, SplitDialog } from "@/components/visits/work-actions";
 import { Alert } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { ApiError } from "@/lib/api/errors";
 import type { Customer, Order, OrderItem } from "@/lib/api/types";
+import { useCustomerProfile } from "@/lib/api/customers";
 import { useOrder, useVisitMutation, visitRequests, workRequests } from "@/lib/api/visits";
 import { useAuth } from "@/lib/auth/auth-provider";
 import { formatDateTime, parseNaira } from "@/lib/format";
@@ -61,22 +61,51 @@ export function VisitDetail() {
   }
 
   const visit = order.data;
+  const seesMoney = auth.can("payment.record") || auth.can("order.view_all");
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <Link href={links.visits} className="inline-flex items-center gap-1 self-start text-[13px] font-semibold text-primary hover:text-accent-foreground">
         <ArrowLeft className="size-4" aria-hidden />
         Visits
       </Link>
       <VisitHeader visit={visit} now={now} />
-      <VisitLinks visit={visit} />
       {visit.status === "cancelled" ? <Alert variant="info">Cancelled: {visit.cancel_reason}</Alert> : null}
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between gap-2">
-          <CardTitle>Services and products</CardTitle>
-          {visit.subtotal_kobo !== undefined ? <span className="font-heading text-lg font-extrabold tabular-nums">{formatKobo(visit.subtotal_kobo)}</span> : null}
-        </CardHeader>
-        <CardContent className="space-y-3">
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_420px]">
+        <ItemsAndHistory visit={visit} />
+        <aside aria-label="Bill and payments" className="flex min-w-0 flex-col gap-4">
+          {visit.status !== "cancelled" && auth.can("invoice.view") ? <BillPanel orderId={visit.id} /> : null}
+          {seesMoney ? <PaymentsPanel orderId={visit.id} /> : null}
+          {visit.customer_id && auth.can("customer.view") ? <CustomerCard customerId={visit.customer_id} /> : null}
+        </aside>
+      </div>
+    </div>
+  );
+}
+
+/** The services on the visit, and (for supervisors) every step taken on it, as tabs. */
+function ItemsAndHistory({ visit }: { visit: Order }) {
+  const auth = useAuth();
+  const [tab, setTab] = useState<"items" | "history">("items");
+  const showHistory = auth.can("order.view_all");
+
+  return (
+    <section aria-label="Services and products" className="min-w-0 rounded-[18px] border bg-card">
+      <div className="flex items-center justify-between gap-3 px-5">
+        <UnderlineTabs label="Visit">
+          <UnderlineTab active={tab === "items"} onClick={() => setTab("items")}>
+            Services and products
+          </UnderlineTab>
+          {showHistory ? (
+            <UnderlineTab active={tab === "history"} onClick={() => setTab("history")}>
+              History
+            </UnderlineTab>
+          ) : null}
+        </UnderlineTabs>
+        {tab === "items" && visit.subtotal_kobo !== undefined ? <span className="font-heading text-lg font-extrabold tabular-nums">{formatKobo(visit.subtotal_kobo)}</span> : null}
+      </div>
+      {tab === "items" ? (
+        <div className="flex flex-col gap-3 p-5">
           <ul className="flex flex-col gap-2.5" aria-label="Items">
             {visit.items.map((item) => (
               <li key={item.id} className="rounded-[14px] border">
@@ -84,13 +113,45 @@ export function VisitDetail() {
               </li>
             ))}
           </ul>
-          {visit.subtotal_kobo !== undefined && visit.status === "open" ? <p className="text-xs text-muted-foreground">Prices before discounts and tax. The bill below shows what the customer pays.</p> : null}
-        </CardContent>
-      </Card>
-      {visit.status !== "cancelled" && auth.can("invoice.view") ? <BillPanel orderId={visit.id} /> : null}
-      {auth.can("payment.record") || auth.can("order.view_all") ? <PaymentsPanel orderId={visit.id} /> : null}
-      {auth.can("order.view_all") ? <VisitHistory orderId={visit.id} /> : null}
-    </div>
+          {visit.subtotal_kobo !== undefined && visit.status === "open" ? <p className="text-xs text-muted-foreground">Prices before discounts and tax. The bill shows what the customer pays.</p> : null}
+        </div>
+      ) : (
+        <div className="p-5">
+          <VisitHistory orderId={visit.id} embedded />
+        </div>
+      )}
+    </section>
+  );
+}
+
+/** Who the customer is, in a line or two: visits so far and what they owe on other bills. */
+function CustomerCard({ customerId }: { customerId: number }) {
+  const profile = useCustomerProfile(customerId);
+  const area = useArea();
+  const auth = useAuth();
+  const base = area === "admin" || !auth.can("order.create") ? "/admin/customers/" : "/desk/customers/";
+  const data = profile.data;
+
+  if (!data) {
+    return null;
+  }
+
+  const visits = data.figures?.visits;
+  const favourite = data.usually_books[0]?.name;
+  const owes = data.figures?.owes_kobo ?? 0;
+
+  return (
+    <section aria-label="Customer" className="flex flex-col gap-2 rounded-[18px] bg-plum px-5 py-[18px] text-[#ede3f2]">
+      <p className="text-xs font-semibold text-gold">Customer</p>
+      <Link href={`${base}edit/?id=${customerId}`} className="font-bold text-white hover:underline">
+        {data.customer.name}
+        {visits !== undefined ? ` · ${visits} ${visits === 1 ? "visit" : "visits"}` : ""}
+      </Link>
+      <p className="text-[13px] text-[#cdbfd6]">
+        {favourite ? `Usually books ${favourite.toLowerCase()}. ` : ""}
+        {data.figures ? (owes > 0 ? `Owes ${formatKobo(owes)} on ${data.figures.owing_bills} ${data.figures.owing_bills === 1 ? "bill" : "bills"}.` : "Owes nothing on older bills.") : ""}
+      </p>
+    </section>
   );
 }
 
@@ -122,9 +183,9 @@ function VisitLinks({ visit }: { visit: Order }) {
   }
 
   return (
-    <nav aria-label="On this visit" className="flex flex-wrap gap-2">
+    <nav aria-label="On this visit" className="flex flex-wrap gap-2 pt-1.5">
       {items.map((item) => {
-        const className = "inline-flex h-9 items-center gap-2 rounded-[10px] border border-input bg-card px-3.5 text-sm font-semibold text-accent-foreground hover:bg-muted";
+        const className = "inline-flex h-8 items-center gap-1.5 rounded-[9px] bg-[#f6f2f9] px-3 text-[13px] font-semibold text-accent-foreground hover:bg-muted";
         const content = (
           <>
             <item.icon className="size-4" aria-hidden />
@@ -151,44 +212,80 @@ function VisitHeader({ visit, now }: { visit: Order; now: Date }) {
   const auth = useAuth();
   const isOpen = visit.status === "open";
   const cancel = useVisitMutation(visitRequests.cancelVisit);
+  const services = visit.items.filter((item) => acceptsWork(item));
+  const recorded = services.filter((item) => item.work).length;
+  const billed = visit.status === "finalised";
+  const payment = visit.payment;
+  const paid = billed && payment?.balance_kobo === 0;
+  const status = isOpen
+    ? { label: "Open", className: "bg-info-soft text-info" }
+    : visit.status === "cancelled"
+      ? { label: "Cancelled", className: "bg-danger-soft text-[#a1202a]" }
+      : { label: visit.invoice ? `Billed, ${visit.invoice.number}` : "Billed", className: "bg-success-soft text-success" };
+  const steps = [
+    { label: "Opened", note: `${formatDateTime(visit.opened_at)}`, done: true },
+    { label: "Work recorded", note: services.length === 0 ? "No services" : `${recorded} of ${services.length} ${services.length === 1 ? "service" : "services"}`, done: services.length > 0 && recorded === services.length },
+    { label: "Billed", note: billed ? (visit.invoice?.number ?? "Billed") : visit.status === "cancelled" ? "Cancelled" : "Not yet", done: billed },
+    { label: "Paid", note: payment ? (paid ? "Settled" : payment.balance_kobo ? `${formatKobo(payment.balance_kobo)} to pay` : `${formatKobo(payment.paid_kobo)} so far`) : "", done: paid },
+  ];
+  const current = steps.findIndex((step) => !step.done);
 
   return (
-    <div className="flex flex-col gap-4 rounded-[18px] border bg-card p-5 sm:flex-row sm:items-start sm:justify-between">
-      <div className="flex min-w-0 items-start gap-3.5">
-        <span aria-hidden className="flex size-[52px] shrink-0 items-center justify-center rounded-full bg-muted text-base font-bold text-primary">
+    <section aria-label="Visit" className="flex flex-col gap-[22px] rounded-[20px] border bg-card px-6 py-[22px]">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+        <span aria-hidden className="flex size-[60px] shrink-0 items-center justify-center rounded-[18px] bg-[#f3eef7] font-heading text-[22px] font-extrabold text-primary">
           {initials(visit.customer_name)}
         </span>
-        <div className="min-w-0 space-y-1">
-          <p className="text-xs text-muted-foreground tabular-nums">
-            {visit.reference} · opened {formatDateTime(visit.opened_at)} by {visit.opened_by}
-            {isOpen ? ` · open ${timeOpen(visit.opened_at, now)}` : ""}
-          </p>
-          <div className="flex flex-wrap items-center gap-2">
+        <div className="min-w-0 flex-1 space-y-1">
+          <div className="flex flex-wrap items-center gap-2.5">
             <h1 className="font-heading text-[26px] leading-tight font-extrabold tracking-tight">{visit.customer_name}</h1>
-            <Badge variant={isOpen ? "info" : visit.status === "cancelled" ? "danger" : "success"}>{isOpen ? "Open" : visit.status === "cancelled" ? "Cancelled" : visit.invoice ? `Billed, ${visit.invoice.number}` : "Billed"}</Badge>
+            <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-semibold", status.className)}>{status.label}</span>
           </div>
-          {visit.phone_display ? <p className="text-sm text-muted-foreground tabular-nums">{visit.phone_display}</p> : null}
+          <p className="text-[13px] text-muted-foreground">
+            <span className="tabular-nums">{visit.reference}</span> · opened {formatDateTime(visit.opened_at)} by {visit.opened_by}
+            {isOpen ? ` · open ${timeOpen(visit.opened_at, now)}` : ""}
+            {visit.phone_display ? <span className="tabular-nums"> · {visit.phone_display}</span> : null}
+          </p>
+          <VisitLinks visit={visit} />
         </div>
+        {isOpen ? (
+          <div className="flex flex-wrap gap-2">
+            {auth.can("order.item.add") ? <AddItemDialog orderId={visit.id} /> : null}
+            {visit.is_guest && auth.can("customer.associate") ? <LinkCustomerDialog orderId={visit.id} /> : null}
+            {auth.can("order.cancel") ? (
+              <ReasonDialog
+                trigger="Cancel visit"
+                triggerVariant="destructive"
+                triggerSize="default"
+                title="Cancel this visit"
+                description="For a customer who left. Every item is removed, and any recorded work is cancelled with the same reason."
+                confirmLabel="Cancel visit"
+                destructive
+                onConfirm={(reason) => cancel.mutateAsync({ orderId: visit.id, reason })}
+              />
+            ) : null}
+          </div>
+        ) : null}
       </div>
-      {isOpen ? (
-        <div className="flex flex-wrap gap-2">
-          {auth.can("order.item.add") ? <AddItemDialog orderId={visit.id} /> : null}
-          {visit.is_guest && auth.can("customer.associate") ? <LinkCustomerDialog orderId={visit.id} /> : null}
-          {auth.can("order.cancel") ? (
-            <ReasonDialog
-              trigger="Cancel visit"
-              triggerVariant="destructive"
-              triggerSize="default"
-              title="Cancel this visit"
-              description="For a customer who left. Every item is removed, and any recorded work is cancelled with the same reason."
-              confirmLabel="Cancel visit"
-              destructive
-              onConfirm={(reason) => cancel.mutateAsync({ orderId: visit.id, reason })}
-            />
-          ) : null}
-        </div>
+      {visit.status !== "cancelled" ? (
+        <ol aria-label="Progress" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {steps.map((step, index) => (
+            <li key={step.label} aria-current={index === current ? "step" : undefined} className="flex flex-col gap-2">
+              <span className={cn("h-1 rounded-full", step.done ? "bg-success" : index === current ? "bg-gold" : "bg-[#efe8f4]")} />
+              <span className="flex items-start gap-2">
+                <span className={cn("flex size-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold", step.done ? "bg-success text-white" : index === current ? "bg-gold-soft text-gold-text" : "bg-[#f1ecf4] text-muted-foreground")}>
+                  {step.done ? <Check className="size-3" aria-hidden /> : index + 1}
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-[13px] font-semibold">{step.label}</span>
+                  <span className="block truncate text-xs text-muted-foreground">{step.note}</span>
+                </span>
+              </span>
+            </li>
+          ))}
+        </ol>
       ) : null}
-    </div>
+    </section>
   );
 }
 

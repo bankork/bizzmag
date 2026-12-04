@@ -14,7 +14,8 @@ test("a stylist sees her own figures with what each one means, and nobody else's
   await phone.goto("/staff/performance/");
 
   await expect(phone.getByRole("heading", { name: "My performance" })).toBeVisible();
-  await phone.getByRole("button", { name: "This week" }).click();
+  await expect(phone.getByRole("group", { name: "Services per week" }).getByRole("button")).toHaveCount(5);
+  await phone.getByText("All my figures and bonuses").click();
   await expect(phone.getByText("Allocated contribution")).toBeVisible();
   await expect(phone.getByText(/Not revenue, for information only/)).toBeVisible();
   await expect(phone.getByText("My bonuses", { exact: true })).toBeVisible();

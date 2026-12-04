@@ -5,8 +5,7 @@ test("an employee signs in with their email and lands in the staff area", async 
   await signIn(page, "chiamaka@adunni.test");
 
   await expect(page).toHaveURL(/\/staff\/$/);
-  await expect(page.getByRole("heading", { name: "Today" })).toBeVisible();
-  await expect(page.getByText("Adunni Hair & Beauty Studio")).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Hi, Chiamaka/ })).toBeVisible();
 });
 
 test("a cashier signs in with a phone number written the local way", async ({ page }) => {

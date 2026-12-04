@@ -16,8 +16,8 @@ function entry(overrides: Partial<CatalogueHistoryEntry>): CatalogueHistoryEntry
 
 describe("describePrice", () => {
   it("shows a single price, or the cheapest variant", () => {
-    expect(describePrice(item({}))).toBe("₦40,000");
-    expect(describePrice(item({ has_variants: true, price_kobo: null, variants: [item({ price_kobo: 5_500_000 }), item({ price_kobo: 3_000_000 })] }))).toBe("2 variants from ₦30,000");
+    expect(describePrice(item({}))).toBe("₦40,000.00");
+    expect(describePrice(item({ has_variants: true, price_kobo: null, variants: [item({ price_kobo: 5_500_000 }), item({ price_kobo: 3_000_000 })] }))).toBe("2 variants from ₦30,000.00");
     expect(describePrice(item({ has_variants: true, price_kobo: null, variants: [] }))).toBe("No variants yet");
   });
 
@@ -41,7 +41,7 @@ describe("describeItemChange", () => {
   it("spells out a price change on a variant", () => {
     expect(
       describeItemChange(entry({ before: { price_kobo: 4_000_000, name: "Medium" }, after: { price_kobo: 4_500_000, name: "Medium" }, item: { id: 2, name: "Medium", is_variant: true } })),
-    ).toBe("Medium: Price ₦40,000 to ₦45,000");
+    ).toBe("Medium: Price ₦40,000.00 to ₦45,000.00");
   });
 
   it("lists other changed settings", () => {
@@ -49,7 +49,7 @@ describe("describeItemChange", () => {
   });
 
   it("describes creation and activation", () => {
-    expect(describeItemChange(entry({ action: "catalogue.item_created", after: { price_kobo: 800_000 } }))).toBe("Added at ₦8,000");
+    expect(describeItemChange(entry({ action: "catalogue.item_created", after: { price_kobo: 800_000 } }))).toBe("Added at ₦8,000.00");
     expect(describeItemChange(entry({ action: "catalogue.item_deactivated" }))).toBe("Deactivated");
   });
 });

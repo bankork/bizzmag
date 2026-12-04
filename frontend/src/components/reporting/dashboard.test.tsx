@@ -40,9 +40,9 @@ describe("Dashboard", () => {
     vi.stubGlobal("fetch", fetchMock);
     renderWithAuth(<Dashboard />, OWNER);
 
-    expect((await screen.findByTestId("billed")).textContent).toBe("₦60,000");
-    expect(screen.getByTestId("collected").textContent).toBe("₦43,000");
-    expect(screen.getByTestId("outstanding").textContent).toBe("₦27,000");
+    expect((await screen.findByTestId("billed")).textContent).toBe("₦60,000.00");
+    expect(screen.getByTestId("collected").textContent).toBe("₦43,000.00");
+    expect(screen.getByTestId("outstanding").textContent).toBe("₦27,000.00");
     expect(screen.getByRole("list", { name: "Review queue" }).textContent).toContain("End of day does not match");
     expect(screen.getByRole("list", { name: "Closings that do not match" }).textContent).toContain("-₦2,000.00");
 

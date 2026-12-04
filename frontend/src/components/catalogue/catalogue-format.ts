@@ -1,11 +1,11 @@
 import type { CatalogueHistoryEntry, CatalogueItem } from "@/lib/api/types";
 import { formatBasisPoints } from "@/lib/format";
-import { formatKoboCompact } from "@/lib/money";
+import { formatKobo } from "@/lib/money";
 
-/** "₦40,000", "3 variants from ₦30,000", "No price yet". */
+/** "₦40,000.00", "3 variants from ₦30,000.00", "No price yet". */
 export function describePrice(item: CatalogueItem): string {
   if (!item.has_variants) {
-    return typeof item.price_kobo === "number" ? formatKoboCompact(item.price_kobo) : "";
+    return typeof item.price_kobo === "number" ? formatKobo(item.price_kobo) : "";
   }
 
   const prices = (item.variants ?? []).map((variant) => variant.price_kobo).filter((price): price is number => typeof price === "number");
@@ -15,7 +15,7 @@ export function describePrice(item: CatalogueItem): string {
     return "No variants yet";
   }
 
-  return `${count} ${count === 1 ? "variant" : "variants"} from ${formatKoboCompact(Math.min(...prices))}`;
+  return `${count} ${count === 1 ? "variant" : "variants"} from ${formatKobo(Math.min(...prices))}`;
 }
 
 /** "Shared equally", "Primary 60%, assistants share 40%". */
@@ -52,7 +52,7 @@ export function describeItemChange(entry: CatalogueHistoryEntry): string {
   const before = (entry.before ?? {}) as ItemSnapshot;
   const after = (entry.after ?? {}) as ItemSnapshot;
   const subject = entry.item.is_variant ? `${entry.item.name ?? "Variant"}: ` : "";
-  const price = (value: unknown) => (typeof value === "number" ? formatKoboCompact(value) : "no price");
+  const price = (value: unknown) => (typeof value === "number" ? formatKobo(value) : "no price");
 
   switch (entry.action) {
     case "catalogue.item_created":

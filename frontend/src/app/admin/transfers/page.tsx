@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Transfers" };
 
 export default function TransfersPage() {
   return (
-    <AreaShell area="admin" title="Bank transfers" permissions={["transfer.verify"]}>
+    <AreaShell area="admin" title="Bank transfers" subtitle="The desk records a transfer when the customer shows the alert. Check your bank app, then confirm each one here." permissions={["transfer.verify"]}>
       <TransfersList />
     </AreaShell>
   );

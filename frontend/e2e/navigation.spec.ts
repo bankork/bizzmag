@@ -16,7 +16,7 @@ test("the desk lists bills not fully paid and the menu shows how many", async ({
   const invoices = page.getByRole("table", { name: "Invoices" });
   await expect(page.getByText(/bills? with money owed\./)).toBeVisible();
   await expect(invoices.getByText(/owed|Unpaid/).first()).toBeVisible();
-  await expect(invoices.getByText("Paid", { exact: true })).toHaveCount(0);
+  await expect(invoices.getByRole("cell", { name: "Paid", exact: true })).toHaveCount(0);
   await expect(page.getByRole("navigation", { name: "Front desk" }).getByRole("link", { name: /Invoices, \d+ waiting/ })).toBeVisible();
 });
 
@@ -38,7 +38,7 @@ test("the owner finds a visit, an invoice or a customer from any page, and the a
   await expect(page).toHaveURL(/\/admin\/invoice\/\?id=\d+/);
 
   // N5: from the invoice to its visit, whose invoice, payments and customer are linked at the top.
-  await page.getByRole("link", { name: /^visit V-/ }).click();
+  await page.getByRole("complementary", { name: "Invoice summary" }).getByRole("link", { name: /^Visit V-/ }).click();
   await expect(page).toHaveURL(/\/admin\/visit\/\?id=\d+/);
   const onVisit = page.getByRole("navigation", { name: "On this visit" });
   await expect(onVisit.getByRole("link", { name: /^Invoice INV-/ })).toBeVisible();

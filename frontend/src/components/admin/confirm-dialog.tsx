@@ -7,7 +7,10 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, Di
 import { ApiError } from "@/lib/api/errors";
 
 type ConfirmDialogProps = {
-  trigger: ReactNode;
+  /** Leave out to open it from elsewhere with `open` and `onOpenChange`. */
+  trigger?: ReactNode;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
   title: string;
   description: ReactNode;
   confirmLabel: string;
@@ -23,8 +26,13 @@ type ConfirmDialogProps = {
  * Asks before an action that changes someone's access. Shows the server's
  * message if the action is refused.
  */
-export function ConfirmDialog({ trigger, title, description, confirmLabel, destructive = false, triggerVariant, triggerSize = "default", children, onConfirm }: ConfirmDialogProps) {
-  const [open, setOpen] = useState(false);
+export function ConfirmDialog({ trigger, open: controlled, onOpenChange, title, description, confirmLabel, destructive = false, triggerVariant, triggerSize = "default", children, onConfirm }: ConfirmDialogProps) {
+  const [uncontrolled, setUncontrolled] = useState(false);
+  const open = controlled ?? uncontrolled;
+  const setOpen = (next: boolean) => {
+    setUncontrolled(next);
+    onOpenChange?.(next);
+  };
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
 
@@ -50,7 +58,7 @@ export function ConfirmDialog({ trigger, title, description, confirmLabel, destr
         setFailure(null);
       }}
     >
-      <DialogTrigger render={<Button variant={triggerVariant ?? (destructive ? "destructive" : "outline")} size={triggerSize} />}>{trigger}</DialogTrigger>
+      {trigger !== undefined ? <DialogTrigger render={<Button variant={triggerVariant ?? (destructive ? "destructive" : "outline")} size={triggerSize} />}>{trigger}</DialogTrigger> : null}
       <DialogContent>
         <DialogTitle>{title}</DialogTitle>
         <DialogDescription>{description}</DialogDescription>

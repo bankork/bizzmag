@@ -54,6 +54,7 @@ test("the owner turns VAT on and the change appears in the history", async ({ pa
 test("the owner sees a live preview of a new invoice number format", async ({ page }) => {
   await signInAndWait(page, "adunni@adunni.test");
   await page.goto("/admin/settings/");
+  await page.getByRole("navigation", { name: "Settings sections" }).getByRole("button", { name: /^Numbering/ }).click();
 
   const invoice = page.getByLabel("Invoice number");
   await invoice.fill("ADU/{YY}/{SEQ}");

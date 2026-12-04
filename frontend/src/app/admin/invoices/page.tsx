@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Invoices" };
 /** The invoice list, opened from the Admin menu (navigation review N1). */
 export default function AdminInvoicesPage() {
   return (
-    <AreaShell area="admin" title="Invoices" permissions={["invoice.view"]}>
+    <AreaShell area="admin" title="Invoices" permissions={["invoice.view"]} hideTitle>
       <Suspense fallback={<TableSkeleton />}>
         <InvoiceList />
       </Suspense>

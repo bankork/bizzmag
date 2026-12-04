@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Reports" };
 
 export default function ReportsPage() {
   return (
-    <AreaShell area="admin" title="Reports" permissions={["report.financial"]}>
+    <AreaShell area="admin" title="Reports" subtitle="Pick a report and a period. Billed is dated at the bill, collected at the payment." permissions={["report.financial"]}>
       <Suspense fallback={<TableSkeleton />}>
         <ReportsView />
       </Suspense>

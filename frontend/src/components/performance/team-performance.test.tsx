@@ -26,10 +26,10 @@ describe("TeamPerformance", () => {
     renderWithAuth(<TeamPerformance />, makeMe({ permissions: ["report.team"] }));
 
     const reconciliation = await screen.findByTestId("reconciliation");
-    expect(reconciliation.textContent).toContain("Allocated to staff ₦40,000.00 of net service revenue ₦45,000.00");
+    expect(reconciliation.textContent).toContain("₦40,000.00 credited to staff of ₦45,000.00 service revenue");
     expect(reconciliation.textContent).toContain("₦5,000.00 is on services billed without recorded work");
     expect(reconciliation.textContent).toContain("add up to the revenue report");
-    expect(screen.getByText("+1 not billed yet")).toBeTruthy();
+    expect(screen.getByText(/\+1 not billed yet/)).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Open Chiamaka Eze" }));
     const detail = await screen.findByTestId("person-detail");

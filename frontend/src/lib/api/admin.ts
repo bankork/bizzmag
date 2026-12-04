@@ -9,7 +9,11 @@ import type { BusinessSettings, HistoryEntry, Pagination, PermissionDefinition, 
  * the saved record from the server, which replaces the cached copy.
  */
 
-export type UserFilters = { q?: string; status?: "active" | "disabled" | ""; page?: number; perPage?: number };
+export type StaffGroup = "everyone" | "salon_work" | "desk" | "leads" | "disabled";
+
+export type UserFilters = { q?: string; status?: "active" | "disabled" | ""; group?: StaffGroup; page?: number; perPage?: number };
+
+export type StaffSummary = { signed_in_today: number; accounts: number; services_this_month: number; credited_people: number; need_new_password: number };
 
 export const adminKeys = {
   users: (filters: UserFilters) => ["users", filters] as const,
@@ -26,10 +30,21 @@ export function useUsers(filters: UserFilters) {
     queryKey: adminKeys.users(filters),
     queryFn: async () => {
       const result = await apiFetch<StaffUser[]>("users", {
-        query: { "filter[q]": filters.q || undefined, "filter[status]": filters.status || undefined, page: filters.page, per_page: filters.perPage },
+        query: {
+          "filter[q]": filters.q || undefined,
+          "filter[status]": filters.status || (filters.group === "everyone" ? "active" : undefined),
+          "filter[group]": filters.group && filters.group !== "everyone" ? filters.group : undefined,
+          page: filters.page,
+          per_page: filters.perPage,
+        },
       });
 
-      return { users: result.data, pagination: result.meta?.pagination as Pagination | undefined };
+      return {
+        users: result.data as (StaffUser & { services_this_month?: number | null })[],
+        pagination: result.meta?.pagination as Pagination | undefined,
+        counts: result.meta?.counts as Record<StaffGroup, number> | undefined,
+        summary: result.meta?.summary as StaffSummary | undefined,
+      };
     },
     placeholderData: keepPreviousData,
   });

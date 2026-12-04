@@ -165,7 +165,8 @@ function readCookie(name: string): string | null {
 export { ApiError };
 
 /** One page of a list, with where it sits in the whole (meta.pagination). */
-export type Paged<T> = { items: T[]; pagination: Pagination | undefined };
+/** One page of a list; meta carries any extra figures the endpoint sends with it. */
+export type Paged<T> = { items: T[]; pagination: Pagination | undefined; meta?: Record<string, unknown> };
 
 /** Page and page size, sent as ?page= and ?per_page=. */
 export type PageQuery = { page?: number; perPage?: number };
@@ -177,5 +178,5 @@ export async function apiFetchPage<T>(path: string, page: PageQuery = {}, option
     query: { ...(options.query ?? {}), page: page.page && page.page > 1 ? page.page : undefined, per_page: page.perPage },
   });
 
-  return { items: result.data, pagination: result.meta?.pagination as Pagination | undefined };
+  return { items: result.data, pagination: result.meta?.pagination as Pagination | undefined, meta: result.meta as Record<string, unknown> | undefined };
 }

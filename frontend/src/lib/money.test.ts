@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatKobo, formatKoboCompact } from "./money";
+import { formatKobo } from "./money";
 
 describe("formatKobo", () => {
   it.each([
@@ -16,12 +16,5 @@ describe("formatKobo", () => {
 
   it("refuses fractional kobo, which would mean money was calculated with floats", () => {
     expect(() => formatKobo(100.5)).toThrow(RangeError);
-  });
-});
-
-describe("formatKoboCompact", () => {
-  it("rounds half up to the nearest naira and drops the kobo", () => {
-    expect(formatKoboCompact(4547250)).toBe("₦45,473");
-    expect(formatKoboCompact(4547249)).toBe("₦45,472");
   });
 });

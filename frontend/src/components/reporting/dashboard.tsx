@@ -30,7 +30,7 @@ import type { Dashboard as DashboardData, ExceptionRow, PeriodQuery } from "@/li
 import { useAreaLinks } from "@/lib/area-links";
 import { useAuth } from "@/lib/auth/auth-provider";
 import { formatBusinessDay, formatDateTime } from "@/lib/format";
-import { formatKobo, formatKoboCompact } from "@/lib/money";
+import { formatKobo } from "@/lib/money";
 
 const METHODS = [
   { key: "cash", label: "Cash", colour: "bg-primary" },
@@ -137,12 +137,12 @@ function DashboardBody({ data, aside }: { data: DashboardData; aside?: ReactNode
   return (
     <>
       <ul aria-label="Money" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Kpi label="Billed" icon={Receipt} value={formatKoboCompact(figures.billed_kobo)} note={`${figures.invoices} bill${figures.invoices === 1 ? "" : "s"}, dated at the bill`} testId="billed" />
-        <Kpi label="Collected" icon={Wallet} value={formatKoboCompact(figures.collected_kobo)} note="Payments less refunds, dated at the payment" testId="collected" dark />
+        <Kpi label="Billed" icon={Receipt} value={formatKobo(figures.billed_kobo)} note={`${figures.invoices} bill${figures.invoices === 1 ? "" : "s"}, dated at the bill`} testId="billed" />
+        <Kpi label="Collected" icon={Wallet} value={formatKobo(figures.collected_kobo)} note="Payments less refunds, dated at the payment" testId="collected" dark />
         <Kpi
           label="Outstanding today"
           icon={Clock}
-          value={formatKoboCompact(figures.outstanding_kobo)}
+          value={formatKobo(figures.outstanding_kobo)}
           note={`Owed on ${figures.outstanding_invoices} bill${figures.outstanding_invoices === 1 ? "" : "s"}, whatever the period`}
           testId="outstanding"
         />
@@ -294,7 +294,7 @@ function WhoDidTheWork({ data }: { data: DashboardData }) {
                 <div className="flex justify-between gap-2 text-[13px]">
                   <span className="truncate font-semibold">{person.name}</span>
                   <span className="shrink-0 text-muted-foreground tabular-nums">
-                    {person.services} · {formatKoboCompact(person.allocated_kobo)}
+                    {person.services} · {formatKobo(person.allocated_kobo)}
                   </span>
                 </div>
                 <span className="block h-1.5 rounded-full bg-[#f1ecf4]" aria-hidden>
@@ -417,7 +417,7 @@ function OwedByAge({ data }: { data: DashboardData }) {
               <span className="block h-2 rounded bg-primary" style={{ width: `${age.balance_kobo === 0 ? 0 : Math.max(3, (age.balance_kobo / most) * 100)}%` }} />
             </span>
             <span className="text-right font-semibold tabular-nums">
-              {formatKoboCompact(age.balance_kobo)} <span className="font-normal text-[#7a6e80]">({age.invoices})</span>
+              {formatKobo(age.balance_kobo)} <span className="font-normal text-[#7a6e80]">({age.invoices})</span>
             </span>
           </li>
         ))}

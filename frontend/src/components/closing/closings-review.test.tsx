@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resetCsrfStateForTests } from "@/lib/api/client";
 import type { Closing } from "@/lib/api/types";
@@ -48,12 +48,12 @@ describe("ClosingsReview", () => {
     expect(list.textContent).toContain("-₦2,000.00 short");
     expect(String(fetchMock.mock.calls[0][0])).toContain("filter%5Bstatus%5D=submitted");
 
-    fireEvent.click(within(list).getByRole("button", { name: "Open" }));
-    expect((await screen.findByTestId("closing-detail")).textContent).toContain("Note: Gave change twice");
-    fireEvent.click(screen.getByRole("button", { name: "Approve" }));
-    fireEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Approve" }));
+    fireEvent.click(within(list).getByRole("button", { name: /Kemi Adeyemi/ }));
+    const detail = await screen.findByTestId("closing-detail");
+    expect(detail.textContent).toContain("“Gave change twice”");
+    fireEvent.click(within(detail).getByRole("button", { name: /^Approve/ }));
 
-    await screen.findByText(/Kemi Adeyemi/);
+    await waitFor(() => expect(fetchMock.mock.calls.some(([, init]) => init?.method === "POST")).toBe(true));
     const post = fetchMock.mock.calls.find(([, init]) => init?.method === "POST");
     expect(String(post?.[0])).toContain("closings/7/approve");
     expect((post?.[1]?.headers as Record<string, string>)["Idempotency-Key"]).toBeTruthy();
@@ -63,13 +63,11 @@ describe("ClosingsReview", () => {
     const approved = { ...SUBMITTED, status: "approved" as const, approved_by: "Ngozi" };
     vi.stubGlobal("fetch", fetchFor(approved));
     const { unmount } = renderWithAuth(<ClosingsReview />, SUPERVISOR);
-    fireEvent.click(await screen.findByRole("button", { name: "Open" }));
     await screen.findByTestId("closing-detail");
     expect(screen.queryByRole("button", { name: "Reopen" })).toBeNull();
     unmount();
 
     renderWithAuth(<ClosingsReview />, OWNER);
-    fireEvent.click(await screen.findByRole("button", { name: "Open" }));
     expect(await screen.findByRole("button", { name: "Reopen" })).toBeTruthy();
   });
 });

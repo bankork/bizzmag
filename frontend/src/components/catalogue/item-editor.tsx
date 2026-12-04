@@ -4,9 +4,10 @@ import { Pager } from "@/components/shared/data-table";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { ArrowLeft } from "lucide-react";
-import { describeItemChange } from "@/components/catalogue/catalogue-format";
-import { ConfirmDialog } from "@/components/admin/confirm-dialog";
+import { ArrowLeft, Package, Scissors } from "lucide-react";
+import { cn } from "cn";
+import { describeItemChange, describePrice } from "@/components/catalogue/catalogue-format";
+import { useToast } from "@/components/shared/toast";
 import { describedBy, FormField } from "@/components/shared/form-field";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -22,10 +23,10 @@ import { ApiError } from "@/lib/api/errors";
 import type { CatalogueItem, ItemType, SplitMethod } from "@/lib/api/types";
 import { splitExample } from "@/lib/credit-split";
 import { formatBasisPoints, formatDateTime, koboToNairaInput, parseNaira, parsePercent } from "@/lib/format";
-import { formatKoboCompact } from "@/lib/money";
+import { formatKobo } from "@/lib/money";
 
 const BACK = (
-  <Link href="/admin/catalogue/" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+  <Link href="/admin/catalogue/" className="inline-flex items-center gap-1 self-start text-[13px] font-semibold text-primary hover:underline">
     <ArrowLeft className="size-4" aria-hidden />
     Catalogue
   </Link>
@@ -37,12 +38,13 @@ export function ItemEditor() {
   const id = Number(params.get("id"));
   const validId = Number.isInteger(id) && id > 0;
   const item = useCatalogueItem(validId ? id : null);
+  const categories = useCategories();
 
   if (newType === "service" || newType === "product") {
     return (
-      <div className="space-y-5">
+      <div className="flex flex-col gap-5">
         {BACK}
-        <h2 className="text-xl font-semibold">{newType === "service" ? "New service" : "New product"}</h2>
+        <h1 className="font-heading text-[28px] font-extrabold tracking-[-0.02em]">{newType === "service" ? "New service" : "New product"}</h1>
         <DetailsForm key={newType} type={newType} item={null} />
       </div>
     );
@@ -64,19 +66,37 @@ export function ItemEditor() {
   }
 
   const record = item.data;
+  const category = categories.data?.find((candidate) => candidate.id === record.category_id);
+  const Icon = record.type === "service" ? Scissors : Package;
 
   return (
-    <div className="space-y-5">
+    <div className="flex flex-col gap-5">
       {BACK}
-      <div className="flex flex-wrap items-center gap-2">
-        <h2 className="text-xl font-semibold">{record.name}</h2>
-        {record.is_active ? <Badge variant="success">Active</Badge> : <Badge variant="muted">Inactive</Badge>}
-        {record.is_active && !record.orderable && !record.has_variants ? <Badge variant="warning">Its category is inactive</Badge> : null}
+      <div className="flex flex-wrap items-center gap-4">
+        <span className="flex size-[60px] shrink-0 items-center justify-center rounded-[18px] bg-[#f3eef7] text-primary">
+          <Icon className="size-7" aria-hidden />
+        </span>
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="font-heading text-[28px] font-extrabold tracking-[-0.02em]">{record.name}</h1>
+            <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-semibold", record.is_active ? "bg-success-soft text-success" : "bg-[#f6f3f8] text-[#5a4e60]")}>{record.is_active ? "On the menu" : "Hidden"}</span>
+            {record.is_active && !record.orderable && !record.has_variants ? <span className="rounded-full bg-warning-soft px-2.5 py-0.5 text-xs font-semibold text-warning">Its category is hidden</span> : null}
+          </div>
+          <p className="mt-0.5 text-[13px] text-muted-foreground">
+            {[record.type === "service" ? "Service" : "Product", category?.name, describePrice(record)].filter(Boolean).join(" · ")}
+          </p>
+        </div>
       </div>
-      <DetailsForm key={`${record.id}-${record.version}`} type={record.type} item={record} />
-      {record.has_variants ? <VariantsCard parent={record} /> : null}
-      <StatusCard item={record} />
-      <HistoryCard id={record.id} />
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="flex min-w-0 flex-col gap-5">
+          <DetailsForm key={`${record.id}-${record.version}`} type={record.type} item={record} />
+          {record.has_variants ? <VariantsCard parent={record} /> : null}
+        </div>
+        <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-24">
+          <StatusCard item={record} />
+          <HistoryCard id={record.id} />
+        </aside>
+      </div>
     </div>
   );
 }
@@ -277,7 +297,7 @@ function ToggleRow({ label, hint, checked, disabled, onChange, error }: { label:
 function SplitExample({ priceKobo, method, shareBp }: { priceKobo: number; method: SplitMethod; shareBp: number | null }) {
   return (
     <div className="rounded-lg bg-muted px-4 py-3 text-sm" aria-live="polite">
-      <p className="font-medium">Example on {formatKoboCompact(priceKobo)}</p>
+      <p className="font-medium">Example on {formatKobo(priceKobo)}</p>
       <ul className="mt-1 space-y-0.5 text-muted-foreground">
         {[1, 2, 3].map((staff) => {
           const shares = splitExample(priceKobo, staff, method, shareBp);
@@ -285,7 +305,7 @@ function SplitExample({ priceKobo, method, shareBp }: { priceKobo: number; metho
 
           return (
             <li key={staff}>
-              {staff === 1 ? "1 person" : `${staff} people`}: {staff === 1 ? formatKoboCompact(primary.kobo) : `primary ${formatKoboCompact(primary.kobo)}, ${assistants.length === 1 ? "assistant" : "each assistant"} ${formatKoboCompact(assistants[0].kobo)}`}
+              {staff === 1 ? "1 person" : `${staff} people`}: {staff === 1 ? formatKobo(primary.kobo) : `primary ${formatKobo(primary.kobo)}, ${assistants.length === 1 ? "assistant" : "each assistant"} ${formatKobo(assistants[0].kobo)}`}
             </li>
           );
         })}
@@ -414,30 +434,27 @@ function VariantRow({ variant }: { variant: CatalogueItem }) {
 }
 
 function StatusCard({ item }: { item: CatalogueItem }) {
+  const toast = useToast();
   const toggle = useCatalogueMutation(async () => setItemActive(item.id, !item.is_active));
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{item.is_active ? "Stop offering this" : "Offer this again"}</CardTitle>
-        <CardDescription>
-          {item.is_active
-            ? "A deactivated item cannot be chosen for new visits. Past visits keep it. Nothing is deleted."
-            : "Activate it to make it available for new visits again."}
-        </CardDescription>
-      </CardHeader>
-      <CardFooter>
-        <ConfirmDialog
-          trigger={<Button variant={item.is_active ? "outline" : "default"}>{item.is_active ? "Deactivate" : "Activate"}</Button>}
-          title={item.is_active ? `Deactivate ${item.name}?` : `Activate ${item.name}?`}
-          description={item.is_active ? "It disappears from the till for new visits. You can activate it again at any time." : "It becomes available for new visits."}
-          confirmLabel={item.is_active ? "Deactivate" : "Activate"}
-          onConfirm={async () => {
+    <section className="flex flex-col gap-3.5 rounded-[20px] border bg-card p-5">
+      <label className="flex items-center gap-3">
+        <span className="min-w-0 flex-1">
+          <span className="block font-bold">On the menu</span>
+          <span className="block text-xs text-muted-foreground">Hidden items cannot be chosen for new visits. Past visits and old bills keep them. Nothing is deleted.</span>
+        </span>
+        <Switch
+          checked={item.is_active}
+          disabled={toggle.isPending}
+          aria-label="On the menu"
+          onCheckedChange={async () => {
             await toggle.mutateAsync();
+            toast(item.is_active ? `${item.name} taken off the menu` : `${item.name} is back on the menu`);
           }}
         />
-      </CardFooter>
-    </Card>
+      </label>
+    </section>
   );
 }
 
@@ -446,18 +463,17 @@ function HistoryCard({ id }: { id: number }) {
   const history = useCatalogueHistory(id, page);
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Change history</CardTitle>
-        <CardDescription>Every change, including each price change, who made it and when.</CardDescription>
-      </CardHeader>
-      <CardContent>
+    <section className="flex flex-col gap-3 rounded-[20px] border bg-card p-5">
+      <h2 className="font-heading text-base font-bold">Change history</h2>
+      <p className="text-xs text-muted-foreground">Every change, including each price change, who made it and when.</p>
+      <div>
         {history.isPending ? <Skeleton className="h-16 w-full" /> : null}
         {history.data?.items.length === 0 ? <p className="text-sm text-muted-foreground">No changes recorded yet.</p> : null}
-        <ol className="space-y-3">
+        <ol className="flex flex-col gap-3.5 border-l-2 border-[#efe8f4] pl-[18px]">
           {history.data?.items.map((entry) => (
-            <li key={entry.id} className="border-l-2 pl-3 text-sm">
-              <p className="font-medium">{describeItemChange(entry)}</p>
+            <li key={entry.id} className="relative text-sm">
+              <span aria-hidden className="absolute top-1 -left-[25px] size-3 rounded-full border-2 border-primary bg-card" />
+              <p className="text-[13px] font-semibold">{describeItemChange(entry)}</p>
               <p className="text-xs text-muted-foreground">
                 {entry.actor?.name ?? "System"} · {formatDateTime(entry.at)}
               </p>
@@ -465,7 +481,7 @@ function HistoryCard({ id }: { id: number }) {
           ))}
         </ol>
         <Pager pagination={history.data?.pagination} onPage={setPage} noun="change" className="mt-4" />
-      </CardContent>
-    </Card>
+      </div>
+    </section>
   );
 }

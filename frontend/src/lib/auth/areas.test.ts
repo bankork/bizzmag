@@ -26,8 +26,8 @@ describe("areas and navigation by permission", () => {
   });
 
   it("gives staff their own work and supervisors the approvals queue", () => {
-    expect(navFor("staff", EMPLOYEE).map((item) => item.label)).toEqual(["Today", "My work", "My performance"]);
-    expect(navFor("staff", CASHIER).map((item) => item.label)).toEqual(["Today", "My performance"]);
+    expect(navFor("staff", EMPLOYEE).map((item) => item.label)).toEqual(["Today", "My work", "Performance"]);
+    expect(navFor("staff", CASHIER).map((item) => item.label)).toEqual(["Today", "Performance"]);
     expect(navFor("admin", ["report.team", "bonus.calculate"]).map((item) => item.label)).toEqual(["Performance", "Bonuses"]);
     expect(navFor("admin", ["additional.decide"]).map((item) => item.label)).toEqual(["Approvals"]);
     expect(areasFor(["additional.decide"]).map((area) => area.key)).toEqual(["admin"]);

@@ -70,7 +70,7 @@ export function UnderlineTab({ active, count, children, className, ...props }: C
       type="button"
       aria-pressed={active}
       className={cn(
-        "-mb-px inline-flex h-11 shrink-0 items-center gap-2 border-b-2 px-3.5 text-sm whitespace-nowrap",
+        "-mb-px inline-flex h-12 shrink-0 items-center gap-2 border-b-2 px-3 text-sm whitespace-nowrap",
         active ? "border-primary font-semibold text-accent-foreground" : "border-transparent font-medium text-muted-foreground hover:text-foreground",
         className,
       )}
@@ -164,4 +164,51 @@ export function initials(name: string): string {
     .slice(0, 2)
     .map((part) => part[0]?.toUpperCase())
     .join("");
+}
+
+/** Four figures across, wrapping on narrow screens (the design's StatGrid). */
+export function StatGrid({ label, children, className }: { label: string; children: ReactNode; className?: string }) {
+  return (
+    <ul aria-label={label} className={cn("grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4", className)}>
+      {children}
+    </ul>
+  );
+}
+
+/** One figure: a label, the value, and a line of context. At most one featured (dark) card per row. */
+export function StatCard({ label, value, note, featured = false, tone, testId }: { label: string; value: ReactNode; note?: ReactNode; featured?: boolean; tone?: "warning"; testId?: string }) {
+  return (
+    <li className={cn("flex flex-col gap-0.5 rounded-[18px] p-[18px]", featured ? "bg-[#2a1433] text-white" : "border bg-card")}>
+      <span className={cn("text-[13px] font-semibold", featured ? "text-[#e8d9a8]" : "text-muted-foreground")}>{label}</span>
+      <span className={cn("mt-1.5 font-heading text-[28px] leading-tight font-extrabold tracking-tight tabular-nums", tone === "warning" && !featured && "text-warning")} data-testid={testId}>
+        {value}
+      </span>
+      {note ? <span className={cn("text-xs", featured ? "text-[#cdbfd6]" : "text-muted-foreground")}>{note}</span> : null}
+    </li>
+  );
+}
+
+/**
+ * A figure card with its icon, as on the Staff and Customers pages: a
+ * label, the value, an optional trend chip and a line of context. `dark` is
+ * the one featured card in a row.
+ */
+export function FigureCard({ icon: Icon, label, value, trend, note, dark = false, warn = false }: { icon: LucideIcon; label: string; value: ReactNode; trend?: ReactNode; note?: ReactNode; dark?: boolean; warn?: boolean }) {
+  return (
+    <li className={cn("flex flex-col gap-0.5 rounded-[18px] p-[18px]", dark ? "bg-[#2a1433] text-white" : "border bg-card")}>
+      <div className="flex items-center justify-between gap-2">
+        <span className={cn("text-[13px] font-semibold", dark ? "text-[#e8d9a8]" : "text-muted-foreground")}>{label}</span>
+        <span className={cn("flex size-[34px] items-center justify-center rounded-[10px]", dark ? "bg-gold/15 text-gold" : warn ? "bg-warning-soft text-warning" : "bg-[#f3eef7] text-primary")}>
+          <Icon className="size-[17px]" aria-hidden />
+        </span>
+      </div>
+      <p className="mt-2 mb-0.5 font-heading text-[30px] font-extrabold tracking-[-0.02em] tabular-nums">{value}</p>
+      {trend !== undefined || note ? (
+        <p className={cn("text-xs", dark ? "text-[#cdbfd6]" : "text-muted-foreground")}>
+          {trend !== undefined ? <span className={cn("mr-1 rounded-full px-[7px] py-px font-bold", dark ? "bg-gold/20 text-[#f5e3b3]" : "bg-success-soft text-success")}>{trend}</span> : null}
+          {note}
+        </p>
+      ) : null}
+    </li>
+  );
 }

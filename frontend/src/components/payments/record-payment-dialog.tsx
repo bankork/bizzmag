@@ -10,7 +10,7 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, Di
 import { Input } from "@/components/ui/input";
 import { ApiError } from "@/lib/api/errors";
 import { useIdempotencyKey } from "@/lib/api/idempotency";
-import { paymentRequests, useMoneyMutation } from "@/lib/api/payments";
+import { paymentRequests, PROOF_TYPES, proofProblem, uploadPaymentProof, useMoneyMutation } from "@/lib/api/payments";
 import type { Payment, PaymentMethod, VisitPayments } from "@/lib/api/types";
 import { parseNaira } from "@/lib/format";
 import { formatKobo } from "@/lib/money";
@@ -36,6 +36,9 @@ export function RecordPaymentDialog({ money }: { money: VisitPayments }) {
   const [reference, setReference] = useState("");
   const [failure, setFailure] = useState<string | null>(null);
   const [recorded, setRecorded] = useState<Payment | null>(null);
+  const [proof, setProof] = useState<File | null>(null);
+  const [proofFailure, setProofFailure] = useState<string | null>(null);
+  const attach = useMoneyMutation(({ paymentId, file }: { paymentId: number; file: File }) => uploadPaymentProof(paymentId, file));
   const { key, reset } = useIdempotencyKey();
   const record = useMoneyMutation(paymentRequests.record);
   const partPayment = money.order_status === "open";
@@ -54,6 +57,8 @@ export function RecordPaymentDialog({ money }: { money: VisitPayments }) {
       setReference("");
       setFailure(null);
       setRecorded(null);
+      setProof(null);
+      setProofFailure(null);
       reset();
     }
   }
@@ -73,10 +78,25 @@ export function RecordPaymentDialog({ money }: { money: VisitPayments }) {
       return;
     }
 
+    if (proof && proofProblem(proof)) {
+      setFailure(proofProblem(proof));
+
+      return;
+    }
+
     try {
       const result = await record.mutateAsync({ orderId: money.order_id, method, amountKobo, reference: reference.trim() === "" ? null : reference.trim(), key });
       setRecorded(result.recorded ?? null);
       reset();
+
+      // The payment is saved first; a proof that fails to upload can be added from the payment later.
+      if (proof && result.recorded) {
+        try {
+          await attach.mutateAsync({ paymentId: result.recorded.id, file: proof });
+        } catch (error) {
+          setProofFailure(error instanceof ApiError ? (error.fieldMessage("proof") ?? error.message) : "The proof could not be uploaded.");
+        }
+      }
     } catch (error) {
       setFailure(error instanceof ApiError ? (error.fieldMessage("amount_kobo") ?? error.message) : "The payment could not be saved. Please try again.");
     }
@@ -94,6 +114,8 @@ export function RecordPaymentDialog({ money }: { money: VisitPayments }) {
               {formatKobo(recorded.amount_kobo)} by {METHOD_IN_SENTENCE[recorded.method]}. Receipt {recorded.receipt.number}.
             </DialogDescription>
             <div className="mt-4 space-y-3">
+              {proof && !proofFailure ? <Alert variant="success">Proof of payment kept: {proof.name}.</Alert> : null}
+              {proofFailure ? <Alert variant="warning">The payment is saved, but the proof was not: {proofFailure} Add it from the payment in the list.</Alert> : null}
               {recorded.method === "transfer" ? <Alert variant="info">The transfer counts now and shows as Unverified until the owner confirms it arrived.</Alert> : null}
               <DocumentActions type="receipt" id={recorded.receipt.id} number={recorded.receipt.number} customerEmail={money.customer.email} />
             </div>
@@ -136,12 +158,22 @@ export function RecordPaymentDialog({ money }: { money: VisitPayments }) {
               <FormField id="payment-reference" label={REFERENCE_LABELS[method].label} hint={REFERENCE_LABELS[method].hint}>
                 <Input id="payment-reference" maxLength={100} value={reference} aria-describedby={describedBy("payment-reference", "hint")} onChange={(event) => setReference(event.target.value)} />
               </FormField>
+              <FormField id="payment-proof" label="Proof of payment (optional)" hint="A photo of the POS slip or a transfer screenshot. JPG, PNG or PDF, up to 5 MB.">
+                <Input
+                  id="payment-proof"
+                  type="file"
+                  accept={PROOF_TYPES}
+                  aria-describedby={describedBy("payment-proof", "hint")}
+                  className="h-auto py-2 file:mr-3 file:rounded-lg file:border-0 file:bg-[#f3eef7] file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-primary"
+                  onChange={(event) => setProof(event.target.files?.[0] ?? null)}
+                />
+              </FormField>
               {failure ? <Alert variant="destructive">{failure}</Alert> : null}
             </div>
             <DialogFooter>
               <DialogClose render={<Button type="button" variant="outline" />}>Back</DialogClose>
-              <Button type="button" disabled={record.isPending} onClick={() => void save()}>
-                {record.isPending ? "Saving..." : `Record ${amountKobo !== null && amountKobo > 0 ? formatKobo(amountKobo) : "payment"}`}
+              <Button type="button" disabled={record.isPending || attach.isPending} onClick={() => void save()}>
+                {record.isPending || attach.isPending ? "Saving..." : `Record ${amountKobo !== null && amountKobo > 0 ? formatKobo(amountKobo) : "payment"}`}
               </Button>
             </DialogFooter>
           </>

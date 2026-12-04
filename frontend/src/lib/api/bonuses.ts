@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient, keepPreviousData } from "@tansta
 import { apiFetch, apiFetchPage, type PageQuery } from "./client";
 import { downloadFile } from "./reporting";
 import type {
+  BonusInput,
   BonusAdjustment,
   BonusAdjustmentState,
   BonusLine,
@@ -15,6 +16,7 @@ import type {
   MyPerformance,
   PeriodQuery,
   TeamPerformance,
+  MyWork,
 } from "./types";
 
 /**
@@ -44,8 +46,17 @@ export function useMyPerformance(period: PeriodQuery) {
   return useQuery({ queryKey: bonusKeys.myPerformance(period), queryFn: async () => (await apiFetch<MyPerformance>("performance/mine", { query: periodQuery(period) })).data });
 }
 
-export function useTeamPerformance(period: PeriodQuery) {
-  return useQuery({ queryKey: bonusKeys.team(period), queryFn: async () => (await apiFetch<TeamPerformance>("performance/team", { query: periodQuery(period) })).data });
+export function useTeamPerformance(period: PeriodQuery, enabled = true) {
+  return useQuery({ queryKey: bonusKeys.team(period), queryFn: async () => (await apiFetch<TeamPerformance>("performance/team", { query: periodQuery(period) })).data, enabled, placeholderData: keepPreviousData });
+}
+
+/** One staff member's recorded work, newest first, for their profile. */
+export function usePersonWork(employeeId: number, page: PageQuery = {}) {
+  return useQuery({
+    queryKey: ["performance", "person-work", employeeId, page] as const,
+    queryFn: () => apiFetchPage<MyWork>(`performance/team/${employeeId}/work`, page),
+    placeholderData: keepPreviousData,
+  });
 }
 
 export function usePersonPerformance(id: number | null, period: PeriodQuery) {
@@ -86,6 +97,15 @@ export function useBonusRun(id: number | null) {
 
 export function useBonusLine(id: number | null) {
   return useQuery({ queryKey: bonusKeys.line(id ?? 0), queryFn: async () => (await apiFetch<BonusLine>(`bonus-calculations/${id}`)).data, enabled: id !== null });
+}
+
+/** The bills a bonus used, one page at a time (a busy month can have thousands). */
+export function useBonusInputs(id: number, page: PageQuery) {
+  return useQuery({
+    queryKey: [...bonusKeys.line(id), "inputs", page],
+    queryFn: () => apiFetchPage<BonusInput>(`bonus-calculations/${id}/inputs`, page),
+    placeholderData: keepPreviousData,
+  });
 }
 
 export function useBonusAdjustments(state?: BonusAdjustmentState, page: PageQuery = {}) {

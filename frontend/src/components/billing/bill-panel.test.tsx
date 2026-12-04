@@ -118,7 +118,7 @@ describe("BillPanel", () => {
 
     fireEvent.click(await screen.findByRole("button", { name: "Discount on the bill" }));
     const dialog = await screen.findByRole("dialog");
-    expect(within(dialog).getByText(/Your limit is 10% and ₦5,000 per bill/)).toBeTruthy();
+    expect(within(dialog).getByText(/Your limit is 10% and ₦5,000.00 per bill/)).toBeTruthy();
     fireEvent.change(within(dialog).getByLabelText("Percentage (%)"), { target: { value: "12.5" } });
     fireEvent.change(within(dialog).getByLabelText("Reason"), { target: { value: "Bridal party" } });
     fireEvent.click(within(dialog).getByRole("button", { name: "Give discount" }));
@@ -176,7 +176,7 @@ describe("BillPanel", () => {
 
 describe("capText", () => {
   it("describes caps in plain words", () => {
-    expect(capText({ percent_bp: 1000, per_invoice_kobo: 500_000 })).toBe("10% and ₦5,000 per bill");
+    expect(capText({ percent_bp: 1000, per_invoice_kobo: 500_000 })).toBe("10% and ₦5,000.00 per bill");
     expect(capText({ percent_bp: 3000, per_invoice_kobo: null })).toBe("30%");
     expect(capText({ percent_bp: null, per_invoice_kobo: null })).toBeNull();
   });

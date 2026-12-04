@@ -20,7 +20,8 @@ export const visitKeys = {
   list: (filters: OrderFilters) => ["visits", "list", filters] as const,
   order: (id: number) => ["visits", "order", id] as const,
   approvals: ["visits", "approvals"] as const,
-  mine: (page: number) => ["visits", "mine", page] as const,
+  decided: (page: number) => ["visits", "approvals", "decided", page] as const,
+  mine: (filters: MyWorkFilters) => ["visits", "mine", filters] as const,
   customer: (id: number) => ["visits", "customer", id] as const,
   staff: ["staff-directory"] as const,
 };
@@ -55,13 +56,44 @@ export function useApprovals() {
   return useQuery({ queryKey: visitKeys.approvals, queryFn: async () => (await apiFetch<Approval[]>("approvals")).data, refetchInterval: LIVE_REFRESH_MS });
 }
 
-export function useMyWork(page: number) {
-  return useQuery({
-    queryKey: visitKeys.mine(page),
-    queryFn: async () => {
-      const result = await apiFetch<MyWork[]>("executions/mine", { query: { page } });
+export type DecidedApproval = {
+  type: "additional_service" | "discount";
+  title: string;
+  customer_name: string;
+  order: { id: number; reference: string };
+  approved: boolean;
+  reason: string | null;
+  decided_by: string | null;
+  decided_at: string;
+};
 
-      return { work: result.data, pagination: result.meta?.pagination as Pagination | undefined };
+/** Requests answered today, newest first, and the average wait this week. */
+export function useDecidedApprovals(page = 1) {
+  return useQuery({
+    queryKey: visitKeys.decided(page),
+    queryFn: async () => {
+      const result = await apiFetch<DecidedApproval[]>("approvals/decided", { query: { page } });
+
+      return { items: result.data, pagination: result.meta?.pagination as Pagination | undefined, averageWait: (result.meta?.average_wait_minutes as number | null | undefined) ?? null };
+    },
+    placeholderData: keepPreviousData,
+    refetchInterval: LIVE_REFRESH_MS,
+  });
+}
+
+export type MyWorkFilters = { page?: number; period?: "today" | "week" | "month"; kind?: "solo" | "shared" };
+
+export function useMyWork(filters: MyWorkFilters = {}) {
+  return useQuery({
+    queryKey: visitKeys.mine(filters),
+    queryFn: async () => {
+      const result = await apiFetch<MyWork[]>("executions/mine", { query: { page: filters.page, period: filters.period, kind: filters.kind } });
+
+      return {
+        work: result.data,
+        pagination: result.meta?.pagination as Pagination | undefined,
+        summary: (result.meta?.summary as { total: number; solo: number; shared: number } | undefined) ?? { total: 0, solo: 0, shared: 0 },
+      };
     },
     placeholderData: keepPreviousData,
   });

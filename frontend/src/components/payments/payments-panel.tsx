@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { Paperclip } from "lucide-react";
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import { DocumentActions } from "@/components/payments/document-actions";
-import { RecordPaymentDialog, formatNaira } from "@/components/payments/record-payment-dialog";
+import { RecordPaymentDialog } from "@/components/payments/record-payment-dialog";
 import { METHOD_IN_SENTENCE, METHOD_LABELS } from "@/components/payments/refund-step";
 import { FormField } from "@/components/shared/form-field";
 import { ReasonDialog } from "@/components/visits/reason-dialog";
@@ -16,7 +17,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { ApiError } from "@/lib/api/errors";
 import { useIdempotencyKey } from "@/lib/api/idempotency";
-import { paymentRequests, useMoneyMutation, useVisitPayments } from "@/lib/api/payments";
+import { fetchPaymentProof, paymentRequests, PROOF_TYPES, proofProblem, uploadPaymentProof, useMoneyMutation, useVisitPayments } from "@/lib/api/payments";
 import type { Payment, PaymentMethod, PaymentStatus, VisitPayments } from "@/lib/api/types";
 import { useAuth } from "@/lib/auth/auth-provider";
 import { formatDateTime, parseNaira } from "@/lib/format";
@@ -152,6 +153,7 @@ function PaymentRow({ payment, money }: { payment: Payment; money: VisitPayments
           Reversed by {payment.reversal.by}: {payment.reversal.reason}
         </p>
       ) : null}
+      <ProofControls payment={payment} />
       {payment.receipt ? <DocumentActions type="receipt" id={payment.receipt.id} number={payment.receipt.number} customerEmail={money.customer.email} /> : null}
     </div>
   );
@@ -195,7 +197,7 @@ function RefundDialog({ money }: { money: VisitPayments }) {
         setReason("");
       }}
     >
-      <FormField id="refund-amount" label="Amount (₦)" hint={`At most ${formatNaira(money.paid_kobo)}`}>
+      <FormField id="refund-amount" label="Amount (₦)" hint={`At most ${formatKobo(money.paid_kobo)}`}>
         <Input id="refund-amount" inputMode="decimal" value={amount} onChange={(event) => setAmount(event.target.value)} />
       </FormField>
       <FormField id="refund-how" label="How the money goes back">
@@ -211,5 +213,86 @@ function RefundDialog({ money }: { money: VisitPayments }) {
         <Textarea id="refund-reason" rows={2} value={reason} onChange={(event) => setReason(event.target.value)} />
       </FormField>
     </ConfirmDialog>
+  );
+}
+
+/** Open the payment's proof, or add one when it has none (optional evidence, kept once). */
+function ProofControls({ payment }: { payment: Payment }) {
+  const auth = useAuth();
+  const input = useRef<HTMLInputElement>(null);
+  const [failure, setFailure] = useState<string | null>(null);
+  const [opening, setOpening] = useState(false);
+  const attach = useMoneyMutation((file: File) => uploadPaymentProof(payment.id, file));
+
+  if (!payment.proof && !auth.can("payment.record")) {
+    return null;
+  }
+
+  async function open() {
+    setOpening(true);
+    setFailure(null);
+    const tab = window.open("", "_blank");
+
+    try {
+      const url = URL.createObjectURL(await fetchPaymentProof(payment.id));
+
+      if (tab) {
+        tab.location.href = url;
+      }
+    } catch (error) {
+      tab?.close();
+      setFailure(error instanceof ApiError ? error.message : "The proof could not be opened.");
+    } finally {
+      setOpening(false);
+    }
+  }
+
+  return (
+    <div className="flex flex-wrap items-center gap-2 text-xs">
+      {payment.proof ? (
+        <button type="button" onClick={() => void open()} disabled={opening} className="inline-flex h-8 items-center gap-1.5 rounded-[9px] bg-[#f3eef7] px-2.5 font-semibold text-primary hover:bg-muted">
+          <Paperclip className="size-3.5" aria-hidden />
+          {opening ? "Opening..." : `Proof: ${payment.proof.name}`}
+        </button>
+      ) : (
+        <>
+          <input
+            ref={input}
+            type="file"
+            accept={PROOF_TYPES}
+            className="sr-only"
+            id={`proof-${payment.id}`}
+            onChange={async (event) => {
+              const file = event.target.files?.[0];
+              event.target.value = "";
+              setFailure(null);
+
+              if (!file) {
+                return;
+              }
+
+              const problem = proofProblem(file);
+
+              if (problem) {
+                setFailure(problem);
+
+                return;
+              }
+
+              try {
+                await attach.mutateAsync(file);
+              } catch (error) {
+                setFailure(error instanceof ApiError ? (error.fieldMessage("proof") ?? error.message) : "The proof could not be uploaded.");
+              }
+            }}
+          />
+          <label htmlFor={`proof-${payment.id}`} className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[9px] border border-dashed border-[#d9cde2] px-2.5 font-semibold text-[#3f1c60] hover:bg-muted">
+            <Paperclip className="size-3.5" aria-hidden />
+            {attach.isPending ? "Uploading..." : "Add proof of payment"}
+          </label>
+        </>
+      )}
+      {failure ? <span className="text-destructive">{failure}</span> : null}
+    </div>
   );
 }

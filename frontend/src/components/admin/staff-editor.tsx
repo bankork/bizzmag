@@ -4,22 +4,27 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
-import { ArrowLeft, KeyRound, UserCheck, UserX } from "lucide-react";
+import { ArrowLeft, KeyRound, Scissors, UserCheck, UserX } from "lucide-react";
+import { cn } from "cn";
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import { StaffFormFields, STAFF_SERVER_FIELDS, type StaffDetails } from "@/components/admin/staff-form-fields";
+import { DataTable, Pager, usePaging, type Column } from "@/components/shared/data-table";
+import { initials, StatCard, StatGrid, UnderlineTab, UnderlineTabs } from "@/components/shared/kit";
 import { Alert } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { useRoles, useUser, useUserMutation } from "@/lib/api/admin";
+import { usePersonPerformance, usePersonWork } from "@/lib/api/bonuses";
+import { useAudit } from "@/lib/api/reporting";
 import { apiFetch } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/errors";
-import type { StaffUser } from "@/lib/api/types";
+import type { MyWork, StaffUser } from "@/lib/api/types";
 import { useAuth } from "@/lib/auth/auth-provider";
-import { formatDateTime, formatPhone } from "@/lib/format";
+import { formatBasisPoints, formatDateTime, formatPhone } from "@/lib/format";
+import { formatKobo } from "@/lib/money";
 import { temporaryPassword } from "@/lib/temporary-password";
 
 export function StaffEditor() {
@@ -45,30 +50,238 @@ export function StaffEditor() {
   return <Editor key={user.data.id} user={user.data} />;
 }
 
+type ProfileTab = "overview" | "work" | "details" | "activity";
+
 function Editor({ user }: { user: StaffUser }) {
   const auth = useAuth();
   const isSelf = auth.me?.user.id === user.id;
   const canAssignRoles = auth.can("role.manage");
+  const employeeId = user.employee_profile?.id ?? null;
+  const canSeeWork = employeeId !== null && auth.can("report.team");
+  const [tab, setTab] = useState<ProfileTab>(canSeeWork ? "overview" : "details");
+  const [resetPassword, setResetPassword] = useState<string | null>(null);
+  const month = usePersonPerformance(canSeeWork ? employeeId : null, { period: "month" });
+  const person = month.data?.person;
+  const tabs: { key: ProfileTab; label: string; show: boolean }[] = [
+    { key: "overview", label: "Overview", show: canSeeWork },
+    { key: "work", label: "Work", show: canSeeWork },
+    { key: "details", label: "Details and roles", show: true },
+    { key: "activity", label: "Activity", show: auth.can("audit.view") },
+  ];
+  const status = !user.is_active
+    ? { label: `Disabled${user.disabled_at ? ` ${formatDateTime(user.disabled_at)}` : ""}`, className: "bg-[#f6f3f8] text-[#5a4e60]" }
+    : user.must_change_password
+      ? { label: "Must choose a new password", className: "bg-warning-soft text-warning" }
+      : { label: "Active", className: "bg-success-soft text-success" };
+  const meta = [
+    user.employee_profile?.job_title,
+    formatPhone(user.phone) || null,
+    user.email,
+    user.created_at ? `joined ${new Intl.DateTimeFormat("en-NG", { month: "long", year: "numeric", timeZone: "Africa/Lagos" }).format(new Date(user.created_at))}` : null,
+    `last signed in ${user.last_login_at ? formatDateTime(user.last_login_at) : "never"}`,
+  ].filter(Boolean);
 
   return (
-    <div className="space-y-5">
-      <Link href="/admin/users/" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+    <div className="flex flex-col gap-5">
+      <Link href="/admin/users/" className="inline-flex items-center gap-1 self-start text-[13px] font-semibold text-primary hover:underline">
         <ArrowLeft className="size-4" aria-hidden />
         All staff
       </Link>
 
-      <div className="flex flex-wrap items-center gap-2">
-        <h2 className="text-xl font-semibold">{user.name}</h2>
-        {user.is_active ? <Badge variant="success">Active</Badge> : <Badge variant="muted">Disabled {user.disabled_at ? formatDateTime(user.disabled_at) : ""}</Badge>}
-        {user.must_change_password && user.is_active ? <Badge variant="warning">Must choose a new password</Badge> : null}
-      </div>
-      <p className="text-sm text-muted-foreground">Last signed in: {formatDateTime(user.last_login_at)}</p>
+      <section aria-label="Profile" className="overflow-hidden rounded-[20px] border bg-card">
+        <div className="relative h-[88px] overflow-hidden bg-[#2a1433]">
+          <span aria-hidden className="absolute -top-24 right-10 size-[260px] rounded-full border border-gold/30" />
+        </div>
+        <div className="flex flex-col gap-3.5 px-6 pb-[22px]">
+          <span className="relative z-10 -mt-[46px] flex size-[92px] items-center justify-center rounded-[26px] border-4 border-card bg-[#f3eef7] font-heading text-[32px] font-extrabold text-primary">{initials(user.name)}</span>
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <h1 className="font-heading text-[28px] font-extrabold tracking-[-0.02em]">{user.name}</h1>
+                {user.roles.map((role) => (
+                  <span key={role.id} className="rounded-full bg-[#f3eef7] px-2.5 py-0.5 text-xs font-semibold text-primary">
+                    {role.name}
+                  </span>
+                ))}
+                <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-semibold", status.className)}>{status.label}</span>
+              </div>
+              <p className="mt-1 text-[13px] text-muted-foreground">{meta.join(" · ")}</p>
+            </div>
+            <div className="flex flex-wrap gap-2.5">
+              {!isSelf ? <AccessActions user={user} onReset={setResetPassword} /> : null}
+              <Button type="button" onClick={() => setTab("details")}>
+                Edit details
+              </Button>
+            </div>
+          </div>
+        </div>
+      </section>
 
-      <DetailsCard user={user} />
-      {canAssignRoles ? <RolesCard user={user} /> : null}
-      {!isSelf ? <AccessCard user={user} /> : <Alert variant="info">This is your own account. Change your password in My account.</Alert>}
+      {resetPassword ? (
+        <Alert variant="success">
+          New temporary password: <strong className="font-mono select-all">{resetPassword}</strong>
+          <span className="mt-1 block">Tell them in person. It is shown once. They were signed out and must choose a new password.</span>
+        </Alert>
+      ) : null}
+      {isSelf ? <Alert variant="info">This is your own account. Change your password in My account.</Alert> : null}
+
+      {canSeeWork ? (
+        <StatGrid label="Figures">
+          <StatCard label="Services this month" value={person ? person.services : "-"} note={person ? `${person.provisional.services} more not billed yet` : " "} featured />
+          <StatCard label="With a team" value={person ? person.collaborative : "-"} note={person ? `${person.solo} on their own` : " "} />
+          <StatCard label="Credited this month" value={person ? formatKobo(person.allocated_kobo) : "-"} note="Their share of billed work" />
+          <StatCard label="Customers served" value={person ? person.customers : "-"} note="This month" />
+        </StatGrid>
+      ) : null}
+
+      <UnderlineTabs label="Staff member">
+        {tabs
+          .filter((candidate) => candidate.show)
+          .map((candidate) => (
+            <UnderlineTab key={candidate.key} active={tab === candidate.key} onClick={() => setTab(candidate.key)}>
+              {candidate.label}
+            </UnderlineTab>
+          ))}
+      </UnderlineTabs>
+
+      {tab === "overview" && canSeeWork ? <Overview employeeId={employeeId} /> : null}
+      {tab === "work" && canSeeWork ? <WorkTable employeeId={employeeId} /> : null}
+      {tab === "details" ? (
+        <div className="flex flex-col gap-5">
+          <DetailsCard user={user} />
+          {canAssignRoles ? <RolesCard user={user} /> : null}
+        </div>
+      ) : null}
+      {tab === "activity" ? <Activity userId={user.id} /> : null}
     </div>
   );
+}
+
+function Overview({ employeeId }: { employeeId: number }) {
+  const performance = usePersonPerformance(employeeId, { period: "month" });
+  const person = performance.data?.person;
+  const weeks = person?.weeks ?? [];
+  const highest = Math.max(1, ...weeks.map((week) => week.services));
+
+  if (performance.isPending) {
+    return <Skeleton className="h-64 rounded-[18px]" />;
+  }
+
+  return (
+    <div className="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+      <section className="flex flex-col gap-3.5 rounded-[18px] border bg-card p-5">
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 className="font-heading text-[17px] font-bold">Services by week</h2>
+          <span className="text-[13px] text-muted-foreground">Last {weeks.length} weeks</span>
+        </div>
+        <div role="img" aria-label={`Services per week: ${weeks.map((week) => week.services).join(", ")}`} className="flex h-[180px] items-end gap-3">
+          {weeks.map((week, index) => (
+            <div key={week.start} className="flex h-full flex-1 flex-col items-center justify-end gap-1.5">
+              <span className="text-[11px] font-bold tabular-nums">{week.services}</span>
+              <span className={cn("block w-full max-w-10 rounded-[10px_10px_4px_4px]", index === weeks.length - 1 ? "bg-gold" : "bg-[#e3d6ec]")} style={{ height: `${Math.max(4, Math.round((week.services / highest) * 130))}px` }} />
+              <span className="text-[11px] whitespace-nowrap text-muted-foreground">{shortDay(week.start)}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+      <section className="flex flex-col gap-3 rounded-[18px] border bg-card p-5">
+        <h2 className="font-heading text-[17px] font-bold">What they did most this month</h2>
+        {person && person.by_service.length > 0 ? (
+          <div className="flex flex-wrap gap-1.5">
+            {person.by_service.slice(0, 8).map((service) => (
+              <span key={service.id} className="rounded-full bg-[#faf1da] px-2.5 py-1 text-xs font-semibold text-[#6e5214]">
+                {service.name} <span className="text-[#8c6a1c]">{service.services}</span>
+              </span>
+            ))}
+          </div>
+        ) : (
+          <p className="text-sm text-muted-foreground">No billed services this month yet.</p>
+        )}
+        <div className="h-px bg-[#f0ebf3]" />
+        <h2 className="font-heading text-[17px] font-bold">By category</h2>
+        {person?.by_category.map((category) => (
+          <div key={category.id} className="flex items-center justify-between text-[13px]">
+            <span className="font-semibold">{category.name}</span>
+            <span className="font-bold text-primary">{category.services}</span>
+          </div>
+        ))}
+      </section>
+    </div>
+  );
+}
+
+function WorkTable({ employeeId }: { employeeId: number }) {
+  const paging = usePaging(10);
+  const work = usePersonWork(employeeId, paging.query);
+  const columns: Column<MyWork>[] = [
+    { key: "date", header: "Date", cell: (entry) => <span className="font-normal">{formatDateTime(entry.submitted_at)}</span> },
+    { key: "visit", header: "Visit", cell: (entry) => <span className="font-semibold text-primary tabular-nums">{entry.order.reference}</span> },
+    { key: "service", header: "Service", cell: (entry) => <span className="font-medium">{entry.item_name}</span> },
+    {
+      key: "with",
+      header: "With",
+      hideBelow: "md",
+      cell: (entry) =>
+        entry.contributors
+          .filter((person) => person.employee_id !== employeeId)
+          .map((person) => person.name.split(/\s+/)[0])
+          .join(", ") || "On their own",
+    },
+    { key: "share", header: "Share", align: "right", cell: (entry) => <span className="font-bold text-gold-text">{entry.my_share_bp !== null ? formatBasisPoints(entry.my_share_bp) : "-"}</span> },
+  ];
+
+  return (
+    <DataTable
+      label="Work"
+      columns={columns}
+      rows={work.data?.items}
+      rowKey={(entry) => entry.id}
+      rowHref={(entry) => `/admin/visit/?id=${entry.order.id}`}
+      loading={work.isPending || work.isPlaceholderData}
+      empty={{ icon: Scissors, title: "No work recorded yet" }}
+      footer={<Pager pagination={work.data?.pagination} onPage={paging.onPage} onPageSize={paging.onPageSize} noun="service" />}
+    />
+  );
+}
+
+function Activity({ userId }: { userId: number }) {
+  const [page, setPage] = useState(1);
+  const audit = useAudit({ actor_id: userId, page, per_page: 15 });
+
+  if (audit.isPending) {
+    return <Skeleton className="h-64 rounded-[18px]" />;
+  }
+
+  if (audit.isError) {
+    return <Alert variant="destructive">{audit.error.message}</Alert>;
+  }
+
+  return (
+    <section className="flex flex-col gap-4 rounded-[18px] border bg-card p-6">
+      {audit.data.items.length === 0 ? <p className="text-sm text-muted-foreground">Nothing recorded yet.</p> : null}
+      <ol aria-label="Activity" className="flex flex-col gap-[18px] border-l-2 border-[#efe8f4] pl-[22px]">
+        {audit.data.items.map((item) => (
+          <li key={item.id} className="relative">
+            <span aria-hidden className="absolute top-1 -left-[30px] size-3 rounded-full border-2 border-primary bg-card" />
+            <p className="font-semibold">{item.label}</p>
+            {item.detail ? <p className="text-[13px] text-[#3d3342]">{item.detail}</p> : null}
+            <p className="text-xs text-muted-foreground">
+              {item.actor ?? "System"} · {formatDateTime(item.at)}
+              {item.reason ? ` · "${item.reason}"` : ""}
+            </p>
+          </li>
+        ))}
+      </ol>
+      <Pager pagination={audit.data.pagination} onPage={setPage} noun="entry" />
+    </section>
+  );
+}
+
+/** "2026-11-30" -> "30 Nov". */
+function shortDay(day: string): string {
+  const [year, month, date] = day.split("-").map(Number);
+
+  return new Intl.DateTimeFormat("en-NG", { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(Date.UTC(year, month - 1, date)));
 }
 
 function toForm(user: StaffUser): StaffDetails {
@@ -215,29 +428,17 @@ function RolesCard({ user }: { user: StaffUser }) {
   );
 }
 
-function AccessCard({ user }: { user: StaffUser }) {
+/** Reset the password, or disable or enable the account. Nobody is ever deleted: disabling keeps everything they did in every report. */
+function AccessActions({ user, onReset }: { user: StaffUser; onReset: (password: string) => void }) {
   const [reason, setReason] = useState("");
   const [password, setPassword] = useState(temporaryPassword);
-  const [resetDone, setResetDone] = useState<string | null>(null);
 
   const disable = useUserMutation(async () => (await apiFetch<StaffUser>(`users/${user.id}/disable`, { method: "POST", body: { reason: reason.trim() || null } })).data);
   const enable = useUserMutation(async () => (await apiFetch<StaffUser>(`users/${user.id}/enable`, { method: "POST" })).data);
   const reset = useUserMutation(async (newPassword: string) => (await apiFetch<StaffUser>(`users/${user.id}/reset-password`, { method: "POST", body: { password: newPassword } })).data);
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Access</CardTitle>
-        <CardDescription>Nobody is ever deleted. Disabling keeps everything they did in every report.</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-3">
-        {resetDone ? (
-          <Alert variant="success">
-            New temporary password: <strong className="font-mono select-all">{resetDone}</strong>
-            <span className="mt-1 block">Tell them in person. They were signed out and must choose a new password.</span>
-          </Alert>
-        ) : null}
-        <div className="flex flex-wrap gap-2">
+    <>
           {user.is_active ? (
             <ConfirmDialog
               trigger={
@@ -251,7 +452,7 @@ function AccessCard({ user }: { user: StaffUser }) {
               confirmLabel="Reset password"
               onConfirm={async () => {
                 await reset.mutateAsync(password);
-                setResetDone(password);
+                onReset(password);
                 setPassword(temporaryPassword());
               }}
             >
@@ -299,8 +500,6 @@ function AccessCard({ user }: { user: StaffUser }) {
               }}
             />
           )}
-        </div>
-      </CardContent>
-    </Card>
+    </>
   );
 }

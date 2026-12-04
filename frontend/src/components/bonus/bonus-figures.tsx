@@ -1,6 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
+import { Pager } from "@/components/shared/data-table";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useBonusInputs } from "@/lib/api/bonuses";
 import { Badge } from "@/components/ui/badge";
 import type { BonusAdjustment, BonusLine, BonusStatus } from "@/lib/api/types";
 import { BASIS_LABELS, describeFormula, formatBasisValue } from "@/lib/bonus-rules";
@@ -104,55 +108,77 @@ export function FormulaSteps({ line }: { line: BonusLine }) {
   );
 }
 
-/** The bills a bonus used, with the share of each that was paid when it was calculated (FR-BON-021). */
+/**
+ * The bills a bonus used, with the share of each that was paid when it was
+ * calculated (FR-BON-021). Fetched and shown a page at a time, so a busy
+ * month stays quick to open.
+ */
 export function BonusInputsTable({ line }: { line: BonusLine }) {
-  const inputs = line.inputs ?? [];
+  const [paging, setPaging] = useState({ page: 1, perPage: 10 });
+  const inputs = useBonusInputs(line.id, paging);
+  const summary = line.inputs_summary;
 
-  if (inputs.length === 0) {
+  if (summary && summary.count === 0) {
     return <p className="text-sm text-muted-foreground">No billed services in this period.</p>;
   }
 
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[34rem] text-sm">
-        <caption className="pb-2 text-left font-medium">Bills used ({inputs.length})</caption>
-        <thead>
-          <tr className="border-b text-left text-xs text-muted-foreground">
-            <th scope="col" className="py-1.5 font-medium">
-              Bill
-            </th>
-            <th scope="col" className="py-1.5 font-medium">
-              Service
-            </th>
-            <th scope="col" className="py-1.5 text-right font-medium">
-              Share
-            </th>
-            <th scope="col" className="py-1.5 text-right font-medium">
-              Allocated
-            </th>
-            <th scope="col" className="py-1.5 text-right font-medium">
-              Paid when calculated
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {inputs.map((input, index) => (
-            <tr key={index} className="border-b last:border-0">
-              <td className="py-1.5">
-                <Link href={`/desk/visit/?id=${input.order_id}`} className="underline underline-offset-2">
-                  {input.invoice_number}
-                </Link>
-              </td>
-              <td className="py-1.5">{input.service}</td>
-              <td className="py-1.5 text-right tabular-nums">{formatBasisPoints(input.share_bp)}</td>
-              <td className="py-1.5 text-right tabular-nums">{formatKobo(input.allocated_kobo)}</td>
-              <td className="py-1.5 text-right tabular-nums">
-                {formatKobo(input.paid_kobo)} of {formatKobo(input.total_kobo)}
-              </td>
+    <div className="rounded-[14px] border bg-card">
+      <div className="flex flex-wrap items-baseline justify-between gap-2 px-4 pt-3.5 pb-2">
+        <p className="font-semibold">Bills used{summary ? ` (${summary.count.toLocaleString("en-NG")})` : ""}</p>
+        {summary ? <p className="text-xs text-muted-foreground">Allocated in total: <span className="font-semibold text-foreground tabular-nums">{formatKobo(summary.allocated_kobo)}</span></p> : null}
+      </div>
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[34rem] text-sm" aria-label="Bills used" aria-busy={inputs.isPending || inputs.isPlaceholderData}>
+          <thead>
+            <tr className="border-y bg-[#faf8fc] text-left text-xs text-muted-foreground">
+              <th scope="col" className="px-4 py-2 font-semibold">
+                Bill
+              </th>
+              <th scope="col" className="px-2 py-2 font-semibold">
+                Service
+              </th>
+              <th scope="col" className="px-2 py-2 text-right font-semibold">
+                Share
+              </th>
+              <th scope="col" className="px-2 py-2 text-right font-semibold">
+                Allocated
+              </th>
+              <th scope="col" className="px-4 py-2 text-right font-semibold">
+                Paid when calculated
+              </th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {!inputs.data
+              ? Array.from({ length: 3 }, (_, index) => (
+                  <tr key={index}>
+                    <td colSpan={5} className="px-4 py-2">
+                      <Skeleton className="h-6" />
+                    </td>
+                  </tr>
+                ))
+              : inputs.data.items.map((input, index) => (
+                  <tr key={`${input.invoice_number}-${index}`} className={cn("border-b border-[#f3eff6] last:border-0", inputs.isPlaceholderData && "opacity-60")}>
+                    <td className="px-4 py-2">
+                      <Link href={`/desk/visit/?id=${input.order_id}`} className="font-semibold text-primary tabular-nums hover:underline">
+                        {input.invoice_number}
+                      </Link>
+                    </td>
+                    <td className="px-2 py-2">{input.service}</td>
+                    <td className="px-2 py-2 text-right tabular-nums">{formatBasisPoints(input.share_bp)}</td>
+                    <td className="px-2 py-2 text-right tabular-nums">{formatKobo(input.allocated_kobo)}</td>
+                    <td className="px-4 py-2 text-right tabular-nums">
+                      {formatKobo(input.paid_kobo)} of {formatKobo(input.total_kobo)}
+                    </td>
+                  </tr>
+                ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="border-t px-4 py-2.5">
+        <Pager pagination={inputs.data?.pagination} onPage={(page) => setPaging((current) => ({ ...current, page }))} onPageSize={(perPage) => setPaging({ page: 1, perPage })} noun="bill" />
+      </div>
     </div>
   );
 }

@@ -13,13 +13,13 @@ import type { BillLine, BillPreview, DiscountKind } from "@/lib/api/types";
 import { formatBasisPoints, parseNaira, parsePercent } from "@/lib/format";
 import { formatKobo } from "@/lib/money";
 
-/** "10% and ₦5,000 per bill", "30%", or null for no limit. */
+/** "10% and ₦5,000.00 per bill", "30%", or null for no limit. */
 export function capText(cap: BillPreview["my_discount_cap"]): string | null {
   if (!cap || (cap.percent_bp === null && cap.per_invoice_kobo === null)) {
     return null;
   }
 
-  const parts = [cap.percent_bp !== null ? formatBasisPoints(cap.percent_bp) : null, cap.per_invoice_kobo !== null ? `${formatKobo(cap.per_invoice_kobo).replace(/\.00$/, "")} per bill` : null];
+  const parts = [cap.percent_bp !== null ? formatBasisPoints(cap.percent_bp) : null, cap.per_invoice_kobo !== null ? `${formatKobo(cap.per_invoice_kobo)} per bill` : null];
 
   return parts.filter(Boolean).join(" and ");
 }

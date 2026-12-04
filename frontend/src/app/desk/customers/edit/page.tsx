@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Customer" };
 
 export default function CustomerPage() {
   return (
-    <AreaShell area="desk" title="Customers" permissions={["customer.view"]}>
+    <AreaShell area="desk" title="Customer" permissions={["customer.view"]} hideTitle>
       <Suspense fallback={<RecordSkeleton />}>
         <CustomerEditor basePath="/desk/customers/" />
       </Suspense>

@@ -1,5 +1,7 @@
 import {
   ArrowLeftRight,
+  ClipboardCheck,
+  House,
   BadgeCheck,
   BookOpen,
   ChartColumn,
@@ -12,7 +14,6 @@ import {
   Scissors,
   ShieldCheck,
   SlidersHorizontal,
-  Sun,
   TrendingUp,
   TriangleAlert,
   Upload,
@@ -55,9 +56,9 @@ export const AREAS: Record<AreaKey, AreaDefinition> = {
     description: "Record the services you perform and see your performance.",
     permissions: ["order.view_open", "execution.submit", "report.own"],
     nav: [
-      { href: "/staff/", label: "Today", permissions: ["order.view_open"], icon: Sun },
-      { href: "/staff/work/", label: "My work", permissions: ["execution.submit", "execution.join"], icon: Scissors },
-      { href: "/staff/performance/", label: "My performance", permissions: ["report.own"], icon: TrendingUp },
+      { href: "/staff/", label: "Today", permissions: ["order.view_open"], icon: House },
+      { href: "/staff/work/", label: "My work", permissions: ["execution.submit", "execution.join"], icon: ClipboardCheck },
+      { href: "/staff/performance/", label: "Performance", permissions: ["report.own"], icon: ChartColumn },
     ],
   },
   desk: {
