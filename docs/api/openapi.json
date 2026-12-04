@@ -425,6 +425,45 @@
                 }
             }
         },
+        "/approvals/decided": {
+            "get": {
+                "operationId": "v1.approvals.decided",
+                "summary": "Requests decided today in the salon's day, newest first, for the\n\"Decided today\" panel; and the average wait from asking to an answer\nover the last seven days. Only the kinds the person may decide",
+                "tags": [
+                    "Approval"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean"
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {}
+                                        },
+                                        "meta": {
+                                            "type": "array",
+                                            "items": {}
+                                        }
+                                    },
+                                    "required": [
+                                        "success",
+                                        "data",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/audit": {
             "get": {
                 "operationId": "v1.audit.index",
@@ -509,6 +548,35 @@
                                 "null"
                             ],
                             "maxLength": 40
+                        }
+                    },
+                    {
+                        "name": "kind",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "enum": [
+                                "money",
+                                "price",
+                                "access",
+                                "settings",
+                                "visit",
+                                null
+                            ]
+                        }
+                    },
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 100
                         }
                     },
                     {
@@ -1888,6 +1956,128 @@
                                         },
                                         "meta": {
                                             "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "success",
+                                        "data",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/bonus-calculations/{calculation}/inputs": {
+            "get": {
+                "operationId": "v1.bonus-calculations.inputs",
+                "summary": "The bills a bonus used, a page at a time, so a busy month does not\nload thousands of rows at once",
+                "tags": [
+                    "BonusCalculation"
+                ],
+                "parameters": [
+                    {
+                        "name": "calculation",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean"
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "invoice_number": {
+                                                        "type": "string"
+                                                    },
+                                                    "order_id": {
+                                                        "type": "integer"
+                                                    },
+                                                    "visit_reference": {
+                                                        "type": "string"
+                                                    },
+                                                    "service": {
+                                                        "type": "string"
+                                                    },
+                                                    "share_bp": {
+                                                        "type": "integer"
+                                                    },
+                                                    "line_net_kobo": {
+                                                        "type": "integer"
+                                                    },
+                                                    "allocated_kobo": {
+                                                        "type": "integer"
+                                                    },
+                                                    "collected_kobo": {
+                                                        "type": "integer"
+                                                    },
+                                                    "paid_kobo": {
+                                                        "type": "integer"
+                                                    },
+                                                    "total_kobo": {
+                                                        "type": "integer"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "invoice_number",
+                                                    "order_id",
+                                                    "visit_reference",
+                                                    "service",
+                                                    "share_bp",
+                                                    "line_net_kobo",
+                                                    "allocated_kobo",
+                                                    "collected_kobo",
+                                                    "paid_kobo",
+                                                    "total_kobo"
+                                                ]
+                                            }
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "pagination": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "page": {
+                                                            "type": "integer"
+                                                        },
+                                                        "per_page": {
+                                                            "type": "integer"
+                                                        },
+                                                        "total": {
+                                                            "type": "integer"
+                                                        },
+                                                        "last_page": {
+                                                            "type": "integer"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "page",
+                                                        "per_page",
+                                                        "total",
+                                                        "last_page"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "pagination"
+                                            ]
                                         }
                                     },
                                     "required": [
@@ -4824,35 +5014,8 @@
                                             }
                                         },
                                         "meta": {
-                                            "type": "object",
-                                            "properties": {
-                                                "pagination": {
-                                                    "type": "object",
-                                                    "properties": {
-                                                        "page": {
-                                                            "type": "integer"
-                                                        },
-                                                        "per_page": {
-                                                            "type": "integer"
-                                                        },
-                                                        "total": {
-                                                            "type": "integer"
-                                                        },
-                                                        "last_page": {
-                                                            "type": "integer"
-                                                        }
-                                                    },
-                                                    "required": [
-                                                        "page",
-                                                        "per_page",
-                                                        "total",
-                                                        "last_page"
-                                                    ]
-                                                }
-                                            },
-                                            "required": [
-                                                "pagination"
-                                            ]
+                                            "type": "array",
+                                            "items": {}
                                         }
                                     },
                                     "required": [
@@ -5153,6 +5316,42 @@
                         }
                     },
                     {
+                        "name": "filter[segment]",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "enum": [
+                                "all",
+                                "regular",
+                                "new",
+                                "owing",
+                                "removed",
+                                null
+                            ]
+                        }
+                    },
+                    {
+                        "name": "sort",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "enum": [
+                                "recent",
+                                "name",
+                                "spent",
+                                "balance",
+                                "visits",
+                                null
+                            ]
+                        }
+                    },
+                    {
                         "name": "page",
                         "in": "query",
                         "schema": {
@@ -5178,8 +5377,8 @@
                                         "data": {
                                             "type": "array",
                                             "items": {
-                                                "type": "object",
-                                                "additionalProperties": {}
+                                                "type": "array",
+                                                "items": {}
                                             }
                                         },
                                         "meta": {
@@ -5382,6 +5581,313 @@
                 }
             }
         },
+        "/customers/{customer}/profile": {
+            "get": {
+                "operationId": "v1.customers.profile",
+                "summary": "The customer page (FR-CUS-010): the record, who added it, what they\nusually book and who serves them, and the changes to it. Money (spend,\nbills, payments) only for people who may see invoices",
+                "tags": [
+                    "Customer"
+                ],
+                "parameters": [
+                    {
+                        "name": "customer",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean"
+                                        },
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "customer": {
+                                                    "type": "object",
+                                                    "additionalProperties": {}
+                                                },
+                                                "added_by": {},
+                                                "figures": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "visits": {
+                                                            "type": "integer"
+                                                        },
+                                                        "first_visit_at": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "last_visit_at": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "spent_kobo": {
+                                                            "type": "integer"
+                                                        },
+                                                        "bills": {
+                                                            "type": "integer"
+                                                        },
+                                                        "average_bill_kobo": {
+                                                            "type": "integer"
+                                                        },
+                                                        "owes_kobo": {
+                                                            "type": "integer"
+                                                        },
+                                                        "owing_bills": {
+                                                            "type": "integer"
+                                                        },
+                                                        "oldest_owed_day": {}
+                                                    },
+                                                    "required": [
+                                                        "visits",
+                                                        "first_visit_at",
+                                                        "last_visit_at",
+                                                        "spent_kobo",
+                                                        "bills",
+                                                        "average_bill_kobo",
+                                                        "owes_kobo",
+                                                        "owing_bills",
+                                                        "oldest_owed_day"
+                                                    ]
+                                                },
+                                                "usually_books": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "name": {
+                                                                "type": "string"
+                                                            },
+                                                            "count": {
+                                                                "type": "integer"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "name",
+                                                            "count"
+                                                        ]
+                                                    }
+                                                },
+                                                "served_by": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "employee_id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            },
+                                                            "job_title": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "count": {
+                                                                "type": "integer"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "employee_id",
+                                                            "name",
+                                                            "job_title",
+                                                            "count"
+                                                        ]
+                                                    }
+                                                },
+                                                "bills": {
+                                                    "type": [
+                                                        "array",
+                                                        "null"
+                                                    ],
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "invoice_id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "number": {
+                                                                "type": "string"
+                                                            },
+                                                            "order_id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "reference": {
+                                                                "type": "string"
+                                                            },
+                                                            "billed_day": {
+                                                                "type": "string"
+                                                            },
+                                                            "items": {
+                                                                "anyOf": [
+                                                                    {
+                                                                        "type": "string"
+                                                                    },
+                                                                    {
+                                                                        "type": "array",
+                                                                        "items": {
+                                                                            "type": "string"
+                                                                        }
+                                                                    }
+                                                                ]
+                                                            },
+                                                            "total_kobo": {
+                                                                "type": "integer"
+                                                            },
+                                                            "paid_kobo": {
+                                                                "type": "integer"
+                                                            },
+                                                            "balance_kobo": {},
+                                                            "status": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "voided",
+                                                                    "paid",
+                                                                    "partially_paid",
+                                                                    "unpaid"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "invoice_id",
+                                                            "number",
+                                                            "order_id",
+                                                            "reference",
+                                                            "billed_day",
+                                                            "items",
+                                                            "total_kobo",
+                                                            "paid_kobo",
+                                                            "balance_kobo",
+                                                            "status"
+                                                        ]
+                                                    }
+                                                },
+                                                "payments": {
+                                                    "type": [
+                                                        "array",
+                                                        "null"
+                                                    ],
+                                                    "items": {
+                                                        "anyOf": [
+                                                            {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "kind": {
+                                                                        "type": "string",
+                                                                        "const": "payment"
+                                                                    },
+                                                                    "amount_kobo": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "method": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "at": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "by": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "reference": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "reversed": {
+                                                                        "type": "boolean"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "kind",
+                                                                    "amount_kobo",
+                                                                    "method",
+                                                                    "at",
+                                                                    "by",
+                                                                    "reference",
+                                                                    "reversed"
+                                                                ]
+                                                            },
+                                                            {
+                                                                "type": "string"
+                                                            }
+                                                        ]
+                                                    }
+                                                },
+                                                "activity": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "action": {
+                                                                "type": "string"
+                                                            },
+                                                            "at": {
+                                                                "type": "string"
+                                                            },
+                                                            "by": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "fields": {
+                                                                "type": "array",
+                                                                "items": {}
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "action",
+                                                            "at",
+                                                            "by",
+                                                            "fields"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "customer",
+                                                "added_by",
+                                                "figures",
+                                                "usually_books",
+                                                "served_by",
+                                                "bills",
+                                                "payments",
+                                                "activity"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "success",
+                                        "data",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/customers/{customer}/anonymise": {
             "post": {
                 "operationId": "v1.customers.anonymise",
@@ -5508,6 +6014,21 @@
                                                             "type": "string"
                                                         }
                                                     },
+                                                    "done_by": {
+                                                        "anyOf": [
+                                                            {
+                                                                "type": "string"
+                                                            },
+                                                            {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "string"
+                                                                },
+                                                                "minItems": 0,
+                                                                "maxItems": 0
+                                                            }
+                                                        ]
+                                                    },
                                                     "subtotal_kobo": {
                                                         "type": "string"
                                                     }
@@ -5518,6 +6039,7 @@
                                                     "status",
                                                     "opened_at",
                                                     "items",
+                                                    "done_by",
                                                     "subtotal_kobo"
                                                 ]
                                             }
@@ -6535,6 +7057,32 @@
                                                                 "at"
                                                             ]
                                                         },
+                                                        "proof": {
+                                                            "type": [
+                                                                "object",
+                                                                "null"
+                                                            ],
+                                                            "properties": {
+                                                                "name": {
+                                                                    "type": "string"
+                                                                },
+                                                                "mime_type": {
+                                                                    "type": "string"
+                                                                },
+                                                                "size_bytes": {
+                                                                    "type": "integer"
+                                                                },
+                                                                "by": {
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "name",
+                                                                "mime_type",
+                                                                "size_bytes",
+                                                                "by"
+                                                            ]
+                                                        },
                                                         "transfer_status": {
                                                             "type": [
                                                                 "string",
@@ -6593,6 +7141,7 @@
                                                         "business_day",
                                                         "receipt",
                                                         "reversal",
+                                                        "proof",
                                                         "transfer_status",
                                                         "verification"
                                                     ]
@@ -6915,6 +7464,7 @@
         "/exceptions": {
             "get": {
                 "operationId": "v1.exceptions.index",
+                "summary": "filter[reviewed]=yes|no, and filter[group]=high|bills|money for the\ntabs. meta.counts has each tab's size so the tabs show them all at\nonce; meta.summary the figures above the list",
                 "tags": [
                     "Exception"
                 ],
@@ -6930,6 +7480,22 @@
                             "enum": [
                                 "yes",
                                 "no",
+                                null
+                            ]
+                        }
+                    },
+                    {
+                        "name": "filter[group]",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "enum": [
+                                "high",
+                                "bills",
+                                "money",
                                 null
                             ]
                         }
@@ -6951,35 +7517,8 @@
                                             "items": {}
                                         },
                                         "meta": {
-                                            "type": "object",
-                                            "properties": {
-                                                "pagination": {
-                                                    "type": "object",
-                                                    "properties": {
-                                                        "page": {
-                                                            "type": "integer"
-                                                        },
-                                                        "per_page": {
-                                                            "type": "integer"
-                                                        },
-                                                        "total": {
-                                                            "type": "integer"
-                                                        },
-                                                        "last_page": {
-                                                            "type": "integer"
-                                                        }
-                                                    },
-                                                    "required": [
-                                                        "page",
-                                                        "per_page",
-                                                        "total",
-                                                        "last_page"
-                                                    ]
-                                                }
-                                            },
-                                            "required": [
-                                                "pagination"
-                                            ]
+                                            "type": "array",
+                                            "items": {}
                                         }
                                     },
                                     "required": [
@@ -7092,22 +7631,9 @@
         "/executions/mine": {
             "get": {
                 "operationId": "v1.executions.mine",
-                "summary": "The person's own recorded work, newest first (UI-010 \"submission history\")",
+                "summary": "The person's own recorded work, newest first (UI-010 \"submission\n     * history\"). period=today|week|month narrows it to work recorded in\nthat part of the salon's calendar; kind=solo|shared to work done\nalone or with others. meta.summary counts the period before the kind\nfilter, so the phone can show both totals at once",
                 "tags": [
                     "Execution"
-                ],
-                "parameters": [
-                    {
-                        "name": "page",
-                        "in": "query",
-                        "schema": {
-                            "type": [
-                                "integer",
-                                "null"
-                            ],
-                            "minimum": 1
-                        }
-                    }
                 ],
                 "responses": {
                     "200": {
@@ -7130,35 +7656,8 @@
                                                     }
                                                 },
                                                 "meta": {
-                                                    "type": "object",
-                                                    "properties": {
-                                                        "pagination": {
-                                                            "type": "object",
-                                                            "properties": {
-                                                                "page": {
-                                                                    "type": "integer"
-                                                                },
-                                                                "per_page": {
-                                                                    "type": "integer"
-                                                                },
-                                                                "total": {
-                                                                    "type": "integer"
-                                                                },
-                                                                "last_page": {
-                                                                    "type": "integer"
-                                                                }
-                                                            },
-                                                            "required": [
-                                                                "page",
-                                                                "per_page",
-                                                                "total",
-                                                                "last_page"
-                                                            ]
-                                                        }
-                                                    },
-                                                    "required": [
-                                                        "pagination"
-                                                    ]
+                                                    "type": "array",
+                                                    "items": {}
                                                 }
                                             },
                                             "required": [
@@ -7193,7 +7692,7 @@
                                                                 },
                                                                 "per_page": {
                                                                     "type": "integer",
-                                                                    "const": 30
+                                                                    "const": 25
                                                                 },
                                                                 "total": {
                                                                     "type": "integer",
@@ -7210,10 +7709,33 @@
                                                                 "total",
                                                                 "last_page"
                                                             ]
+                                                        },
+                                                        "summary": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "total": {
+                                                                    "type": "integer",
+                                                                    "const": 0
+                                                                },
+                                                                "solo": {
+                                                                    "type": "integer",
+                                                                    "const": 0
+                                                                },
+                                                                "shared": {
+                                                                    "type": "integer",
+                                                                    "const": 0
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "total",
+                                                                "solo",
+                                                                "shared"
+                                                            ]
                                                         }
                                                     },
                                                     "required": [
-                                                        "pagination"
+                                                        "pagination",
+                                                        "summary"
                                                     ]
                                                 }
                                             },
@@ -7227,9 +7749,6 @@
                                 }
                             }
                         }
-                    },
-                    "422": {
-                        "$ref": "#/components/responses/ValidationException"
                     }
                 }
             }
@@ -11666,6 +12185,141 @@
                 }
             }
         },
+        "/performance/team/{employee}/work": {
+            "get": {
+                "operationId": "v1.performance.person.work",
+                "summary": "One staff member's recorded work, for their profile (report.team).\nThe same list and filters as their own My work",
+                "tags": [
+                    "Execution"
+                ],
+                "parameters": [
+                    {
+                        "name": "employee",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "anyOf": [
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "success": {
+                                                    "type": "boolean"
+                                                },
+                                                "data": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "array",
+                                                        "items": {}
+                                                    }
+                                                },
+                                                "meta": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                }
+                                            },
+                                            "required": [
+                                                "success",
+                                                "data",
+                                                "meta"
+                                            ]
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "success": {
+                                                    "type": "boolean"
+                                                },
+                                                "data": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    },
+                                                    "minItems": 0,
+                                                    "maxItems": 0
+                                                },
+                                                "meta": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "pagination": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "page": {
+                                                                    "type": "integer",
+                                                                    "const": 1
+                                                                },
+                                                                "per_page": {
+                                                                    "type": "integer",
+                                                                    "const": 25
+                                                                },
+                                                                "total": {
+                                                                    "type": "integer",
+                                                                    "const": 0
+                                                                },
+                                                                "last_page": {
+                                                                    "type": "integer",
+                                                                    "const": 1
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "page",
+                                                                "per_page",
+                                                                "total",
+                                                                "last_page"
+                                                            ]
+                                                        },
+                                                        "summary": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "total": {
+                                                                    "type": "integer",
+                                                                    "const": 0
+                                                                },
+                                                                "solo": {
+                                                                    "type": "integer",
+                                                                    "const": 0
+                                                                },
+                                                                "shared": {
+                                                                    "type": "integer",
+                                                                    "const": 0
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "total",
+                                                                "solo",
+                                                                "shared"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "pagination",
+                                                        "summary"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "success",
+                                                "data",
+                                                "meta"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/imports/templates/{type}": {
             "get": {
                 "operationId": "v1.imports.template",
@@ -12662,6 +13316,22 @@
                         }
                     },
                     {
+                        "name": "filter[period]",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "enum": [
+                                "today",
+                                "week",
+                                "month",
+                                null
+                            ]
+                        }
+                    },
+                    {
                         "name": "filter[payment]",
                         "in": "query",
                         "schema": {
@@ -12671,6 +13341,25 @@
                             ],
                             "enum": [
                                 "owed",
+                                "part_paid",
+                                "paid",
+                                "refunded",
+                                null
+                            ]
+                        }
+                    },
+                    {
+                        "name": "filter[method]",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "enum": [
+                                "cash",
+                                "pos",
+                                "transfer",
                                 null
                             ]
                         }
@@ -12706,35 +13395,8 @@
                                             }
                                         },
                                         "meta": {
-                                            "type": "object",
-                                            "properties": {
-                                                "pagination": {
-                                                    "type": "object",
-                                                    "properties": {
-                                                        "page": {
-                                                            "type": "integer"
-                                                        },
-                                                        "per_page": {
-                                                            "type": "integer"
-                                                        },
-                                                        "total": {
-                                                            "type": "integer"
-                                                        },
-                                                        "last_page": {
-                                                            "type": "integer"
-                                                        }
-                                                    },
-                                                    "required": [
-                                                        "page",
-                                                        "per_page",
-                                                        "total",
-                                                        "last_page"
-                                                    ]
-                                                }
-                                            },
-                                            "required": [
-                                                "pagination"
-                                            ]
+                                            "type": "array",
+                                            "items": {}
                                         }
                                     },
                                     "required": [
@@ -12755,6 +13417,7 @@
         "/invoices/{invoice}": {
             "get": {
                 "operationId": "v1.invoices.show",
+                "summary": "One invoice with what the printed page shows around it: the salon's\ncontact details, the customer (phone only for people who may see it,\nSEC-021) and who did the work",
                 "tags": [
                     "Invoice"
                 ],
@@ -21403,6 +22066,32 @@
                                                                     "at"
                                                                 ]
                                                             },
+                                                            "proof": {
+                                                                "type": [
+                                                                    "object",
+                                                                    "null"
+                                                                ],
+                                                                "properties": {
+                                                                    "name": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "mime_type": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "size_bytes": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "by": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "name",
+                                                                    "mime_type",
+                                                                    "size_bytes",
+                                                                    "by"
+                                                                ]
+                                                            },
                                                             "transfer_status": {
                                                                 "type": [
                                                                     "string",
@@ -21461,6 +22150,7 @@
                                                             "business_day",
                                                             "receipt",
                                                             "reversal",
+                                                            "proof",
                                                             "transfer_status",
                                                             "verification"
                                                         ]
@@ -21721,6 +22411,497 @@
                 }
             }
         },
+        "/payments/{payment}/proof": {
+            "post": {
+                "operationId": "v1.payments.proof.store",
+                "summary": "Adds the optional proof of a payment: a photo (JPG or PNG) or a PDF,\nup to 5 MB. Once only; it is never replaced",
+                "tags": [
+                    "Payment"
+                ],
+                "parameters": [
+                    {
+                        "name": "payment",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "proof": {
+                                        "type": "string",
+                                        "format": "binary",
+                                        "contentMediaType": "application/octet-stream",
+                                        "description": "Maximum file size: 5120 kilobytes."
+                                    }
+                                },
+                                "required": [
+                                    "proof"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean"
+                                        },
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "order_id": {
+                                                    "type": "integer"
+                                                },
+                                                "order_status": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "open",
+                                                        "finalised",
+                                                        "cancelled"
+                                                    ]
+                                                },
+                                                "total_kobo": {
+                                                    "type": "integer"
+                                                },
+                                                "paid_kobo": {
+                                                    "type": "integer"
+                                                },
+                                                "balance_kobo": {
+                                                    "type": "integer"
+                                                },
+                                                "payment_status": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "paid",
+                                                        "partially_paid",
+                                                        "unpaid"
+                                                    ]
+                                                },
+                                                "payments": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "method": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "cash",
+                                                                    "pos",
+                                                                    "transfer"
+                                                                ]
+                                                            },
+                                                            "method_label": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "Cash",
+                                                                    "POS",
+                                                                    "Bank transfer"
+                                                                ]
+                                                            },
+                                                            "amount_kobo": {
+                                                                "type": "integer"
+                                                            },
+                                                            "external_reference": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "recorded_at": {
+                                                                "type": "string"
+                                                            },
+                                                            "recorded_by": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "id": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "name": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "id",
+                                                                    "name"
+                                                                ]
+                                                            },
+                                                            "business_day": {
+                                                                "type": "string"
+                                                            },
+                                                            "receipt": {
+                                                                "type": [
+                                                                    "object",
+                                                                    "null"
+                                                                ],
+                                                                "properties": {
+                                                                    "id": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "number": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "part_payment": {
+                                                                        "type": "boolean"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "id",
+                                                                    "number",
+                                                                    "part_payment"
+                                                                ]
+                                                            },
+                                                            "reversal": {
+                                                                "type": [
+                                                                    "object",
+                                                                    "null"
+                                                                ],
+                                                                "properties": {
+                                                                    "kind": {
+                                                                        "type": "string",
+                                                                        "enum": [
+                                                                            "manual",
+                                                                            "transfer_rejected"
+                                                                        ]
+                                                                    },
+                                                                    "reason": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "by": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "at": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "kind",
+                                                                    "reason",
+                                                                    "by",
+                                                                    "at"
+                                                                ]
+                                                            },
+                                                            "proof": {
+                                                                "type": [
+                                                                    "object",
+                                                                    "null"
+                                                                ],
+                                                                "properties": {
+                                                                    "name": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "mime_type": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "size_bytes": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "by": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "name",
+                                                                    "mime_type",
+                                                                    "size_bytes",
+                                                                    "by"
+                                                                ]
+                                                            },
+                                                            "transfer_status": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ],
+                                                                "enum": [
+                                                                    "unverified",
+                                                                    "verified",
+                                                                    "rejected",
+                                                                    null
+                                                                ]
+                                                            },
+                                                            "verification": {
+                                                                "type": [
+                                                                    "object",
+                                                                    "null"
+                                                                ],
+                                                                "properties": {
+                                                                    "status": {
+                                                                        "type": "string",
+                                                                        "enum": [
+                                                                            "unverified",
+                                                                            "verified",
+                                                                            "rejected"
+                                                                        ]
+                                                                    },
+                                                                    "reason": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "by": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "at": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "status",
+                                                                    "reason",
+                                                                    "by",
+                                                                    "at"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "method",
+                                                            "method_label",
+                                                            "amount_kobo",
+                                                            "external_reference",
+                                                            "recorded_at",
+                                                            "recorded_by",
+                                                            "business_day",
+                                                            "receipt",
+                                                            "reversal",
+                                                            "proof",
+                                                            "transfer_status",
+                                                            "verification"
+                                                        ]
+                                                    }
+                                                },
+                                                "refunds": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "amount_kobo": {
+                                                                "type": "integer"
+                                                            },
+                                                            "method": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "cash",
+                                                                    "pos",
+                                                                    "transfer"
+                                                                ]
+                                                            },
+                                                            "method_label": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "Cash",
+                                                                    "POS",
+                                                                    "Bank transfer"
+                                                                ]
+                                                            },
+                                                            "reason": {
+                                                                "type": "string"
+                                                            },
+                                                            "by": {
+                                                                "type": "string"
+                                                            },
+                                                            "at": {
+                                                                "type": "string"
+                                                            },
+                                                            "business_day": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "amount_kobo",
+                                                            "method",
+                                                            "method_label",
+                                                            "reason",
+                                                            "by",
+                                                            "at",
+                                                            "business_day"
+                                                        ]
+                                                    }
+                                                },
+                                                "deliveries": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "document_type": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "invoice",
+                                                                    "receipt"
+                                                                ]
+                                                            },
+                                                            "document_id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "channel": {
+                                                                "type": "string"
+                                                            },
+                                                            "recipient": {
+                                                                "type": "string"
+                                                            },
+                                                            "status": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "queued",
+                                                                    "sent",
+                                                                    "failed"
+                                                                ]
+                                                            },
+                                                            "error": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "sent_at": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "created_at": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "document_type",
+                                                            "document_id",
+                                                            "channel",
+                                                            "recipient",
+                                                            "status",
+                                                            "error",
+                                                            "sent_at",
+                                                            "created_at"
+                                                        ]
+                                                    }
+                                                },
+                                                "customer": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "name": {
+                                                            "type": "string"
+                                                        },
+                                                        "email": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "whatsapp": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "name",
+                                                        "email",
+                                                        "whatsapp"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "order_id",
+                                                "order_status",
+                                                "total_kobo",
+                                                "paid_kobo",
+                                                "balance_kobo",
+                                                "payment_status",
+                                                "payments",
+                                                "refunds",
+                                                "deliveries",
+                                                "customer"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "success",
+                                        "data",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            },
+            "get": {
+                "operationId": "v1.payments.proof.show",
+                "summary": "The proof of a payment, for people who may see the visit's payments",
+                "tags": [
+                    "Payment"
+                ],
+                "parameters": [
+                    {
+                        "name": "payment",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/octet-stream": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "Transfer-Encoding": {
+                                "required": true,
+                                "schema": {
+                                    "type": "string",
+                                    "enum": [
+                                        "chunked"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/orders/{order}/refunds": {
             "post": {
                 "operationId": "v1.orders.refunds.store",
@@ -21886,137 +23067,10 @@
                                                 },
                                                 "person": {
                                                     "type": [
-                                                        "object",
+                                                        "array",
                                                         "null"
                                                     ],
-                                                    "properties": {
-                                                        "employee_id": {
-                                                            "type": "integer"
-                                                        },
-                                                        "name": {
-                                                            "type": "string"
-                                                        },
-                                                        "services": {
-                                                            "type": "integer",
-                                                            "minimum": 0
-                                                        },
-                                                        "solo": {
-                                                            "type": "integer",
-                                                            "minimum": 0
-                                                        },
-                                                        "collaborative": {
-                                                            "type": "integer",
-                                                            "minimum": 0
-                                                        },
-                                                        "customers": {
-                                                            "type": "integer",
-                                                            "minimum": 0
-                                                        },
-                                                        "participated_kobo": {
-                                                            "type": "integer"
-                                                        },
-                                                        "allocated_kobo": {
-                                                            "type": "integer"
-                                                        },
-                                                        "collected_kobo": {
-                                                            "type": "integer"
-                                                        },
-                                                        "by_service": {
-                                                            "type": "array",
-                                                            "items": {
-                                                                "type": "object",
-                                                                "properties": {
-                                                                    "id": {
-                                                                        "type": "integer"
-                                                                    },
-                                                                    "name": {
-                                                                        "type": "string"
-                                                                    },
-                                                                    "services": {
-                                                                        "type": "integer"
-                                                                    },
-                                                                    "allocated_kobo": {
-                                                                        "type": "integer"
-                                                                    }
-                                                                },
-                                                                "required": [
-                                                                    "id",
-                                                                    "name",
-                                                                    "services",
-                                                                    "allocated_kobo"
-                                                                ]
-                                                            }
-                                                        },
-                                                        "by_category": {
-                                                            "type": "array",
-                                                            "items": {
-                                                                "type": "object",
-                                                                "properties": {
-                                                                    "id": {
-                                                                        "type": "integer"
-                                                                    },
-                                                                    "name": {
-                                                                        "type": "string"
-                                                                    },
-                                                                    "services": {
-                                                                        "type": "integer"
-                                                                    },
-                                                                    "allocated_kobo": {
-                                                                        "type": "integer"
-                                                                    }
-                                                                },
-                                                                "required": [
-                                                                    "id",
-                                                                    "name",
-                                                                    "services",
-                                                                    "allocated_kobo"
-                                                                ]
-                                                            }
-                                                        },
-                                                        "provisional": {
-                                                            "anyOf": [
-                                                                {
-                                                                    "type": "string"
-                                                                },
-                                                                {
-                                                                    "type": "object",
-                                                                    "properties": {
-                                                                        "services": {
-                                                                            "type": "integer",
-                                                                            "const": 0
-                                                                        },
-                                                                        "value_kobo": {
-                                                                            "type": "integer",
-                                                                            "const": 0
-                                                                        },
-                                                                        "estimated_share_kobo": {
-                                                                            "type": "integer",
-                                                                            "const": 0
-                                                                        }
-                                                                    },
-                                                                    "required": [
-                                                                        "services",
-                                                                        "value_kobo",
-                                                                        "estimated_share_kobo"
-                                                                    ]
-                                                                }
-                                                            ]
-                                                        }
-                                                    },
-                                                    "required": [
-                                                        "employee_id",
-                                                        "name",
-                                                        "services",
-                                                        "solo",
-                                                        "collaborative",
-                                                        "customers",
-                                                        "participated_kobo",
-                                                        "allocated_kobo",
-                                                        "collected_kobo",
-                                                        "by_service",
-                                                        "by_category",
-                                                        "provisional"
-                                                    ]
+                                                    "items": {}
                                                 }
                                             },
                                             "required": [
@@ -22287,135 +23341,8 @@
                                                     ]
                                                 },
                                                 "person": {
-                                                    "type": "object",
-                                                    "properties": {
-                                                        "employee_id": {
-                                                            "type": "integer"
-                                                        },
-                                                        "name": {
-                                                            "type": "string"
-                                                        },
-                                                        "services": {
-                                                            "type": "integer",
-                                                            "minimum": 0
-                                                        },
-                                                        "solo": {
-                                                            "type": "integer",
-                                                            "minimum": 0
-                                                        },
-                                                        "collaborative": {
-                                                            "type": "integer",
-                                                            "minimum": 0
-                                                        },
-                                                        "customers": {
-                                                            "type": "integer",
-                                                            "minimum": 0
-                                                        },
-                                                        "participated_kobo": {
-                                                            "type": "integer"
-                                                        },
-                                                        "allocated_kobo": {
-                                                            "type": "integer"
-                                                        },
-                                                        "collected_kobo": {
-                                                            "type": "integer"
-                                                        },
-                                                        "by_service": {
-                                                            "type": "array",
-                                                            "items": {
-                                                                "type": "object",
-                                                                "properties": {
-                                                                    "id": {
-                                                                        "type": "integer"
-                                                                    },
-                                                                    "name": {
-                                                                        "type": "string"
-                                                                    },
-                                                                    "services": {
-                                                                        "type": "integer"
-                                                                    },
-                                                                    "allocated_kobo": {
-                                                                        "type": "integer"
-                                                                    }
-                                                                },
-                                                                "required": [
-                                                                    "id",
-                                                                    "name",
-                                                                    "services",
-                                                                    "allocated_kobo"
-                                                                ]
-                                                            }
-                                                        },
-                                                        "by_category": {
-                                                            "type": "array",
-                                                            "items": {
-                                                                "type": "object",
-                                                                "properties": {
-                                                                    "id": {
-                                                                        "type": "integer"
-                                                                    },
-                                                                    "name": {
-                                                                        "type": "string"
-                                                                    },
-                                                                    "services": {
-                                                                        "type": "integer"
-                                                                    },
-                                                                    "allocated_kobo": {
-                                                                        "type": "integer"
-                                                                    }
-                                                                },
-                                                                "required": [
-                                                                    "id",
-                                                                    "name",
-                                                                    "services",
-                                                                    "allocated_kobo"
-                                                                ]
-                                                            }
-                                                        },
-                                                        "provisional": {
-                                                            "anyOf": [
-                                                                {
-                                                                    "type": "string"
-                                                                },
-                                                                {
-                                                                    "type": "object",
-                                                                    "properties": {
-                                                                        "services": {
-                                                                            "type": "integer",
-                                                                            "const": 0
-                                                                        },
-                                                                        "value_kobo": {
-                                                                            "type": "integer",
-                                                                            "const": 0
-                                                                        },
-                                                                        "estimated_share_kobo": {
-                                                                            "type": "integer",
-                                                                            "const": 0
-                                                                        }
-                                                                    },
-                                                                    "required": [
-                                                                        "services",
-                                                                        "value_kobo",
-                                                                        "estimated_share_kobo"
-                                                                    ]
-                                                                }
-                                                            ]
-                                                        }
-                                                    },
-                                                    "required": [
-                                                        "employee_id",
-                                                        "name",
-                                                        "services",
-                                                        "solo",
-                                                        "collaborative",
-                                                        "customers",
-                                                        "participated_kobo",
-                                                        "allocated_kobo",
-                                                        "collected_kobo",
-                                                        "by_service",
-                                                        "by_category",
-                                                        "provisional"
-                                                    ]
+                                                    "type": "array",
+                                                    "items": {}
                                                 }
                                             },
                                             "required": [
@@ -25797,35 +26724,8 @@
                                             }
                                         },
                                         "meta": {
-                                            "type": "object",
-                                            "properties": {
-                                                "pagination": {
-                                                    "type": "object",
-                                                    "properties": {
-                                                        "page": {
-                                                            "type": "integer"
-                                                        },
-                                                        "per_page": {
-                                                            "type": "integer"
-                                                        },
-                                                        "total": {
-                                                            "type": "integer"
-                                                        },
-                                                        "last_page": {
-                                                            "type": "integer"
-                                                        }
-                                                    },
-                                                    "required": [
-                                                        "page",
-                                                        "per_page",
-                                                        "total",
-                                                        "last_page"
-                                                    ]
-                                                }
-                                            },
-                                            "required": [
-                                                "pagination"
-                                            ]
+                                            "type": "array",
+                                            "items": {}
                                         }
                                     },
                                     "required": [
@@ -25919,6 +26819,7 @@
         "/users": {
             "get": {
                 "operationId": "v1.users.index",
+                "summary": "filter[group]=salon_work|desk|leads|disabled for the tabs (by the\nbuilt-in role each person holds); everyone else in the active tabs\nis still active. meta.counts sizes every tab and meta.summary holds\nthe figures above the list. Each person carries the services they\nwere credited with this month",
                 "tags": [
                     "User"
                 ],
@@ -25960,6 +26861,23 @@
                         }
                     },
                     {
+                        "name": "filter[group]",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "enum": [
+                                "salon_work",
+                                "desk",
+                                "leads",
+                                "disabled",
+                                null
+                            ]
+                        }
+                    },
+                    {
                         "name": "page",
                         "in": "query",
                         "schema": {
@@ -25984,7 +26902,10 @@
                                         },
                                         "data": {
                                             "type": "array",
-                                            "items": {}
+                                            "items": {
+                                                "type": "array",
+                                                "items": {}
+                                            }
                                         },
                                         "meta": {
                                             "type": "object",
@@ -26011,10 +26932,75 @@
                                                         "total",
                                                         "last_page"
                                                     ]
+                                                },
+                                                "counts": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "everyone": {
+                                                            "type": "integer",
+                                                            "minimum": 0
+                                                        },
+                                                        "salon_work": {
+                                                            "type": "integer",
+                                                            "minimum": 0
+                                                        },
+                                                        "desk": {
+                                                            "type": "integer",
+                                                            "minimum": 0
+                                                        },
+                                                        "leads": {
+                                                            "type": "integer",
+                                                            "minimum": 0
+                                                        },
+                                                        "disabled": {
+                                                            "type": "integer",
+                                                            "minimum": 0
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "everyone",
+                                                        "salon_work",
+                                                        "desk",
+                                                        "leads",
+                                                        "disabled"
+                                                    ]
+                                                },
+                                                "summary": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "signed_in_today": {
+                                                            "type": "integer",
+                                                            "minimum": 0
+                                                        },
+                                                        "accounts": {
+                                                            "type": "integer",
+                                                            "minimum": 0
+                                                        },
+                                                        "services_this_month": {
+                                                            "type": "integer"
+                                                        },
+                                                        "credited_people": {
+                                                            "type": "integer",
+                                                            "minimum": 0
+                                                        },
+                                                        "need_new_password": {
+                                                            "type": "integer",
+                                                            "minimum": 0
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "signed_in_today",
+                                                        "accounts",
+                                                        "services_this_month",
+                                                        "credited_people",
+                                                        "need_new_password"
+                                                    ]
                                                 }
                                             },
                                             "required": [
-                                                "pagination"
+                                                "pagination",
+                                                "counts",
+                                                "summary"
                                             ]
                                         }
                                     },
